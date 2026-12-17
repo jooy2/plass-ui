@@ -63,7 +63,7 @@ A `className` lands on the stack that holds the label, the control and the two l
 
 ::: fw flutter
 
-The combobox is generic in its value's type (`PlCombobox<String>`, `PlCombobox<Tag>`), and it is **controlled**, like every other input in the package. Holding a set is a second constructor, `PlCombobox.multiple`, which takes `values` and reports a `List<T>`: one widget with a `multiple` flag would have to hold both shapes of value and neither would be typed.
+The combobox is generic in its value's type (`PlCombobox<String>`, `PlCombobox<Tag>`), and it is **controlled**, like every other input in the package. Holding a set is a second constructor, `PlCombobox.multiple`, which takes a `List<T>` as `value` and reports one: one widget with a `multiple` flag would have to hold both shapes of value and neither would be typed.
 
 `onCreate` is what React spells as `allowCustom`, and it is a callback rather than a flag for a reason React does not have: there a value is always a `string` or a `number`, so the field can build one out of the query on its own. Here it is a `T`, and only the caller knows how to make one, so the permission and the recipe are the same parameter. For a `PlCombobox<String>` that is `(String query) => query`.
 

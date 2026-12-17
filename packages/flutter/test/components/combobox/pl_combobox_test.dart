@@ -136,7 +136,7 @@ Future<void> _pumpChips(WidgetTester tester, {bool tapRegions = false}) async {
     StatefulBuilder(
       builder: (BuildContext context, StateSetter setState) => PlCombobox<String>.multiple(
         options: _cities,
-        values: values,
+        value: values,
         onChanged: (List<String> next) => setState(() => values = next),
       ),
     ),
@@ -609,7 +609,7 @@ void main() {
             _host(
               PlCombobox<String>.multiple(
                 options: _cities,
-                values: const <String>['seoul'],
+                value: const <String>['seoul'],
                 onChanged: reported.add,
                 readOnly: true,
               ),
@@ -895,7 +895,7 @@ void main() {
           PlCombobox<String>.multiple(
             key: const ValueKey<String>('multiple'),
             options: _cities,
-            values: const <String>['seoul'],
+            value: const <String>['seoul'],
             onChanged: (List<String> _) {},
           ),
         ]) {
@@ -970,7 +970,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>[],
+              value: const <String>[],
               onChanged: (List<String> _) {},
               onQueryChanged: typed.add,
             ),
@@ -1016,7 +1016,7 @@ void main() {
                     ),
                     PlCombobox<String>.multiple(
                       options: _cities,
-                      values: values,
+                      value: values,
                       onChanged: (List<String> next) => setState(() => values = next),
                       onQueryChanged: follow,
                     ),
@@ -1300,7 +1300,7 @@ void main() {
             _host(
               PlCombobox<String>.multiple(
                 options: _searched,
-                values: const <String>[],
+                value: const <String>[],
                 onChanged: (List<String> _) {},
                 onCreate: (String query) => query,
                 filter: (_, _) => true,
@@ -1540,7 +1540,7 @@ void main() {
           tester,
           (List<PlComboboxOption<String>> options) => PlCombobox<String>.multiple(
             options: options,
-            values: const <String>['super-mario'],
+            value: const <String>['super-mario'],
             onChanged: (List<String> _) {},
           ),
         );
@@ -1566,7 +1566,7 @@ void main() {
             StatefulBuilder(
               builder: (BuildContext context, StateSetter setState) => PlCombobox<String>.multiple(
                 options: query == 'mario' ? _searched : const <PlComboboxOption<String>>[],
-                values: values,
+                value: values,
                 onChanged: (List<String> next) => setState(() => values = next),
                 onQueryChanged: (String next) => setState(() => query = next),
                 filter: (_, _) => true,
@@ -1666,7 +1666,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: archives,
-              values: const <String>['mario'],
+              value: const <String>['mario'],
               onChanged: (List<String> _) {},
             ),
           ),
@@ -1862,7 +1862,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _more,
-              values: const <String>['rome', 'osaka'],
+              value: const <String>['rome', 'osaka'],
               onChanged: (List<String> _) {},
             ),
           ),
@@ -1975,7 +1975,7 @@ void main() {
             StatefulBuilder(
               builder: (BuildContext context, StateSetter setState) => PlCombobox<String>.multiple(
                 options: _more,
-                values: values,
+                value: values,
                 onChanged: (List<String> next) => setState(() => values = next),
               ),
             ),
@@ -2047,7 +2047,7 @@ void main() {
             PlCombobox<String>.multiple(
               key: const ValueKey<String>('multiple'),
               options: _more,
-              values: const <String>['porto', 'quito'],
+              value: const <String>['porto', 'quito'],
               onChanged: (List<String> _) {},
             ),
           ),
@@ -2157,7 +2157,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>['seoul', 'lisbon'],
+              value: const <String>['seoul', 'lisbon'],
               onChanged: (List<String> _) {},
             ),
           ),
@@ -2168,6 +2168,40 @@ void main() {
         expect(find.text('Lisbon'), findsOneWidget);
       });
 
+      testWidgets('still takes the set as `values`, the name it had before `value`', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(
+          _host(
+            PlCombobox<String>.multiple(
+              options: _cities,
+              // The old name, kept working until it is removed.
+              // ignore: deprecated_member_use_from_same_package
+              values: const <String>['seoul', 'lisbon'],
+              onChanged: (List<String> _) {},
+            ),
+          ),
+        );
+
+        expect(find.byType(PlChip), findsNWidgets(2));
+      });
+
+      test('asks for the set once, by one of its two names', () {
+        expect(
+          () => PlCombobox<String>.multiple(options: _cities, onChanged: (List<String> _) {}),
+          throwsAssertionError,
+        );
+        expect(
+          () => PlCombobox<String>.multiple(
+            options: _cities,
+            value: const <String>['seoul'],
+            // ignore: deprecated_member_use_from_same_package
+            values: const <String>['lisbon'],
+          ),
+          throwsAssertionError,
+        );
+      });
+
       testWidgets('draws the chips of a disabled field at the one fade the field is drawn at', (
         WidgetTester tester,
       ) async {
@@ -2175,7 +2209,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>['seoul', 'lisbon'],
+              value: const <String>['seoul', 'lisbon'],
               onChanged: (List<String> _) {},
               disabled: true,
             ),
@@ -2201,13 +2235,13 @@ void main() {
                 const PlChip(disabled: true, child: Text('Draft')),
                 PlCombobox<String>.multiple(
                   options: _cities,
-                  values: const <String>['seoul'],
+                  value: const <String>['seoul'],
                   onChanged: (List<String> _) {},
                   disabled: true,
                 ),
                 PlCombobox<String>.multiple(
                   options: _cities,
-                  values: const <String>['lisbon'],
+                  value: const <String>['lisbon'],
                   onChanged: (List<String> _) {},
                 ),
               ],
@@ -2226,7 +2260,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>['seoul', 'lisbon'],
+              value: const <String>['seoul', 'lisbon'],
               onChanged: (List<String> _) {},
             ),
           ),
@@ -2254,7 +2288,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>['seoul'],
+              value: const <String>['seoul'],
               onChanged: (List<String> next) => reported = next,
             ),
           ),
@@ -2273,7 +2307,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>['seoul'],
+              value: const <String>['seoul'],
               onChanged: (List<String> _) {},
             ),
           ),
@@ -2289,7 +2323,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>['seoul', 'lisbon'],
+              value: const <String>['seoul', 'lisbon'],
               onChanged: (List<String> next) => reported = next,
             ),
           ),
@@ -2310,7 +2344,7 @@ void main() {
               // Its chips are the smallest there are.
               size: PlassSize.sm,
               options: _cities,
-              values: const <String>['seoul'],
+              value: const <String>['seoul'],
               onChanged: (List<String> _) => removed += 1,
             ),
           ),
@@ -2343,7 +2377,7 @@ void main() {
               builder: (BuildContext context, List<String> chosen, Widget? child) =>
                   PlCombobox<String>.multiple(
                     options: _more,
-                    values: chosen,
+                    value: chosen,
                     onChanged: (List<String> next) => held.value = next,
                   ),
             ),
@@ -2391,7 +2425,7 @@ void main() {
                   builder: (BuildContext context, List<String> chosen, Widget? child) =>
                       PlCombobox<String>.multiple(
                         options: _more,
-                        values: chosen,
+                        value: chosen,
                         onChanged: (List<String> next) => held.value = next,
                       ),
                 ),
@@ -2535,7 +2569,7 @@ void main() {
                 PlCombobox<String>.multiple(
                   key: ValueKey<bool>(disabled),
                   options: _more,
-                  values: const <String>['seoul'],
+                  value: const <String>['seoul'],
                   disabled: disabled,
                   readOnly: !disabled,
                   onChanged: (List<String> _) {},
@@ -2582,13 +2616,13 @@ void main() {
                 children: <Widget>[
                   PlCombobox<String>.multiple(
                     options: _cities,
-                    values: const <String>['seoul', 'seoul'],
+                    value: const <String>['seoul', 'seoul'],
                     onChanged: (List<String> _) {},
                   ),
                   // The text beside the chips is kept by that word.
                   PlCombobox<String>.multiple(
                     options: _cities,
-                    values: const <String>['query'],
+                    value: const <String>['query'],
                     onChanged: (List<String> _) {},
                   ),
                 ],
@@ -2611,7 +2645,7 @@ void main() {
             StatefulBuilder(
               builder: (BuildContext context, StateSetter setState) => PlCombobox<String>.multiple(
                 options: _cities,
-                values: values,
+                value: values,
                 onChanged: (List<String> next) => setState(() => values = next),
               ),
             ),
@@ -2648,7 +2682,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>[],
+              value: const <String>[],
               onChanged: (List<String> _) {},
             ),
           ),
@@ -2679,7 +2713,7 @@ void main() {
                   builder: (BuildContext context, StateSetter setState) =>
                       PlCombobox<String>.multiple(
                         options: _cities,
-                        values: values,
+                        value: values,
                         onChanged: (List<String> next) => setState(() => values = next),
                       ),
                 ),
@@ -2851,7 +2885,7 @@ void main() {
             StatefulBuilder(
               builder: (BuildContext context, StateSetter setState) => PlCombobox<String>.multiple(
                 options: _cities,
-                values: taken,
+                value: taken,
                 onChanged: (List<String> next) => setState(() => taken = next),
               ),
             ),
@@ -2950,7 +2984,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>['seoul'],
+              value: const <String>['seoul'],
               onChanged: taken.add,
             ),
           ),
@@ -3064,7 +3098,7 @@ void main() {
             around(
               PlCombobox<String>.multiple(
                 options: _cities,
-                values: const <String>['seoul', 'lisbon'],
+                value: const <String>['seoul', 'lisbon'],
                 onChanged: reported.add,
               ),
               heard,
@@ -3087,7 +3121,7 @@ void main() {
           _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>['seoul'],
+              value: const <String>['seoul'],
               onChanged: reported.add,
             ),
           ),
@@ -3181,7 +3215,7 @@ void main() {
                 builder: (BuildContext context, StateSetter setState) =>
                     PlCombobox<String>.multiple(
                       options: _cities,
-                      values: values,
+                      value: values,
                       clearOnEscape: true,
                       onChanged: (List<String> next) => setState(() => values = next),
                     ),
@@ -3671,7 +3705,7 @@ void main() {
           return _host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: const <String>['seoul', 'lisbon'],
+              value: const <String>['seoul', 'lisbon'],
               onChanged: (List<String> _) {},
               semanticLabel: semanticLabel,
               readOnly: readOnly,
@@ -4175,7 +4209,7 @@ void main() {
           return host(
             PlCombobox<String>.multiple(
               options: _cities,
-              values: values,
+              value: values,
               label: const Text('Cities'),
               labelPlacement: PlassFieldLabelPlacement.float,
               onChanged: (List<String> _) {},

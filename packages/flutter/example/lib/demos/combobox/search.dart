@@ -73,7 +73,7 @@ class _ComboboxSearchState extends State<ComboboxSearch> {
         description: const Text('Try munich, vienna or prague.'),
         placeholder: 'Search in any language…',
         options: answered ? _options : const <PlComboboxOption<String>>[],
-        values: _values,
+        value: _values,
         onChanged: (List<String> next) => setState(() => _values = next),
         onQueryChanged: _onQueryChanged,
         filter: (_, _) => true,

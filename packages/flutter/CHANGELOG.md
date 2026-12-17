@@ -10,6 +10,7 @@
 - **`PlSelect` takes `indicator`, typed `PlSelectIndicator`.** A row could only say it was chosen with a tick. `PlSelectIndicator.checkbox`, the default on `PlSelect.multiple`, draws the library's checkbox in every row, and `PlSelectIndicator.radio` draws its radio on a single select. An assertion refuses a checkbox on a single select and a radio on `PlSelect.multiple`.
 - **`PlSelect` takes `closeOnSelect`.** It is `true` for a single select and `false` on `PlSelect.multiple`, so a set stays open while it is filled in, and either can be turned the other way. Escape, a press outside, the system back, a press on the trigger and the focus leaving still close the list.
 - **`PlSelect` takes `open` and `onOpenChanged`, as `PlDatePicker` and `PlTreeSelect` do.** A caller could not tell when the list opened or closed, or open it from outside. Left out, the select holds its own. A press that `closeOnSelect` keeps from closing the list is not reported as a close, a select that cannot be used stays shut whatever `open` says, and a list opened from outside lands on the chosen row with the focus on the trigger, as a pressed one does.
+- **`PlCombobox.multiple` takes the set as `value`, the name the single form and `PlSelect.multiple` use.** `values` still works and is deprecated; it goes in 2.0.0.
 
 ### Fixed
 

@@ -63,7 +63,7 @@ PlCombobox<String>(
 
 ::: fw flutter
 
-combobox는 값의 타입에 대해 generic이고(`PlCombobox<String>`, `PlCombobox<Tag>`) 패키지의 다른 모든 입력과 마찬가지로 **controlled**입니다. 여러 값을 담는 것은 두 번째 생성자인 `PlCombobox.multiple`이고, `values`를 받아 `List<T>`를 보고합니다. `multiple` 플래그 하나만 둔 위젯이라면 두 가지 모양의 값을 다 들고 있어야 하고 둘 다 타입이 붙지 않습니다.
+combobox는 값의 타입에 대해 generic이고(`PlCombobox<String>`, `PlCombobox<Tag>`) 패키지의 다른 모든 입력과 마찬가지로 **controlled**입니다. 여러 값을 담는 것은 두 번째 생성자인 `PlCombobox.multiple`이고, `value`로 `List<T>`를 받아 `List<T>`를 보고합니다. `multiple` 플래그 하나만 둔 위젯이라면 두 가지 모양의 값을 다 들고 있어야 하고 둘 다 타입이 붙지 않습니다.
 
 `onCreate`는 React의 `allowCustom`에 해당하고, 플래그가 아니라 콜백인 데는 React에는 없는 이유가 있습니다. 저쪽에서 값은 언제나 `string`이나 `number`라 field가 질의로부터 스스로 하나를 만들 수 있습니다. 여기서 값은 `T`이고, 그걸 만드는 법은 호출자만 압니다. 그래서 허가와 만드는 법이 같은 파라미터입니다. `PlCombobox<String>`이라면 `(String query) => query`입니다.
 

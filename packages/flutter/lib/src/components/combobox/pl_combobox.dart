@@ -230,9 +230,18 @@ class PlCombobox<T> extends StatefulWidget {
        );
 
   /// Creates a combobox holding a set of values, drawn as chips in the field.
+  ///
+  /// [value] is the set and [onChanged] is called with the whole new set. They
+  /// keep the single form's names, as [PlSelect.multiple]'s do, and reach the
+  /// widget as [values] and [onValuesChanged].
   const PlCombobox.multiple({
     required this.options,
-    required this.values,
+    List<T>? value,
+    @Deprecated(
+      'Use value, the name the single form and PlSelect.multiple use. '
+      'Will be removed in 2.0.0.',
+    )
+    List<T>? values,
     ValueChanged<List<T>>? onChanged,
     this.onCreate,
     this.customLabel,
@@ -267,9 +276,12 @@ class PlCombobox<T> extends StatefulWidget {
     this.autofocus = false,
     super.key,
   }) : value = null,
+       values = value ?? values ?? const <Never>[],
        onChanged = null,
        onValuesChanged = onChanged,
        multiple = true,
+       assert(value != null || values != null, 'PlCombobox.multiple needs a value.'),
+       assert(value == null || values == null, 'Pass value, and not values as well.'),
        assert(
          elevation >= plassElevationMin && elevation <= plassElevationMax,
          'elevation must be between $plassElevationMin and $plassElevationMax',
@@ -284,7 +296,7 @@ class PlCombobox<T> extends StatefulWidget {
   /// Called with the value that was chosen. Single mode only.
   final ValueChanged<T?>? onChanged;
 
-  /// The chosen values. `PlCombobox.multiple` only.
+  /// The chosen values. Given to [PlCombobox.multiple] as its `value`.
   final List<T> values;
 
   /// Called with the new set. `PlCombobox.multiple` only.

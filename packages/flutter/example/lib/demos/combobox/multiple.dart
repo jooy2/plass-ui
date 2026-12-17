@@ -28,7 +28,7 @@ class _ComboboxMultipleState extends State<ComboboxMultiple> {
         label: const Text('Labels'),
         placeholder: 'Add a label…',
         options: _tags,
-        values: _values,
+        value: _values,
         onChanged: (List<String> next) => setState(() => _values = next),
       ),
     );

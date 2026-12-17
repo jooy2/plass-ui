@@ -1356,8 +1356,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
       type: 'T?',
       required: true,
       description: {
-        ko: '선택된 값. 단일 폼에만 있습니다',
-        en: 'The chosen value. Single form only'
+        ko: '선택된 값. PlCombobox.multiple에서는 선택된 값들의 List<T>입니다',
+        en: 'The chosen value. On PlCombobox.multiple it is a List<T> of the chosen values'
       }
     },
     {
@@ -1370,11 +1370,10 @@ export const flutterPropTables: Record<string, PropRow[]> = {
     },
     {
       name: 'values',
-      type: 'List<T>',
-      required: true,
+      type: 'List<T>?',
       description: {
-        ko: '선택된 값들. PlCombobox.multiple에만 있습니다',
-        en: 'The chosen values. PlCombobox.multiple only'
+        ko: '**Deprecated.** value를 쓰십시오. PlCombobox.multiple이 예전에 받던 이름이고, 2.0.0에서 빠집니다',
+        en: '**Deprecated.** Use value. The name PlCombobox.multiple took before, removed in 2.0.0'
       }
     },
     {
