@@ -5,6 +5,7 @@ import { useDisabled } from '../../internal/form.js';
 import { useDefaults } from '../../internal/defaults.js';
 import { Checkbox as BaseUICheckbox } from '@base-ui/react/checkbox';
 import { Field } from '@base-ui/react/field';
+import { CheckMark } from '../../internal/icons.js';
 import {
   controlSlots,
   cx,
@@ -173,21 +174,6 @@ const markClasses = /* @__PURE__ */ [
   // indeterminate box carries neither, and its dash is drawn too.
   'data-[unchecked]:[&_path]:[stroke-dashoffset:1]'
 ].join(' ');
-
-function CheckMark() {
-  return (
-    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" className="size-full">
-      <path
-        d="M2 6.2 4.6 8.8 10 3.4"
-        pathLength={1}
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function DashMark() {
   return (

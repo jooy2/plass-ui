@@ -94,6 +94,29 @@ export function EllipsisIcon(): React.ReactElement {
   );
 }
 
+/**
+ * The tick inside a filled box: a `PlCheckbox`, and the box a `PlSelect` row
+ * draws with `indicator="checkbox"`. One drawing, so the two cannot drift.
+ *
+ * `pathLength="1"` makes the stroke one unit long whatever its geometry, so a
+ * `stroke-dashoffset` from 1 to 0 draws it on along its length. The caller owns
+ * that offset; this only draws the path.
+ */
+export function CheckMark(): React.ReactElement {
+  return (
+    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" className="block size-full">
+      <path
+        d="M2 6.2 4.6 8.8 10 3.4"
+        pathLength={1}
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** The tick: a chosen option, a ticked menu item, a checked box. */
 export function CheckIcon(): React.ReactElement {
   return (

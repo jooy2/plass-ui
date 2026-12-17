@@ -1,8 +1,6 @@
 /// A single yes/no, or one member of a set of them.
 library;
 
-import 'dart:ui' show PathMetric;
-
 import 'package:flutter/widgets.dart';
 
 import 'package:plass_ui/src/internal/fieldset.dart';
@@ -10,11 +8,9 @@ import 'package:plass_ui/src/internal/focus_ring.dart';
 import 'package:plass_ui/src/internal/interaction.dart';
 import 'package:plass_ui/src/internal/scales.dart';
 import 'package:plass_ui/src/internal/surface.dart';
+import 'package:plass_ui/src/internal/tick.dart';
 import 'package:plass_ui/src/theme/theme.dart';
 import 'package:plass_ui/src/types.dart';
-
-/// The mark is drawn at 70% of the box, so it never touches the corners.
-const double _markFraction = 0.7;
 
 /// A single yes/no, or one member of a set of them.
 ///
@@ -165,14 +161,18 @@ class PlCheckbox extends StatelessWidget {
         // away the moment the box is cleared cannot travel back out again.
         child: Center(
           child: SizedBox.square(
-            dimension: box * _markFraction,
+            dimension: box * plassTickMarkFraction,
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(end: marked ? 1 : 0),
               duration: reduceMotion ? Duration.zero : tokens.motionDuration,
               curve: tokens.motionEase,
               builder: (BuildContext context, double drawn, Widget? child) {
                 return CustomPaint(
-                  painter: _TickPainter(color: family.onSolid, dash: indeterminate, drawn: drawn),
+                  painter: PlassTickPainter(
+                    color: family.onSolid,
+                    dash: indeterminate,
+                    drawn: drawn,
+                  ),
                 );
               },
             ),
@@ -311,86 +311,5 @@ class PlCheckbox extends StatelessWidget {
         child: field,
       ),
     );
-  }
-}
-
-/// The tick, or the dash that stands for "some of them".
-///
-/// Both are drawn in the same 12-unit box the React package's SVGs use, at the
-/// same weight — a dash a quarter-point lighter than the tick beside it in a
-/// tree of checkboxes reads as two controls.
-///
-/// [drawn] is how much of the stroke has been laid down, from nothing at 0 to
-/// the whole mark at 1. The React build spends a `stroke-dashoffset` on the
-/// same effect; here the path is measured and cut, which is the same statement
-/// in the medium that has `PathMetric`.
-class _TickPainter extends CustomPainter {
-  const _TickPainter({required this.color, required this.dash, required this.drawn});
-
-  final Color color;
-  final bool dash;
-  final double drawn;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (drawn <= 0) {
-      return;
-    }
-
-    final path = Path();
-
-    if (dash) {
-      path
-        ..moveTo(2.5, 6)
-        ..lineTo(9.5, 6);
-    } else {
-      path
-        ..moveTo(2, 6.2)
-        ..lineTo(4.6, 8.8)
-        ..lineTo(10, 3.4);
-    }
-
-    canvas
-      ..save()
-      ..scale(size.shortestSide / 12)
-      ..drawPath(
-        drawn >= 1 ? path : _upTo(path, drawn),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..color = color,
-      )
-      ..restore();
-  }
-
-  /// The leading [fraction] of [path], measured along the path rather than
-  /// across the box — so the tick's short leg and its long one are laid down at
-  /// the same speed rather than in the same time.
-  static Path _upTo(Path path, double fraction) {
-    final metrics = path.computeMetrics().toList();
-    final total = metrics.fold<double>(0, (double sum, PathMetric m) => sum + m.length);
-    final cut = Path();
-    double remaining = total * fraction;
-
-    for (final PathMetric metric in metrics) {
-      if (remaining <= 0) {
-        break;
-      }
-
-      cut.addPath(
-        metric.extractPath(0, remaining < metric.length ? remaining : metric.length),
-        Offset.zero,
-      );
-      remaining -= metric.length;
-    }
-
-    return cut;
-  }
-
-  @override
-  bool shouldRepaint(_TickPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.dash != dash || oldDelegate.drawn != drawn;
   }
 }
