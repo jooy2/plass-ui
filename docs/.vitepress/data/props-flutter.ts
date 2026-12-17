@@ -4707,8 +4707,53 @@ export const flutterPropTables: Record<string, PropRow[]> = {
         en: 'The choices, as a list of descriptions rather than children — the trigger has to know the labels before the list has ever been opened'
       }
     }),
-    from('PlSelect', 'value', { type: 'T?', required: true }),
-    from('PlSelect', 'onValueChange', { name: 'onChanged', type: 'ValueChanged<T?>?' }),
+    from('PlSelect', 'value', {
+      type: 'T?',
+      required: true,
+      description: {
+        ko: '선택된 값. null이면 아무것도 고르지 않은 것입니다. PlSelect.multiple에서는 고른 순서대로의 List<T>입니다',
+        en: 'The chosen value, or null for none. On PlSelect.multiple it is a List<T>, in the order the values were chosen'
+      }
+    }),
+    from('PlSelect', 'onValueChange', {
+      name: 'onChanged',
+      type: 'ValueChanged<T?>?',
+      description: {
+        ko: '값이 정해졌을 때 호출됩니다. PlSelect.multiple에서는 새 목록 전체를 받는 ValueChanged<List<T>>입니다 — 뺀 값 외에는 순서가 그대로고, 더한 값은 끝에 붙습니다',
+        en: 'Called with the value that was chosen. On PlSelect.multiple it is a ValueChanged<List<T>> called with the whole new list: a value taken off leaves the rest in order, and one added goes at the end'
+      }
+    }),
+    from('PlSelect', 'indicator', {
+      type: 'PlSelectIndicator',
+      default: 'PlSelectIndicator.check',
+      description: {
+        ko: '목록의 행이 선택됐음을 보여 주는 방식. PlSelect.multiple의 기본값은 checkbox입니다. 단일 select의 checkbox와 multiple의 radio는 assert가 막습니다',
+        en: 'How a row of the list says it is chosen. PlSelectIndicator.checkbox by default on PlSelect.multiple. An assertion refuses a checkbox on a single select and a radio on a multiple one'
+      }
+    }),
+    from('PlSelect', 'closeOnSelect', {
+      type: 'bool',
+      default: 'true',
+      description: {
+        ko: '행을 고르자마자 목록을 닫을지. PlSelect.multiple의 기본값은 false입니다. 꺼져 있어도 Escape, 바깥 클릭, 시스템 뒤로 가기, trigger 클릭, focus가 떠나는 것은 목록을 닫습니다',
+        en: 'Closes the list as soon as a row is chosen. false by default on PlSelect.multiple. Off, Escape, a press outside, the system back, a press on the trigger and the focus leaving still close it'
+      }
+    }),
+    from('PlSelect', 'open', {
+      type: 'bool?',
+      description: {
+        ko: '목록이 떠 있는지. 두지 않으면 select가 스스로 쥡니다. 읽기 전용이거나 비활성이거나 콜백이 없는 select는 무엇을 주든 열리지 않습니다',
+        en: 'Whether the list is up. Leave it out and the select holds its own. A select that is read-only, disabled or has no callback stays shut whatever this says'
+      }
+    }),
+    from('PlSelect', 'onOpenChange', {
+      name: 'onOpenChanged',
+      type: 'ValueChanged<bool>?',
+      description: {
+        ko: '목록이 열리거나 닫혀야 할 때 호출됩니다. closeOnSelect 때문에 닫히지 않은 행 누르기는 닫힘이 아니라서 호출되지 않습니다',
+        en: 'Called when the list should open or close. A press that closeOnSelect keeps from closing the list is not a close, and is not reported'
+      }
+    }),
     from('PlSelect', 'placeholder', { type: 'Widget?' }),
     from('PlSelect', 'variant', { type: VARIANT, default: 'PlassVariant.glass' }),
     from('PlSelect', 'size', { type: `${SIZE}?`, default: 'PlassSize.md' }),

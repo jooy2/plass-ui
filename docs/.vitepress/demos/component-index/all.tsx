@@ -657,8 +657,8 @@ const entries: Entry[] = [
     group: 'inputs',
     href: 'components/inputs/select',
     blurb: {
-      en: 'One value chosen from a list, on a text field\u2019s shell.',
-      ko: '목록에서 값 하나를 고릅니다. text field와 같은 껍데기를 씁니다.'
+      en: 'One value or a set of them chosen from a list, on a text field\u2019s shell.',
+      ko: '목록에서 값 하나나 여러 개를 고릅니다. text field와 같은 껍데기를 씁니다.'
     },
     preview: (
       <PlSelect

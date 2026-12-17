@@ -4,6 +4,13 @@
 
 ## vNext (2026--)
 
+### Added
+
+- **`PlSelect` takes `multiple`, so one select can hold a set of values.** A set had to be built from a `PlCombobox` or a group of checkboxes. With `multiple`, `value`, `defaultValue` and `onValueChange` speak in an array that keeps the order the values were chosen in, and TypeScript refuses a single value there. A press on a row adds it or takes it off, Enter and Space do the same on the highlighted row, and the list stays open. The trigger writes the chosen labels joined by commas and cuts them with an ellipsis rather than growing wider. With `name`, a form gets one entry per value, and `required` asks for at least one.
+- **`PlSelect` takes `indicator`: `'check'`, `'checkbox'` or `'radio'`.** A row could only say it was chosen with a tick. `'checkbox'`, the default with `multiple`, draws the library's checkbox in every row, and `'radio'` draws its radio on a single select. TypeScript refuses a checkbox on a single select and a radio with `multiple`. The type is exported as `PlSelectIndicator`.
+- **`PlSelect` takes `closeOnSelect`.** It is `true` for a single select and `false` with `multiple`, so a set stays open while it is filled in, and either can be turned the other way. Escape, a press outside, Tab and a press on the trigger still close the list.
+- **`PlSelect` takes `open`, `defaultOpen` and `onOpenChange`, as the date pickers and `PlTreeSelect` do.** A caller could not tell when the list opened or closed, or open it from outside. A press that `closeOnSelect` keeps from closing the list is not reported as a close. A read-only select stays shut whatever `open` says, and one made read-only while its list is open reports the close.
+
 ## 1.10.0 (2026-11-26)
 
 ### Added

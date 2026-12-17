@@ -10150,22 +10150,77 @@ export const propTables: Record<string, PropRow[]> = {
       }
     },
     {
-      name: 'value',
-      type: 'string | number | null',
+      name: 'multiple',
+      type: 'boolean',
+      default: 'false',
       description: {
-        ko: '선택된 값. onValueChange와 함께 controlled로 씁니다',
-        en: 'The chosen value. Use with onValueChange for a controlled select'
+        ko: '값을 여러 개 담을지. 켜면 value, defaultValue, onValueChange가 고른 순서대로의 배열을 쓰고, 목록은 고를 때마다 닫히지 않습니다',
+        en: 'Whether a set of values is held. With it, value, defaultValue and onValueChange speak in an array in the order the values were chosen, and the list stays open as they are'
+      }
+    },
+    {
+      name: 'value',
+      type: 'string | number | readonly (string | number)[] | null',
+      description: {
+        ko: '선택된 값. onValueChange와 함께 controlled로 씁니다. multiple이면 배열이고, null은 빈 배열로 읽습니다',
+        en: 'The chosen value. Use with onValueChange for a controlled select; an array when multiple, where null reads as the empty one'
       }
     },
     {
       name: 'defaultValue',
-      type: 'string | number | null',
-      description: { ko: 'uncontrolled일 때 처음 선택된 값', en: 'The initially chosen value' }
+      type: 'string | number | readonly (string | number)[] | null',
+      description: {
+        ko: 'uncontrolled일 때 처음 선택된 값. multiple이면 배열',
+        en: 'The initially chosen value; an array when multiple'
+      }
     },
     {
       name: 'onValueChange',
-      type: '(value: string | number | null) => void',
-      description: { ko: '값이 바뀔 때 호출됩니다', en: 'Called with the new value' }
+      type: '(value: string | number | (string | number)[] | null) => void',
+      description: {
+        ko: '값이 바뀔 때 호출됩니다. multiple이면 새 배열 전체를 받습니다 — 뺀 값 외에는 순서가 그대로고, 더한 값은 끝에 붙습니다',
+        en: 'Called with the new value. With multiple it is the whole new array: a value taken off leaves the rest in order, and one added goes at the end'
+      }
+    },
+    {
+      name: 'indicator',
+      type: "'check' | 'checkbox' | 'radio'",
+      default: "multiple ? 'checkbox' : 'check'",
+      description: {
+        ko: '목록의 행이 선택됐음을 보여 주는 방식. check는 고른 행에만 체크 표시를 하고, checkbox는 multiple에서, radio는 단일 select에서만 쓸 수 있습니다',
+        en: 'How a row of the list says it is chosen. check ticks the chosen rows only; checkbox is for multiple and radio for a single select'
+      }
+    },
+    {
+      name: 'closeOnSelect',
+      type: 'boolean',
+      default: '!multiple',
+      description: {
+        ko: '행을 고르자마자 목록을 닫을지. 꺼져 있어도 Esc, 바깥 클릭, Tab, trigger 클릭은 목록을 닫습니다',
+        en: 'Closes the list as soon as a row is chosen. Off, Escape, a press outside, Tab and a press on the trigger still close it'
+      }
+    },
+    {
+      name: 'open',
+      type: 'boolean',
+      description: {
+        ko: '목록이 열려 있는지. onOpenChange와 함께 controlled로 씁니다. readOnly인 select는 무엇을 주든 열리지 않습니다',
+        en: 'Whether the list is open. Use with onOpenChange to control it. A read-only select stays shut whatever this says'
+      }
+    },
+    {
+      name: 'defaultOpen',
+      type: 'boolean',
+      default: 'false',
+      description: { ko: '목록이 열린 채로 시작할지', en: 'Whether the list starts open' }
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean) => void',
+      description: {
+        ko: '목록이 열리고 닫힐 때 호출됩니다. closeOnSelect 때문에 닫히지 않은 행 클릭은 닫힘이 아니라서 호출되지 않습니다',
+        en: 'Called when the list opens or closes. A press that closeOnSelect keeps from closing the list is not a close, and is not reported'
+      }
     },
     {
       name: 'placeholder',
@@ -10242,16 +10297,16 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'false',
       description: {
-        ko: 'form 제출 전에 값을 골라야 하는지',
-        en: 'Whether a value must be chosen before the form is submitted'
+        ko: 'form 제출 전에 값을 골라야 하는지. multiple이면 하나 이상',
+        en: 'Whether a value must be chosen before the form is submitted; with multiple, at least one'
       }
     },
     {
       name: 'name',
       type: 'string',
       description: {
-        ko: 'form 제출 시 이 필드를 식별하는 이름',
-        en: 'Identifies the field when a form is submitted'
+        ko: 'form 제출 시 이 필드를 식별하는 이름. multiple이면 고른 값마다 이 이름으로 하나씩 제출됩니다',
+        en: 'Identifies the field when a form is submitted. With multiple, every chosen value is submitted under it'
       }
     },
     hotKeysProp,

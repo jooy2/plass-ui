@@ -5,7 +5,7 @@ order: 4
 
 # PlSelect
 
-<p class="plass-lede">여러 값 중 하나를 고릅니다. trigger는 chevron을 단 <code>PlTextField</code>의 껍데기 그대로라, 같은 form 안의 select와 field가 하나의 물건으로 읽힙니다.</p>
+<p class="plass-lede">여러 값 중 하나를 고르고, <code>multiple</code>이면 여러 개를 고릅니다. trigger는 chevron을 단 <code>PlTextField</code>의 껍데기 그대로라, 같은 form 안의 select와 field가 하나의 물건으로 읽힙니다.</p>
 
 <Demo src="select/hero" :min-height="180" />
 
@@ -169,6 +169,92 @@ select는 값 타입에 대해 제네릭입니다(`PlSelect<String>`, `PlSelect<
 
 </Demo>
 
+### multiple
+
+`multiple`을 켜면 select가 값 여러 개를 담습니다. 행을 누르면 그 값이 더해지거나 빠지고, 목록은 다음 선택을 위해 열린 채로 남습니다. trigger는 고른 라벨을 고른 순서대로 쉼표로 이어 쓰고, 가장 긴 라벨 하나의 너비를 넘어 커지는 대신 말줄임표로 자릅니다. 어떤 옵션에도 없는 값은 집합에 남지만 trigger에는 쓰이지 않습니다.
+
+::: fw react
+
+`value`, `defaultValue`, `onValueChange`가 배열을 쓰고, 타입 검사기가 이를 지켜 줍니다. `multiple`에 값 하나를 넘기면 타입 오류입니다. `null`은 빈 배열로 읽습니다. `name`을 주면 고른 값마다 form 항목이 하나씩 생기고, `required`는 값이 하나 이상인지 봅니다.
+
+:::
+
+::: fw flutter
+
+여러 값을 담는 select는 `PlSelect.multiple`이라는 별도 생성자입니다. Dart에는 플래그에 따라 바뀌는 타입이 없기 때문입니다. 이름은 그대로 `value`와 `onChanged`이고, 타입은 `List<T>`와 `ValueChanged<List<T>>`입니다.
+
+:::
+
+<Demo src="select/multiple" :min-height="160">
+
+::: fw react
+
+<<< @/.vitepress/demos/select/multiple.tsx
+
+:::
+
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/select/multiple.dart
+
+:::
+
+</Demo>
+
+### indicator
+
+행이 골라졌음을 보여 주는 방식입니다. 단일 select의 기본값인 `check`는 고른 행에 체크 표시를 하고 그 라벨을 강조색으로 씁니다. `multiple`의 기본값인 `checkbox`는 모든 행에 라이브러리의 checkbox를 그리고, `radio`는 radio를 그립니다. 둘 다 체크 표시가 쓰던 여백에 놓이므로 방식을 바꿔도 라벨은 제자리에 있고, 행의 글자도 그대로 둡니다. 어느 행이 골라졌는지는 컨트롤이 말합니다.
+
+checkbox는 "이 중 아무거나", radio는 "이 중 하나"라는 뜻입니다. 그래서 단일 select의 checkbox와 multiple의 radio는 막힙니다. React에서는 타입 검사기가, Flutter에서는 assert가 막습니다. 그래도 통과한 값은 모드에 맞는 컨트롤로 그려집니다.
+
+<Demo src="select/indicator" :min-height="160">
+
+::: fw react
+
+<<< @/.vitepress/demos/select/indicator.tsx
+
+:::
+
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/select/indicator.dart
+
+:::
+
+</Demo>
+
+### closeOnSelect
+
+행을 고르면 목록을 닫을지 정합니다. 단일 select에서는 켜져 있고 `multiple`에서는 꺼져 있습니다. multiple에서 켜면 고를 때마다 목록이 닫히고 focus가 trigger로 돌아갑니다. 단일 select에서 끄면 목록이 열린 채로 선택만 옮겨 가고, 이미 고른 행을 다시 눌러도 선택은 그대로입니다. Escape, 바깥 클릭, trigger 클릭, focus가 떠나는 것은 어느 쪽이든 목록을 닫습니다.
+
+::: fw react
+
+`onOpenChange`는 목록이 열리고 닫힐 때마다 호출되고, 목록을 열어 둔 채 끝난 클릭은 닫힘으로 알리지 않습니다. 목록 상태를 직접 쥐려면 `open`도 함께 주고, 열린 채로 시작하려면 `defaultOpen`을 주세요. 읽기 전용 select는 `open`이 무엇이든 열리지 않습니다.
+
+:::
+
+::: fw flutter
+
+`onOpenChanged`는 목록이 열리고 닫힐 때마다 호출되고, 목록을 열어 둔 채 끝난 누르기는 닫힘으로 알리지 않습니다. 목록 상태를 직접 쥐려면 `open`도 함께 주세요. 읽기 전용 select는 `open`이 무엇이든 열리지 않습니다. `open`으로 연 목록도 누르기로 연 목록처럼 골라진 행에서 열리고, focus는 trigger로 갑니다.
+
+:::
+
+<Demo src="select/close-on-select" :min-height="160">
+
+::: fw react
+
+<<< @/.vitepress/demos/select/close-on-select.tsx
+
+:::
+
+::: fw flutter
+
+<<< @/../packages/flutter/example/lib/demos/select/close_on_select.dart
+
+:::
+
+</Demo>
+
 ### startIcon
 
 옆의 값보다 1.2배로 그려져 그 크기를 따라갑니다. `endIcon`은 없습니다. trigger의 끝자리는 chevron의 것입니다.
@@ -196,19 +282,21 @@ select는 값 타입에 대해 제네릭입니다(`PlSelect<String>`, `PlSelect<
 - Base UI가 `role="combobox"` trigger와 진짜 `option` 행이 붙은 `listbox` 팝업을 렌더링하고, `aria-expanded`와 `aria-activedescendant`를 맞춰 주며, 목록이 열려 있는 동안 focus를 가둡니다.
 - `label`, `description`, `error`는 Base UI의 Field가 trigger에 엮어 주므로 `htmlFor`가 필요 없습니다. 툴바 안의 select처럼 보이는 `label`이 없다면 `aria-label`을 주세요. 보이는 `label`이 있어도 `aria-label`이 그 자리를 대신해 trigger의 이름이 되고, `aria-labelledby`는 그 둘보다 앞섭니다.
 - `aria-label`에는 보이는 라벨의 낱말을 담으세요. 그래야 그 낱말을 음성 제어 도구에 말하는 사용자도 이 select를 찾을 수 있습니다.
-- 키보드는 primitive의 것입니다. <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd>로 이동하고, 글자를 치면 prefix로 건너뛰며, <kbd>Enter</kbd>로 고르고 <kbd>Esc</kbd>로 닫습니다.
+- 키보드는 primitive의 것입니다. <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd>로 이동하고, 글자를 치면 prefix로 건너뛰며, <kbd>Enter</kbd>로 고르고 <kbd>Esc</kbd>로 닫습니다. `multiple`에서는 <kbd>Enter</kbd>와 <kbd>Space</kbd>가 하이라이트된 행을 더하거나 뺍니다. 닫힌 trigger에서 글자를 쳐서 고르는 것은 단일 select만 합니다. 닫힌 multiple select는 이를 무시합니다. 거기서 추측으로 고르면 보이지 않는 곳에서 집합이 바뀌기 때문입니다.
+- `multiple`이면 listbox에 `aria-multiselectable="true"`가 붙습니다. 두 모드 모두 모든 option에 `aria-selected`가 있어서, 스크린 리더가 행마다 골라졌는지 읽습니다. 행 안의 상자와 고리는 `aria-hidden`이고 자체 role도 focus도 없습니다. 컨트롤은 option이고, 그 안에 checkbox를 또 두면 두 번 읽힙니다.
+- 강제 색상 모드에서 상자와 고리는 시스템 색으로 그려지고, radio의 점은 채움과 함께 사라지지 않고 행의 글자색을 유지합니다.
 - 행은 `:hover`가 아니라 `data-highlighted`에서 밝아집니다. 포인터와 방향키가 같은 행을 비춥니다.
 - `name`을 주면 Base UI가 hidden input을 렌더링해서 값이 네이티브 form 제출에 포함됩니다.
-- trigger는 보여 줄 수 있는 가장 긴 라벨의 너비로 벌어져 있습니다. 짧은 옵션을 골랐다고 방금 고른 포인터 아래에서 필드가 줄어들지 않습니다. 이 샘플들은 `aria-hidden`이고 생성 콘텐츠로 그려지므로, 읽히지도 않고 페이지 내 검색에 걸리지도 않습니다. 요소로 된 라벨은 텍스트만으로 너비를 잽니다. 그 안의 그림은 너비를 재려고 불러오지 않으며, 그 옵션을 고르면 trigger가 그림 너비만큼 넓어질 수 있습니다.
+- trigger는 보여 줄 수 있는 가장 긴 라벨의 너비로 벌어져 있습니다. 짧은 옵션을 골랐다고 방금 고른 포인터 아래에서 필드가 줄어들지 않습니다. 이 샘플들은 `aria-hidden`이고 생성 콘텐츠로 그려지므로, 읽히지도 않고 페이지 내 검색에 걸리지도 않습니다. 요소로 된 라벨은 텍스트만으로 너비를 잽니다. 그 안의 그림은 너비를 재려고 불러오지 않으며, 그 옵션을 고르면 trigger가 그림 너비만큼 넓어질 수 있습니다. `multiple`에서 이어 쓴 라벨들은 이 너비 계산에 들어가지 않습니다. 샘플이 정한 너비를 채우고, 넘치면 말줄임표로 잘립니다.
 - 팝업은 `<body>` 끝으로 portal되고, positioner에 `.plass-portal`이 붙습니다. reset을 subtree에 한정해 둔 호스트가 같은 reset을 걸 수 있는 자리입니다.
 
 :::
 
 ::: fw flutter
 
-- trigger는 필드의 `label`을 이름으로 하는 버튼으로 읽히고, 골라진 것은 값으로, 목록이 열려 있는지도 함께 읽힙니다. `label`이 `Text`면 그 글자가 알아서 이름이 되고, 옆에서 한 번 더 읽히지 않습니다. 다른 위젯으로 만든 label에는 `semanticLabel`이 필요합니다. 각 행은 서로 배타적인 묶음의 하나로, 골라졌는지 아닌지와 함께 읽힙니다.
+- trigger는 필드의 `label`을 이름으로 하는 버튼으로 읽히고, 골라진 것은 값으로, 목록이 열려 있는지도 함께 읽힙니다. `label`이 `Text`면 그 글자가 알아서 이름이 되고, 옆에서 한 번 더 읽히지 않습니다. 다른 위젯으로 만든 label에는 `semanticLabel`이 필요합니다. 단일 select의 각 행은 서로 배타적인 묶음의 하나로, 골라졌는지 아닌지와 함께 읽힙니다. `PlSelect.multiple`의 행은 저마다 따로 골라지고, trigger의 값은 고른 라벨을 쉼표로 이은 것입니다. 행 안의 상자와 고리는 그 상태를 그린 그림일 뿐이라 semantics에서 빠집니다.
 - `semanticLabel`에는 보이는 라벨의 낱말을 담으세요. 그래야 그 낱말을 음성 제어 도구에 말하는 사용자도 이 select를 찾을 수 있습니다.
-- **키는 trigger에 남고**, focus도 그렇습니다. <kbd>↑</kbd> <kbd>↓</kbd>가 하이라이트를 옮기고, <kbd>Home</kbd>과 <kbd>End</kbd>가 양 끝으로 가며, <kbd>Enter</kbd>가 하이라이트된 행을 고르고 <kbd>Escape</kbd>나 시스템 뒤로 가기는 고르지 않고 닫습니다. 목록은 trigger의 목록이지 따로 가 있어야 할 두 번째 장소가 아닙니다.
+- **키는 trigger에 남고**, focus도 그렇습니다. <kbd>↑</kbd> <kbd>↓</kbd>가 하이라이트를 옮기고, <kbd>Home</kbd>과 <kbd>End</kbd>가 양 끝으로 가며, <kbd>Enter</kbd>가 하이라이트된 행을 고르고 <kbd>Escape</kbd>나 시스템 뒤로 가기는 고르지 않고 닫습니다. 열린 `PlSelect.multiple`에서는 <kbd>Enter</kbd>와 <kbd>Space</kbd>가 모두 하이라이트된 행을 더하거나 뺍니다. 목록은 trigger의 목록이지 따로 가 있어야 할 두 번째 장소가 아닙니다.
 - 리모컨 D-pad인 `NavigationMode.directional`에서는 닫힌 select가 <kbd>↑</kbd>나 <kbd>↓</kbd>로 열리지 않습니다. 거기서 방향키는 포커스를 다음 컨트롤로 옮기고, 목록은 <kbd>Enter</kbd>나 리모컨의 Select로 엽니다. 열린 목록은 방향키를 그대로 씁니다.
 - 하이라이트는 행마다의 hover 상태가 아니라 숫자 하나입니다. 포인터와 방향키가 같은 행을 비추게 하는 것이 그것입니다. 포인터는 행 위로 움직여야 그 행을 비추므로, 방향키가 목록을 스크롤해 멈춰 있는 포인터 밑으로 다른 행이 와도 하이라이트는 방향키가 고른 행에 남습니다.
 - 고를 수 없는 행도 목록에 남고, 사용할 수 없다고 읽힙니다. 고를 수 없다고 사라지는 옵션은 읽는 사람이 계속 찾게 되는 옵션입니다.
@@ -226,6 +314,8 @@ select는 값 타입에 대해 제네릭입니다(`PlSelect<String>`, `PlSelect<
 | `items` | `options` | 선택지 목록에 대해 패키지의 나머지가 쓰는 단어입니다. radio group의 것도 `options`입니다. |
 | `string \| number` 값 | 제네릭 `T` | 여기서는 제출되는 것이 없으니 값이 그 대상 자체일 수 있고, 타입 검사기가 지켜 줍니다. |
 | `value` / `defaultValue` / `onValueChange` | `value` / `onChanged` | Flutter의 컨트롤은 controlled이고, 콜백 이름도 Flutter의 것입니다. |
+| `open` / `defaultOpen` / `onOpenChange` | `open` / `onOpenChanged` | `open`을 생략하면 select가 스스로 쥐므로 기본값을 따로 받지 않습니다. `onOpenChanged`는 콜백의 Flutter식 이름입니다. |
+| `multiple` | `PlSelect.multiple` | Dart에는 플래그에 따라 바뀌는 타입이 없어서, 여러 값을 담는 select는 생성자가 따로 있습니다. 이름은 그대로 `value`와 `onChanged`입니다. |
 | 글자를 쳐서 prefix로 건너뛰기 | — | typeahead에는 모든 라벨의 글자가 필요한데, 여기서 라벨은 위젯입니다. 긴 목록에는 추측 대신 위에 놓인 검색 field가 낫습니다. |
 | focus가 팝업으로 이동 | focus는 trigger에 남음 | 목록은 trigger의 목록입니다. 시작한 자리에 focus를 두는 것이, 닫을 때 되돌릴 것이 없게 만드는 방법이기도 합니다. |
 | hidden input, `name`, `required` | — | 함께 제출될 네이티브 form이 없습니다. |

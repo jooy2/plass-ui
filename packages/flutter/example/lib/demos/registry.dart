@@ -464,9 +464,12 @@ import 'package:plass_ui_example/demos/segmented_button/hero.dart';
 import 'package:plass_ui_example/demos/segmented_button/icons.dart';
 import 'package:plass_ui_example/demos/segmented_button/sizes.dart';
 import 'package:plass_ui_example/demos/segmented_button/variants.dart';
+import 'package:plass_ui_example/demos/select/close_on_select.dart';
 import 'package:plass_ui_example/demos/select/controlled.dart';
 import 'package:plass_ui_example/demos/select/hero.dart';
 import 'package:plass_ui_example/demos/select/icons.dart';
+import 'package:plass_ui_example/demos/select/indicator.dart';
+import 'package:plass_ui_example/demos/select/multiple.dart';
 import 'package:plass_ui_example/demos/select/sizes.dart';
 import 'package:plass_ui_example/demos/select/states.dart';
 import 'package:plass_ui_example/demos/select/variants.dart';
@@ -819,6 +822,9 @@ const Map<String, WidgetBuilder> demos = <String, WidgetBuilder>{
   'select/states': _selectStates,
   'select/controlled': _selectControlled,
   'select/icons': _selectIcons,
+  'select/multiple': _selectMultiple,
+  'select/indicator': _selectIndicator,
+  'select/close-on-select': _selectCloseOnSelect,
   'skeleton/hero': _skeletonHero,
   'skeleton/matching': _skeletonMatching,
   'avatar/hero': _avatarHero,
@@ -1830,6 +1836,9 @@ Widget _selectSizes(BuildContext context) => const SelectSizes();
 Widget _selectStates(BuildContext context) => const SelectStates();
 Widget _selectControlled(BuildContext context) => const SelectControlled();
 Widget _selectIcons(BuildContext context) => const SelectIcons();
+Widget _selectMultiple(BuildContext context) => const SelectMultiple();
+Widget _selectIndicator(BuildContext context) => const SelectIndicator();
+Widget _selectCloseOnSelect(BuildContext context) => const SelectCloseOnSelect();
 
 Widget _timelineChartHero(BuildContext context) => const TimelineChartHero();
 
