@@ -1,0 +1,1 @@
+import{a as i}from"./useOnMount.CzifZZJr.js";import{u as f}from"./useBaseUiId.uHOWWJg2.js";import{r as o}from"./resolveRenderedId.tlIfFFej.js";function m(n,d){const u=f(n.id),e=o(n,u)||void 0;return i(()=>{if(e!==void 0)return d(e),()=>{d(r=>r===e?void 0:r)}},[e,d]),e}export{m as u};
