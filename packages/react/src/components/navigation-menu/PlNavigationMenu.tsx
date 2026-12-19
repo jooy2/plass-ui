@@ -541,14 +541,14 @@ export const PlNavigationMenu = /* @__PURE__ */ React.forwardRef<
    * included.
    *
    * The sheet never reads the `--popup-width` and `--popup-height` Base UI
-   * writes. Those are measured once, when a trigger changes the panel, with
-   * the popup laid out wherever the last panel left it; they are set a frame
-   * later and handed back as `auto` once the popup stops animating. A change
-   * no trigger makes is never measured, and one that cancels the hand-back
-   * leaves the sheet held at a size that is not its panel's. This size is the
-   * panel's by construction: it is read whenever the panel changes or changes
-   * size, and the viewport is as wide as the panel rather than as the sheet,
-   * so it reads the same wherever the sheet is.
+   * writes. Those are read off the popup itself, with the popup laid out
+   * wherever the last panel left it; they are set a frame later and handed
+   * back as `auto` once the popup stops animating, and a panel that changes
+   * size without its nodes changing, as when a font arrives, is measured again
+   * only by the window being resized. This size is the panel's by
+   * construction: it is read whenever the panel changes or changes size, and
+   * the viewport is as wide as the panel rather than as the sheet, so it reads
+   * the same wherever the sheet is.
    */
   const fit = React.useCallback(() => {
     const popup = popupRef.current;

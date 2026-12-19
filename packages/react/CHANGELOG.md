@@ -11,6 +11,10 @@
 - **`PlSelect` takes `closeOnSelect`.** It is `true` for a single select and `false` with `multiple`, so a set stays open while it is filled in, and either can be turned the other way. Escape, a press outside, Tab and a press on the trigger still close the list.
 - **`PlSelect` takes `open`, `defaultOpen` and `onOpenChange`, as the date pickers and `PlTreeSelect` do.** A caller could not tell when the list opened or closed, or open it from outside. A press that `closeOnSelect` keeps from closing the list is not reported as a close. A read-only select stays shut whatever `open` says, and one made read-only while its list is open reports the close.
 
+### Changed
+
+- **`plass-ui` depends on `@base-ui/react` `^1.10.0`.** The fixes in Base UI 1.10.0 reach these components: a `PlNumberField` with `currencySign: 'accounting'` reads a negative typed in brackets, such as `($1,234.00)`, where it was emptied, a `PlOtpField` whose value is cleared from outside moves the focus back to the first empty slot, Tab into a `PlRadioGroup` skips a chosen radio that is disabled, Tab closes an open `PlContextMenu`, and a `PlToastProvider` gives the focus back to where it was once a toast is closed. Base UI 1.10.0 also builds the filtering it adds to its select into every select, so a page with a `PlSelect` alone grows by about 9 kB gzipped whether or not anything filters, and one with a `PlButton` alone by about 0.9 kB, while a `PlTooltip` alone shrinks by about 3.5 kB and a `PlToastProvider` alone by about 5.5 kB.
+
 ## 1.10.0 (2026-11-26)
 
 ### Added
