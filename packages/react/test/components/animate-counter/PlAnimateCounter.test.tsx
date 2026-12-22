@@ -1220,6 +1220,30 @@ describe('PlAnimateCounter', () => {
     });
   });
 
+  it.each([
+    ['NaN', Number.NaN],
+    ['∞', Number.POSITIVE_INFINITY]
+  ])(
+    'writes %s for a value that is no figure, rather than rendering without end',
+    async (text, value) => {
+      const screen = await render(
+        <PlAnimateCounter
+          className="counter-under-test"
+          trigger="mount"
+          value={value}
+          duration={20}
+        />
+      );
+
+      await expect.poll(() => drawn()).toBe(text);
+
+      await screen.rerender(
+        <PlAnimateCounter className="counter-under-test" trigger="mount" value={12} duration={20} />
+      );
+      await expect.poll(() => drawn()).toBe('12');
+    }
+  );
+
   it('renders something other than a span when it is handed one', async () => {
     await render(
       <PlAnimateCounter

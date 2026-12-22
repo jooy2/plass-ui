@@ -308,13 +308,18 @@ export const PlAnimateCounter = /* @__PURE__ */ React.forwardRef<
     count: 0
   });
 
-  if (course.value !== value || course.from !== from) {
+  // `Object.is`, because `NaN` is never equal to itself: compared with `!==`, a
+  // value that is not a number was a new one on every render, without end.
+  const moved = !Object.is(course.value, value);
+  const restarted = !Object.is(course.from, from);
+
+  if (moved || restarted) {
     setCourse({
       value,
       from,
       runs: run.runs,
-      origin: course.from !== from ? from : shown,
-      pending: course.pending || course.value !== value,
+      origin: restarted ? from : shown,
+      pending: course.pending || moved,
       count: course.count + 1
     });
   } else if (course.runs !== run.runs) {
@@ -325,7 +330,9 @@ export const PlAnimateCounter = /* @__PURE__ */ React.forwardRef<
     );
   }
 
-  const origin = course.origin;
+  // Nothing is counted through on the way to or from a figure that is not a
+  // finite number: every frame of that arithmetic is `NaN`, the last included.
+  const origin = Number.isFinite(course.origin) && Number.isFinite(value) ? course.origin : value;
 
   /**
    * How far into the run the count has got, in milliseconds and counting the
@@ -474,7 +481,7 @@ export const PlAnimateCounter = /* @__PURE__ */ React.forwardRef<
       }
 
       begun.current ??= delayed.current;
-      setShown(origin + (value - origin) * ease.current(t));
+      setShown(origin === value ? value : origin + (value - origin) * ease.current(t));
 
       if (t < 1) {
         frame = requestAnimationFrame(step);

@@ -21,6 +21,7 @@
 - **`PlRating` offers no score past its last star.** With a `precision` that does not divide a star evenly, the scores ran into the next star: `0.4` offered 5.2 out of 5, and `0.3` never reached a whole star. Every star is now cut into equal parts, so both give thirds.
 - **`PlRating` reads a `value` that is not a number as no rating.** An average over no reviews is `0 / 0`, and it drew five full stars.
 - **`PlStat` reads a `change` that is not a finite number as no change.** Growth from a previous period of nothing is a division by zero, and it was written as "NaN%" or "+Infinity%" with an arrow. A `changeLabel` is still written, without one.
+- **`PlAnimateCounter` no longer throws for a `value` that is not a finite number.** It is written at once, with no count to it or from it.
 
 ## 1.10.1 (2026-11-26)
 

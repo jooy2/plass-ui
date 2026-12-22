@@ -407,5 +407,25 @@ void main() {
 
       handle.dispose();
     });
+
+    testWidgets('writes a value that is no figure rather than throwing', (
+      WidgetTester tester,
+    ) async {
+      for (final (double value, String text) in <(double, String)>[
+        (double.nan, 'NaN'),
+        (double.infinity, 'Infinity'),
+      ]) {
+        await _pump(tester, PlAnimateCounter(value: value, trigger: PlassAnimateTrigger.mount));
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(_drawn(tester), text);
+      }
+
+      await _pump(tester, const PlAnimateCounter(value: 12, trigger: PlassAnimateTrigger.mount));
+      await tester.pumpAndSettle();
+
+      expect(_drawn(tester), '12');
+    });
   });
 }

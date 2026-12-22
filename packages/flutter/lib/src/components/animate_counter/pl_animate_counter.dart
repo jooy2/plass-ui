@@ -160,7 +160,13 @@ class _PlAnimateCounterState extends State<PlAnimateCounter> {
   String _format(double at) {
     final String Function(double value)? formatValue = widget.formatValue;
 
-    return formatValue == null ? at.round().toString() : formatValue(at);
+    if (formatValue != null) {
+      return formatValue(at);
+    }
+
+    // Only a finite number can be rounded. One that is not is an average or a
+    // ratio over nothing, and is written as it is rather than thrown at.
+    return at.isFinite ? at.round().toString() : at.toString();
   }
 
   @override
@@ -192,7 +198,12 @@ class _PlAnimateCounterState extends State<PlAnimateCounter> {
           builder: (BuildContext context, double t, Widget? child) {
             final double? waiting = still ? null : _waiting;
 
-            _shown = waiting ?? _origin + (widget.value - _origin) * t;
+            // Nothing is counted through on the way to or from a figure that is
+            // not a finite number: every frame of that arithmetic is `NaN`, the
+            // last included.
+            final bool counts = _origin.isFinite && widget.value.isFinite;
+
+            _shown = waiting ?? (counts ? _origin + (widget.value - _origin) * t : widget.value);
 
             return Text(_format(_shown), style: widget.style);
           },
