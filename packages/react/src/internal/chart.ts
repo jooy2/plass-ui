@@ -2062,10 +2062,12 @@ export function rampStep(
       return 2;
     }
 
-    const share = (value - midpoint) / reach;
+    const share = ((value - midpoint) / reach) * 2;
 
-    // Two rungs each side of the neutral, which is the middle rung.
-    return Math.min(4, Math.max(0, 2 + Math.round(share * 2)));
+    // Two rungs each side of the neutral, which is the middle rung. A tie goes
+    // away from it on both sides: `Math.round` alone sends every tie upwards,
+    // which left +1 a rung out and −1 on the neutral.
+    return Math.min(4, Math.max(0, 2 + Math.sign(share) * Math.round(Math.abs(share))));
   }
 
   const span = max - min;

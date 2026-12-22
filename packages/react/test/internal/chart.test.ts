@@ -29,6 +29,7 @@ import {
   labelledPoints,
   linePath,
   logScale,
+  rampStep,
   rankCategories,
   ringPath,
   seriesColor,
@@ -695,5 +696,20 @@ describe('ringPath', () => {
   it('starts at twelve o\u2019clock, not at three', () => {
     // A zero-degree point sits directly above the centre.
     expect(ringPath(50, 50, 30, 0, 90).startsWith('M50 20')).toBe(true);
+  });
+});
+
+describe('rampStep', () => {
+  it('lands two values the same way from the middle on mirrored steps', () => {
+    for (const value of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+      const above = rampStep(value, -8, 8, 'diverging');
+      const below = rampStep(-value, -8, 8, 'diverging');
+
+      expect(above - 2).toBe(2 - below);
+    }
+
+    // A tie goes away from the neutral.
+    expect(rampStep(2, -8, 8, 'diverging')).toBe(3);
+    expect(rampStep(-2, -8, 8, 'diverging')).toBe(1);
   });
 });

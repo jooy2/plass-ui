@@ -1713,8 +1713,10 @@ int rampStep(double value, double min, double max, PlChartScaleKind kind, {doubl
       return 2;
     }
 
-    // Two rungs each side of the neutral, which is the middle rung.
-    return math.min(4, math.max(0, 2 + (value - midpoint) / reach * 2).round());
+    // Two rungs each side of the neutral, which is the middle rung. The share is
+    // rounded before the rung is counted from it, so a tie goes away from the
+    // neutral on both sides: rounded after, −1 stayed on it where +1 left.
+    return math.min(4, math.max(0, 2 + ((value - midpoint) / reach * 2).round()));
   }
 
   final double span = max - min;

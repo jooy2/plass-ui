@@ -59,6 +59,7 @@
 - **`PlCalendar` moves to the month of a value set from outside.** The value changed and the month on screen did not, so the chosen day was out of sight. A calendar whose `month` is controlled stays where it is told.
 - **`PlFile.readableSize` writes a size just under a unit in the next one.** 999,600 bytes were `1000 kB` and are `1.0 MB`, and 9,960,000 were `10.0 MB` and are `10 MB`.
 - **The link card of a `solid` `PlChatBubble` can be read.** Its site and its description were drawn at 70% and 80% of the ink, over a wash of the same ink, which came to as little as 2.6:1 on the fill. The words take all of the ink now, and the line round the card marks it in place of the wash.
+- **`PlHeatmapChart` colours +x and −x on mirrored steps of its diverging scale.** A value exactly between two steps went up on both sides, so +1 was tinted and −1 was left on the neutral.
 
 ## 1.10.1 (2026-11-26)
 
