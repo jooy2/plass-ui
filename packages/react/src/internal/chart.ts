@@ -913,8 +913,9 @@ export function valueScale(
   // whose step is not a power of two.
   for (let tick = start; tick <= end + step * 1e-9; tick += step) {
     // And the rounding is the other half of it — a tick printed as
-    // `0.30000000000000004` is worse than a missing one.
-    ticks.push(Number(tick.toFixed(12)));
+    // `0.30000000000000004` is worse than a missing one. The `+ 0` turns the
+    // `-0` that a sum just under zero rounds to back into a zero.
+    ticks.push(Number(tick.toFixed(12)) + 0);
   }
 
   return {
@@ -2296,6 +2297,7 @@ export function squarify(values: readonly number[], width: number, height: numbe
 const shortDayParts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
 const compactParts: Intl.NumberFormatOptions = { notation: 'compact', maximumFractionDigits: 1 };
 const plainParts: Intl.NumberFormatOptions = { maximumFractionDigits: 2 };
+const smallParts: Intl.NumberFormatOptions = { maximumSignificantDigits: 2 };
 
 /**
  * How a category is written when nobody said.
@@ -2321,6 +2323,9 @@ export function formatCategory(value: PlassChartCategory, locale?: string): stri
  * Only when the caller passed no `format` of their own — the moment they do,
  * they have said what the number means and the library's opinion about
  * thousands separators stops being welcome.
+ *
+ * A number too small for two decimals keeps its first two digits instead, or
+ * 0.004 would be written as the zero it is not.
  */
 export function compactNumber(value: number, locale?: string): string {
   const magnitude = Math.abs(value);
@@ -2329,7 +2334,40 @@ export function compactNumber(value: number, locale?: string): string {
     return numberFormatter(locale, compactParts).format(value);
   }
 
-  return numberFormatter(locale, plainParts).format(value);
+  return numberFormatter(
+    locale,
+    magnitude > 0 && magnitude < 0.01 ? smallParts : plainParts
+  ).format(value);
+}
+
+/** How many decimals it takes to write a tick as the number it is. */
+function decimalsOf(tick: number): number {
+  for (let digits = 0; digits < 12; digits += 1) {
+    if (Number(tick.toFixed(digits)) === tick) {
+      return digits;
+    }
+  }
+
+  return 12;
+}
+
+/**
+ * The ticks of an axis, as the chart writes them when nobody said how.
+ *
+ * Compactly, as every other number on the chart, with two exceptions that keep
+ * the axis one a value can be read off. A tick is a clean number, so it is
+ * never rounded to fit: 0.125 is not written as 0.13. And an axis zoomed in on
+ * large numbers, 10,000 to 10,010, would come out as the same `10K` at every
+ * tick, so when two of them read alike they are all written out in full.
+ */
+export function tickNumbers(ticks: readonly number[], locale?: string): string[] {
+  const exact = (tick: number) =>
+    numberFormatter(locale, { maximumFractionDigits: decimalsOf(tick) }).format(tick);
+  const short = ticks.map((tick) =>
+    Math.abs(tick) < 10000 ? exact(tick) : compactNumber(tick, locale)
+  );
+
+  return new Set(short).size === short.length ? short : ticks.map(exact);
 }
 
 /** A value as a chart writes it: in the caller's `format`, or compactly without one. */

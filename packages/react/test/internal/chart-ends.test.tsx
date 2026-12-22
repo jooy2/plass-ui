@@ -267,6 +267,22 @@ describe('the name of the value axis', () => {
   });
 });
 
+describe('small numbers on the axis', () => {
+  it('are told apart by their labels', async () => {
+    const screen = await render(
+      <PlLineChart
+        locale="en-US"
+        categories={MONTHS}
+        series={[{ name: 'Rate', data: [0.001, 0.002, 0.004] }]}
+      />
+    );
+    const words = texts(await picture(screen.container)).filter((word) => /^[0-9.]+$/.test(word));
+
+    expect(words.length).toBeGreaterThan(2);
+    expect(new Set(words).size).toBe(words.length);
+  });
+});
+
 describe('a category that is no date', () => {
   it('is written as nothing and does not take the chart down', async () => {
     const screen = await render(

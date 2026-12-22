@@ -21,6 +21,7 @@ import {
   bubbleRadius,
   categoryCount,
   chartPalette,
+  compactNumber,
   dimmedByHover,
   extentOf,
   extentWith,
@@ -37,6 +38,7 @@ import {
   seriesColor,
   stackToFull,
   tickAngleOf,
+  tickNumbers,
   tickStride,
   tiltedDepth,
   tiltedRoom,
@@ -808,6 +810,34 @@ describe('rampStep', () => {
     // A tie goes away from the neutral.
     expect(rampStep(2, -8, 8, 'diverging')).toBe(3);
     expect(rampStep(-2, -8, 8, 'diverging')).toBe(1);
+  });
+});
+
+describe('writing numbers', () => {
+  it('writes every tick as the number it is', () => {
+    expect(tickNumbers([0, 0.001, 0.002, 0.003], 'en-US')).toEqual([
+      '0',
+      '0.001',
+      '0.002',
+      '0.003'
+    ]);
+    expect(tickNumbers([0, 0.025, 0.05], 'en-US')).toEqual(['0', '0.025', '0.05']);
+    expect(tickNumbers([10000, 10002, 10004], 'en-US')).toEqual(['10,000', '10,002', '10,004']);
+    expect(tickNumbers([0, 20000, 40000], 'en-US')).toEqual(['0', '20K', '40K']);
+  });
+
+  it('writes no tick as a negative zero', () => {
+    const scale = valueScale({ min: 0, max: 0 }, { min: -0.7, max: 0.3, tickCount: 10 });
+
+    expect(scale.ticks).toHaveLength(11);
+    expect(tickNumbers(scale.ticks, 'en-US')).toContain('0');
+  });
+
+  it('keeps two digits of a value too small for two decimals', () => {
+    expect(compactNumber(0.0042, 'en-US')).toBe('0.0042');
+    expect(compactNumber(-0.00156, 'en-US')).toBe('-0.0016');
+    expect(compactNumber(0, 'en-US')).toBe('0');
+    expect(compactNumber(0.015, 'en-US')).toBe('0.02');
   });
 });
 

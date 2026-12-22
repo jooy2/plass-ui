@@ -1040,9 +1040,10 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
           );
         }
 
-        final List<String> tickTexts = scale.ticks
-            .map((double tick) => widget.yAxis.format?.call(tick) ?? _write(tick))
-            .toList();
+        final String Function(double value)? writeTick = widget.yAxis.format ?? widget.format;
+        final List<String> tickTexts = writeTick == null
+            ? tickNumbers(scale.ticks)
+            : scale.ticks.map(writeTick).toList();
         final double widestTick = tickTexts.fold<double>(
           0,
           (double most, String text) => math.max(most, textWidth(text, fontSize)),
@@ -1075,7 +1076,7 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
             ? <String>[for (final double tick in categoryScale.ticks) widget.xAxis.format!(tick)]
             : categoryScale is TimeScale
             ? formatTimeTicks(categoryScale.ticks, categoryScale.unit, names)
-            : <String>[for (final double tick in categoryScale.ticks) compactNumber(tick)];
+            : tickNumbers(categoryScale.ticks);
 
         /* A turned category axis, and how deep its band is allowed to get.
            Only along the bottom: a horizontal chart's category names already

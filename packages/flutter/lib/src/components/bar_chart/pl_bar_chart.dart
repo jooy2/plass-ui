@@ -230,7 +230,7 @@ class PlBarChart extends StatelessWidget {
               scale: yAxis.scale,
               grid: yAxis.grid,
               thickness: yAxis.thickness,
-              format: yAxis.format ?? (double value) => '${value.toInt()}%',
+              format: yAxis.format ?? (double value) => '${exactNumber(value)}%',
             )
           : yAxis,
       legend: legend,

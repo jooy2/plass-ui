@@ -1028,8 +1028,9 @@ ValueScale valueScale(
   // whose step is not a power of two.
   for (double tick = start; tick <= end + step * 1e-9; tick += step) {
     // And the rounding is the other half of it — a tick printed as
-    // `0.30000000000000004` is worse than a missing one.
-    ticks.add(double.parse(tick.toStringAsFixed(12)));
+    // `0.30000000000000004` is worse than a missing one. The `+ 0` turns the
+    // `-0` that a sum just under zero rounds to back into a zero.
+    ticks.add(double.parse(tick.toStringAsFixed(12)) + 0);
   }
 
   return ValueScale(start, end, ticks);
@@ -2321,6 +2322,9 @@ String _grouped(String text) {
 /// two decimals and its thousands grouped, `9,999`, as `Intl` writes it in
 /// English — see [_grouped] for what that means in another language.
 ///
+/// A number too small for two decimals keeps its first two digits instead, or
+/// 0.004 would be written as the zero it is not.
+///
 /// A value that is not a number at all is written as `Intl` writes it, `∞`,
 /// `-∞` or `NaN`, with no unit after it.
 String compactNumber(double value) {
@@ -2333,6 +2337,12 @@ String compactNumber(double value) {
   }
 
   final double magnitude = value.abs();
+
+  if (magnitude > 0 && magnitude < 0.01) {
+    // Two digits past the zeros, wherever they start, as `Intl` counts
+    // significant ones.
+    return _trimmed(value, math.min(20, 1 - _log10(magnitude).floor()));
+  }
 
   if (magnitude < 10000) {
     return _grouped(_trimmed(value, 2));
@@ -2359,6 +2369,34 @@ String compactNumber(double value) {
   final String written = mantissa.split('.').first.length >= 5 ? _grouped(mantissa) : mantissa;
 
   return '${value < 0 ? '-' : ''}$written${_compactUnits[unit]}';
+}
+
+/// A tick written out in full: never rounded, and never in thousands.
+String exactNumber(double tick) {
+  int digits = 0;
+
+  while (digits < 12 && double.parse(tick.toStringAsFixed(digits)) != tick) {
+    digits += 1;
+  }
+
+  return _grouped(_trimmed(tick, digits));
+}
+
+/// The ticks of an axis, as the chart writes them when nobody said how.
+///
+/// Compactly, as every other number on the chart, with two exceptions that keep
+/// the axis one a value can be read off. A tick is a clean number, so it is
+/// never rounded to fit: 0.125 is not written as 0.13. And an axis zoomed in on
+/// large numbers, 10,000 to 10,010, would come out as the same `10K` at every
+/// tick, so when two of them read alike they are all written out in full.
+List<String> tickNumbers(List<double> ticks) {
+  final List<String> short = <String>[
+    for (final double tick in ticks) tick.abs() < 10000 ? exactNumber(tick) : compactNumber(tick),
+  ];
+
+  return short.toSet().length == short.length
+      ? short
+      : <String>[for (final double tick in ticks) exactNumber(tick)];
 }
 
 /// One instant on a time axis, written unambiguously.

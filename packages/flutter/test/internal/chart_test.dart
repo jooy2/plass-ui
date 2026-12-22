@@ -490,7 +490,34 @@ void main() {
     });
   });
 
+  group('tickNumbers', () {
+    test('writes every tick as the number it is', () {
+      expect(tickNumbers(<double>[0, 0.001, 0.002]), <String>['0', '0.001', '0.002']);
+      expect(tickNumbers(<double>[0, 0.025, 0.05]), <String>['0', '0.025', '0.05']);
+      expect(tickNumbers(<double>[10000, 10002, 10004]), <String>['10,000', '10,002', '10,004']);
+      expect(tickNumbers(<double>[0, 20000, 40000]), <String>['0', '20K', '40K']);
+    });
+
+    test('writes no tick as a negative zero', () {
+      final ValueScale scale = valueScale(
+        const ChartExtent(0, 0),
+        min: -0.7,
+        max: 0.3,
+        tickCount: 10,
+      );
+
+      expect(scale.ticks, hasLength(11));
+      expect(tickNumbers(scale.ticks), contains('0'));
+    });
+  });
+
   group('compactNumber', () {
+    test('keeps two digits of a value too small for two decimals', () {
+      expect(compactNumber(0.0042), '0.0042');
+      expect(compactNumber(-0.00156), '-0.0016');
+      expect(compactNumber(0.015), anyOf('0.01', '0.02'));
+    });
+
     test('writes the same figures the React default writes', () {
       // Every one of these is what `Intl` with `notation: 'compact'` and one
       // decimal place gives in `en-US`, which is the React default.

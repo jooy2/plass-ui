@@ -27,7 +27,6 @@ import {
   categoriesAreDates,
   categoryExtent,
   chartFontSizes,
-  compactNumber,
   extentOf,
   extentWith,
   fitCategoryLabels,
@@ -47,6 +46,7 @@ import {
   referenceLabelRoom,
   textWidth,
   tickAngleOf,
+  tickNumbers,
   tickStride,
   tiltedDepth,
   tiltedPitch,
@@ -1621,8 +1621,13 @@ export function CartesianChart({
      SVG `<text>`, which holds words and no markup, so an element is written as
      the words in it — `<b>12</b>` is `12` — where `String` made every one of
      them `[object Object]`. A string or a number comes out as it went in. */
+  const tickNames = tickNumbers(scale.ticks, locale);
   const tickTexts = scale.ticks.map((tick, index) =>
-    valueAxis?.tickFormat ? textOf(valueAxis.tickFormat(tick, index)) : formatValue(tick)
+    valueAxis?.tickFormat
+      ? textOf(valueAxis.tickFormat(tick, index))
+      : format || writeValue
+        ? formatValue(tick)
+        : tickNames[index]
   );
 
   /* The category axis writes either its labels or its own ticks. `format`
@@ -1645,11 +1650,12 @@ export function CartesianChart({
     [labels, categoryTickFormat, locale]
   );
 
+  const categoryNumbers = categoryScale ? tickNumbers(categoryScale.ticks, locale) : [];
   const rawCategoryTexts = categoryScale
     ? categoryScale.ticks.map((tick, index) =>
         categoryTickFormat
           ? textOf(categoryTickFormat(dated ? new Date(tick) : tick, index))
-          : (timeTicks?.[index] ?? compactNumber(tick, locale))
+          : (timeTicks?.[index] ?? categoryNumbers[index])
       )
     : labelTexts;
 
