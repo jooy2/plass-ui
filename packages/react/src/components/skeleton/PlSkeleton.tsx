@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { wholeCount } from '../../internal/count.js';
 import { useDefaults } from '../../internal/defaults.js';
 import { useRender } from '@base-ui/react/use-render';
 import {
@@ -208,7 +209,8 @@ export const PlSkeleton = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlSke
     // them are real gaps: text has leading, and a striped gradient would not
     // survive a caller putting the block in a flex row. The root then holds only
     // the stacking, which is why it drops the fill and the sweep.
-    const stacked = shape === 'line' && lines > 1;
+    const bars = wholeCount(lines);
+    const stacked = shape === 'line' && bars > 1;
 
     return useRender({
       render,
@@ -232,7 +234,7 @@ export const PlSkeleton = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlSke
               children: (
                 <>
                   {stacked
-                    ? Array.from({ length: lines }, (_, index) => (
+                    ? Array.from({ length: bars }, (_, index) => (
                         <div
                           key={index}
                           className={[
@@ -241,7 +243,7 @@ export const PlSkeleton = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlSke
                             barRadiusClasses[size],
                             lineHeightClasses[size],
                             // The last line of a paragraph does not reach the margin.
-                            index === lines - 1 ? 'w-3/5' : 'w-full'
+                            index === bars - 1 ? 'w-3/5' : 'w-full'
                           ]
                             .filter(Boolean)
                             .join(' ')}

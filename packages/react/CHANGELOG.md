@@ -23,6 +23,7 @@
 - **`PlRating` offers no score past its last star.** With a `precision` that does not divide a star evenly, the scores ran into the next star: `0.4` offered 5.2 out of 5, and `0.3` never reached a whole star. Every star is now cut into equal parts, so both give thirds.
 - **`PlRating` reads a `value` that is not a number as no rating.** An average over no reviews is `0 / 0`, and it drew five full stars named "NaN out of 5".
 - **`PlRating` drops its preview once it is made `readOnly` or `disabled`.** The score under the pointer went on showing in place of the one the rating holds.
+- **`PlSkeleton` takes a `lines` that is not a whole number.** `2.5` drew two full lines with no short one, and `Infinity` threw. A fraction is taken down to a whole number, and anything that is not finite draws one line.
 
 ## 1.10.0 (2026-11-26)
 

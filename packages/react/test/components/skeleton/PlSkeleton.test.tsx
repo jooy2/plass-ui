@@ -103,6 +103,23 @@ describe('PlSkeleton', () => {
     });
   });
 
+  describe('a number of lines that is not a whole one', () => {
+    it('draws the whole lines of a fraction, with the last one still short', async () => {
+      await render(<PlSkeleton className="skeleton-under-test" lines={2.5} />);
+
+      const bars = document.querySelectorAll('.skeleton-under-test > div');
+
+      expect(bars).toHaveLength(2);
+      expect(bars[1]).toHaveClass('w-3/5');
+    });
+
+    it.each([Number.NaN, Number.POSITIVE_INFINITY])('draws one line for %s', async (lines) => {
+      await render(<PlSkeleton className="skeleton-under-test" lines={lines} />);
+
+      expect(document.querySelector('.skeleton-under-test')).toHaveClass('h-[0.8125rem]');
+    });
+  });
+
   describe('rendering', () => {
     it('takes a different element', async () => {
       const screen = await render(
