@@ -1,0 +1,1 @@
+import{j as t}from"./jsx-runtime.BjG_zV1W.js";import{P as e}from"./PlBadge.CWrnebOo.js";import"./index.CKsxLMuf.js";import"./defaults.BGu2JvDF.js";import"./styles.DBbQgfAE.js";function p(){return t.jsx("div",{className:"flex flex-wrap items-center gap-4",children:["solid","glass","ghost"].map(s=>t.jsx(e,{variant:s,content:s},s))})}export{p as default};

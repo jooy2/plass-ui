@@ -1,0 +1,1 @@
+import{j as o}from"./jsx-runtime.BjG_zV1W.js";import{P as e}from"./PlTable.BOsC2SF1.js";import"./styles.DBbQgfAE.js";import"./table.CUQGddEk.js";import"./index.CKsxLMuf.js";const r=[{key:"id",header:"Invoice"},{key:"customer",header:"Customer"}];function n(){return o.jsx(e,{columns:r,rows:[],empty:"No invoices in this period."})}export{n as default};

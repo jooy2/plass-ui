@@ -1,0 +1,1 @@
+import{i as r}from"./useRenderElement.zTwFsiZO.js";import{u as n}from"./hydration.DZrW8B69.js";function i(e,t,o){return(e-t)*100/(o-t)}function a(e){const t=n();return e??(t?"en-US":void 0)}function s(e){return e}const f=r(18)?a:s;export{f as u,i as v};
