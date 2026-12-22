@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useDisabled } from '../../internal/form.js';
+import { wholeCount } from '../../internal/count.js';
 import { useDefaults } from '../../internal/defaults.js';
 import { useLabels } from '../../internal/labels.js';
 import { StarIcon, StarOutlineIcon } from '../../internal/icons.js';
@@ -32,7 +33,8 @@ export interface PlRatingProps extends Omit<
   /**
    * The smallest step that can be *chosen*, as a fraction of one star — `0.5`
    * gives half stars, `1` whole ones. Anything outside `0 < precision <= 1`
-   * falls back to `1`.
+   * falls back to `1`, and a step that does not divide a star evenly takes the
+   * nearest one that does: `0.3` gives thirds.
    *
    * It bounds what a reader can pick and nothing else: a `value` of `4.3` is
    * drawn as four stars and a third at every precision, because an average is
@@ -159,17 +161,25 @@ export const PlRating = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlRatin
 
     const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
     const controlled = valueProp !== undefined;
-    const value = controlled ? valueProp : uncontrolled;
+    const held = controlled ? valueProp : uncontrolled;
+    // An average over no reviews is `0 / 0`, and a score that is not a number is
+    // no score. Left as it was, it filled every star.
+    const value = Number.isNaN(held) ? 0 : held;
 
     // What the pointer is currently promising, which is not the value until it is
     // clicked. `null` is "the pointer is not on the row", not "zero stars".
     const [hovered, setHovered] = React.useState<number | null>(null);
 
-    const stars = Math.max(1, Math.floor(count));
-    const step = precision > 0 && precision <= 1 ? precision : 1;
-    const stepsPerStar = Math.round(1 / step);
+    const stars = wholeCount(count);
+    // Every star is cut into the same number of equal parts, and the scores are
+    // counted in those parts rather than in `precision`: steps of 0.4 laid end
+    // to end run past the star they are in, and past the last one.
+    const stepsPerStar = precision > 0 && precision <= 1 ? Math.round(1 / precision) : 1;
 
-    const shown = Math.max(0, Math.min(stars, hovered ?? value));
+    // A row that can no longer be used promises nothing, with the pointer still
+    // on it or not.
+    const promised = readOnly || disabled ? null : hovered;
+    const shown = Math.max(0, Math.min(stars, promised ?? value));
 
     const change = (next: number) => {
       if (!controlled) {
@@ -223,7 +233,7 @@ export const PlRating = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlRatin
           {readOnly
             ? null
             : Array.from({ length: stepsPerStar }, (_, part) => {
-                const score = Number((index + (part + 1) * step).toFixed(4));
+                const score = Number((index + (part + 1) / stepsPerStar).toFixed(4));
 
                 return (
                   <label
@@ -287,6 +297,11 @@ export const PlRating = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlRatin
       ...style
     } as React.CSSProperties;
 
+    const handlePointerLeave = (event: React.PointerEvent<HTMLDivElement>) => {
+      setHovered(null);
+      onPointerLeave?.(event);
+    };
+
     if (readOnly) {
       return (
         <div
@@ -295,7 +310,7 @@ export const PlRating = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlRatin
           aria-label={valueLabel(Math.max(0, Math.min(stars, value)), stars)}
           className={classNames}
           style={styles}
-          onPointerLeave={onPointerLeave}
+          onPointerLeave={handlePointerLeave}
           {...props}
         >
           {marks}
@@ -312,10 +327,7 @@ export const PlRating = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlRatin
         aria-required={required || undefined}
         className={classNames}
         style={styles}
-        onPointerLeave={(event) => {
-          setHovered(null);
-          onPointerLeave?.(event);
-        }}
+        onPointerLeave={handlePointerLeave}
         {...props}
       >
         {marks}

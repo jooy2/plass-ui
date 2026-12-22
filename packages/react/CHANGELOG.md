@@ -20,6 +20,9 @@
 - **A `PlCarousel` goes back to its slide when the owner turns a swipe down.** A controlled carousel whose `value` stayed the same after a swipe was left on the slide the reader had swiped to, under the dot of another one, and the next change of `value` moved nothing. The strip now returns once the swipe is over, and the next `value` is followed.
 - **A `PlRadio` with `readOnly={false}` in a read-only `PlRadioGroup` looks locked, as it is.** It was drawn as an option that could be chosen, with the pointer of one, and a press did nothing. Either of the two locks the option.
 - **A `PlToggle` with `disabled={false}` in a disabled `PlToggleGroup` looks disabled, as it is.** It was drawn as a live toggle that did not answer. A toggle in a `PlButtonGroup` can still opt out.
+- **`PlRating` offers no score past its last star.** With a `precision` that does not divide a star evenly, the scores ran into the next star: `0.4` offered 5.2 out of 5, and `0.3` never reached a whole star. Every star is now cut into equal parts, so both give thirds.
+- **`PlRating` reads a `value` that is not a number as no rating.** An average over no reviews is `0 / 0`, and it drew five full stars named "NaN out of 5".
+- **`PlRating` drops its preview once it is made `readOnly` or `disabled`.** The score under the pointer went on showing in place of the one the rating holds.
 
 ## 1.10.0 (2026-11-26)
 

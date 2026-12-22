@@ -71,7 +71,8 @@ class PlRating extends StatefulWidget {
 
   /// The smallest step that can be *chosen*, as a fraction of one star — `0.5`
   /// gives half stars, `1` whole ones. Anything outside `0 < precision <= 1`
-  /// falls back to `1`.
+  /// falls back to `1`, and a step that does not divide a star evenly takes the
+  /// nearest one that does: `0.3` gives thirds.
   ///
   /// It bounds what a reader can pick and nothing else: a [value] of `4.3` is
   /// drawn as four stars and a third at every precision, because an average is
@@ -190,9 +191,19 @@ class _PlRatingState extends State<PlRating> {
         PlRating._valueName(PlassTheme.labelsOf(context), value, _stars);
   }
 
-  double get _step => widget.precision > 0 && widget.precision <= 1 ? widget.precision : 1;
+  /// [PlRating.value], with a score that is not a number read as no score: an
+  /// average over no reviews is `0 / 0`, and it would fill every star.
+  double get _value => widget.value.isNaN ? 0 : widget.value;
 
-  int get _stepsPerStar => (1 / _step).round();
+  /// How many equal parts a star is cut into.
+  ///
+  /// The scores are counted in those parts rather than in [PlRating.precision]:
+  /// steps of 0.4 laid end to end run past the star they are in, and past the
+  /// last one.
+  int get _stepsPerStar =>
+      widget.precision > 0 && widget.precision <= 1 ? (1 / widget.precision).round() : 1;
+
+  double get _step => 1 / _stepsPerStar;
 
   /// Rounds a score onto the step ladder, so a keyboard cannot land between two
   /// choices the pointer could never have reached.
@@ -208,7 +219,7 @@ class _PlRatingState extends State<PlRating> {
       return;
     }
 
-    if (widget.clearable && score == widget.value) {
+    if (widget.clearable && score == _value) {
       widget.onChanged!(0);
       return;
     }
@@ -222,9 +233,9 @@ class _PlRatingState extends State<PlRating> {
       return false;
     }
 
-    final double next = _snap(widget.value + steps * _step);
+    final double next = _snap(_value + steps * _step);
 
-    if (next == widget.value) {
+    if (next == _value) {
       return false;
     }
 
@@ -242,7 +253,7 @@ class _PlRatingState extends State<PlRating> {
 
     final double next = _snap(score);
 
-    if (next != widget.value) {
+    if (next != _value) {
       widget.onChanged!(next);
     }
   }
@@ -259,7 +270,7 @@ class _PlRatingState extends State<PlRating> {
     // read as a shape and not enough to compete with the ones that are filled.
     final Color empty = tokens.mutedFg.withValues(alpha: tokens.mutedFg.a * 0.4);
 
-    final double shown = (_hovered ?? widget.value).clamp(0, _stars.toDouble());
+    final double shown = (_hovered ?? _value).clamp(0, _stars.toDouble());
 
     Widget row = Row(
       mainAxisSize: MainAxisSize.min,
@@ -367,7 +378,7 @@ class _PlRatingState extends State<PlRating> {
       container: !readOnly,
       image: readOnly ? true : null,
       label: readOnly
-          ? _valueName(widget.value.clamp(0, _stars.toDouble()))
+          ? _valueName(_value.clamp(0, _stars.toDouble()))
           : widget.label ?? PlassTheme.labelsOf(context).rating,
       enabled: readOnly ? null : _interactive,
       child: ExcludeSemantics(
@@ -444,7 +455,7 @@ class _PlRatingState extends State<PlRating> {
         onTap: () => _choose(score),
         child: Semantics(
           inMutuallyExclusiveGroup: true,
-          checked: widget.value == score,
+          checked: _value == score,
           enabled: _interactive,
           label: _valueName(score),
           onTap: _interactive ? () => _choose(score) : null,

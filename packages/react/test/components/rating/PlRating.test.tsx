@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
+import { userEvent } from 'vitest/browser';
 import { PlRating } from 'plass-ui';
 
 /**
@@ -96,6 +97,64 @@ describe('PlRating', () => {
       const screen = await render(<PlRating count={3} precision={0} />);
 
       expect(screen.getByRole('radio').all()).toHaveLength(3);
+    });
+  });
+
+  describe('a precision that does not divide a star evenly', () => {
+    /** The scores on offer, in order. */
+    const scores = () =>
+      Array.from(document.querySelectorAll<HTMLInputElement>('input')).map((input) =>
+        Number(input.value)
+      );
+
+    it.each([
+      [0.4, [0.3333, 0.6667, 1, 1.3333, 1.6667, 2]],
+      [0.7, [1, 2]],
+      [0.3, [0.3333, 0.6667, 1, 1.3333, 1.6667, 2]],
+      [0.5, [0.5, 1, 1.5, 2]]
+    ])(
+      'cuts every star into equal parts for %s, and ends on the last star',
+      async (precision, expected) => {
+        await render(<PlRating count={2} precision={precision} />);
+
+        expect(scores()).toEqual(expected);
+      }
+    );
+  });
+
+  describe('a score or a count that is not a number', () => {
+    it('reads as no score, rather than as a full row', async () => {
+      const screen = await render(
+        <PlRating className="rating-under-test" value={0 / 0} readOnly />
+      );
+
+      expect(fills()).toEqual(['0%', '0%', '0%', '0%', '0%']);
+      await expect.element(screen.getByRole('img', { name: 'No rating' })).toBeInTheDocument();
+    });
+
+    it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+      'draws one star for a count of %s',
+      async (count) => {
+        const screen = await render(<PlRating count={count} />);
+
+        expect(screen.getByRole('radio').all()).toHaveLength(1);
+      }
+    );
+  });
+
+  describe('the preview under the pointer', () => {
+    it.each([
+      ['read-only', { readOnly: true }],
+      ['disabled', { disabled: true }]
+    ])('stops once the row is made %s', async (_, off) => {
+      const screen = await render(<PlRating className="rating-under-test" value={1} />);
+
+      await userEvent.hover(document.querySelector('.rating-under-test > span:last-child label')!);
+      await expect.poll(fills).toEqual(['100%', '100%', '100%', '100%', '100%']);
+
+      await screen.rerender(<PlRating className="rating-under-test" value={1} {...off} />);
+
+      expect(fills()).toEqual(['100%', '0%', '0%', '0%', '0%']);
     });
   });
 

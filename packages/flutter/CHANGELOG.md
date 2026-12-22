@@ -18,6 +18,8 @@
 - **A `PlCarousel` goes back to its slide when the parent turns a swipe down.** A parent that did not take the slide `onChanged` reported left the strip on it, under the dot of another one. The strip now returns once the finger is up and the swipe is over.
 - **A `PlCarousel` with no `onChanged` cannot be swiped.** It is documented as frozen, and a swipe still moved it. A new `value` still does.
 - **A disabled `PlToggleGroup` turns off every member.** A `PlToggle` with `disabled: false` in one still changed the set. A toggle in a `PlButtonGroup` can still opt out.
+- **`PlRating` offers no score past its last star.** With a `precision` that does not divide a star evenly, the scores ran into the next star: `0.4` offered 5.2 out of 5, and `0.3` never reached a whole star. Every star is now cut into equal parts, so both give thirds.
+- **`PlRating` reads a `value` that is not a number as no rating.** An average over no reviews is `0 / 0`, and it drew five full stars.
 
 ## 1.10.1 (2026-11-26)
 

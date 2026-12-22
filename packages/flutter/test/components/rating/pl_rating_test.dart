@@ -218,6 +218,56 @@ void main() {
       });
     });
 
+    group('a precision that does not divide a star evenly', () {
+      for (final (double precision, List<double> expected) in <(double, List<double>)>[
+        (0.4, <double>[0.3333, 0.6667, 1, 1.3333, 1.6667, 2]),
+        (0.7, <double>[1, 2]),
+        (0.5, <double>[0.5, 1, 1.5, 2]),
+      ]) {
+        testWidgets('cuts every star into equal parts for $precision', (WidgetTester tester) async {
+          final List<double> chosen = <double>[];
+
+          await tester.pumpWidget(
+            host(PlRating(value: 0, count: 2, precision: precision, onChanged: chosen.add)),
+          );
+
+          final Finder regions = find.descendant(
+            of: find.byType(PlRating),
+            matching: find.byType(GestureDetector),
+          );
+
+          for (int index = 0; index < regions.evaluate().length; index++) {
+            await tester.tap(regions.at(index));
+          }
+
+          expect(chosen, expected);
+        });
+      }
+
+      testWidgets('steps along the same scores with the keyboard', (WidgetTester tester) async {
+        await tester.pumpWidget(host(const _Harness(precision: 0.4)));
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+
+        expect(tester.state<_HarnessState>(find.byType(_Harness)).value, 0.6667);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.end);
+        await tester.pump();
+
+        expect(tester.state<_HarnessState>(find.byType(_Harness)).value, 5);
+      });
+    });
+
+    testWidgets('reads a score that is not a number as no score', (WidgetTester tester) async {
+      await tester.pumpWidget(host(const PlRating(value: double.nan, readOnly: true)));
+
+      expect(fills(tester), <double>[0, 0, 0, 0, 0]);
+      expect(find.bySemanticsLabel('No rating'), findsOneWidget);
+    });
+
     group('the pointer', () {
       /// A mouse resting on the last star.
       Future<void> hoverLast(WidgetTester tester) async {

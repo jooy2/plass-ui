@@ -54,7 +54,7 @@ There is no `variant` and no `elevation`: a star is a mark on the page, not a su
 
 ### precision
 
-The smallest step that can be **chosen**, as a fraction of one star. `0.5` gives half stars, `1` whole ones.
+The smallest step that can be **chosen**, as a fraction of one star. `0.5` gives half stars, `1` whole ones. A star is always cut into equal parts, so a step that does not divide it evenly takes the nearest one that does: `0.3` gives thirds.
 
 It bounds what a reader can pick and nothing else. A `value` of `4.3` is drawn as four stars and a third at every precision, because an average is not a choice. Rounding it to the nearest half would be reporting a different number from the one the component was handed.
 
