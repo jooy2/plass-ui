@@ -65,6 +65,8 @@
 - **The link card of a `solid` `PlChatBubble` can be read.** Its site and its description were drawn at 70% and 80% of the ink, over a wash of the same ink, which came to as little as 2.6:1 on the fill. The words take all of the ink now, and the line round the card marks it in place of the wash.
 - **`PlHeatmapChart` colours +x and −x on mirrored steps of its diverging scale.** A value exactly between two steps went up on both sides, so +1 was tinted and −1 was left on the neutral.
 - **A `PlPieChart` of one slice is a whole circle.** The gap that parts two slices was cut into it, with nothing on the other side.
+- **A chart axis whose `min` is above its `max` is drawn the right way round.** It threw. An axis with one end pinned past all of the data opens from that end, where it threw as well, and an end that is not a number is ignored. The `min` and `max` of a `PlSparkline`, a `PlHeatmapChart` and a `PlTimelineChart` are read the same way.
+- **A log axis starts on the power of ten it should.** A lowest value of 1,000 started the axis at 100, and a highest one of 0.001 could end it a decade late.
 
 ## 1.10.1 (2026-11-26)
 

@@ -737,9 +737,21 @@ ChartExtent? extentOf(List<List<ChartValue>> values, {required bool stacked}) {
  * Ticks
  * ------------------------------------------------------------------------- */
 
+/// The ends of an axis a caller pinned, the right way round.
+///
+/// A [min] above its [max] is two numbers in the wrong order and not an axis
+/// that runs backwards, so the two change places. An end that is not a number
+/// at all is an end nobody pinned.
+({double? min, double? max}) pinnedEnds(double? min, double? max) {
+  final double? from = min != null && min.isFinite ? min : null;
+  final double? to = max != null && max.isFinite ? max : null;
+
+  return from != null && to != null && from > to ? (min: to, max: from) : (min: from, max: to);
+}
+
 /// 1, 2, 5, 10 — the steps a reader can do arithmetic on in their head.
 double niceStep(double rough) {
-  final double magnitude = math.pow(10, (math.log(rough) / math.ln10).floor()).toDouble();
+  final double magnitude = math.pow(10, _log10(rough).floor()).toDouble();
   final double normalised = rough / magnitude;
 
   if (normalised <= 1) {
@@ -769,9 +781,7 @@ double niceStep(double rough) {
 /// every quarter-scale needs) and searched for the step that divides the range
 /// exactly and comes closest to the tick count asked for.
 double dividingStep(double range, int tickCount) {
-  final double magnitude = math
-      .pow(10, (math.log(range / math.max(1, tickCount)) / math.ln10).floor())
-      .toDouble();
+  final double magnitude = math.pow(10, _log10(range / math.max(1, tickCount)).floor()).toDouble();
   double best = niceStep(range / math.max(1, tickCount));
   double closest = double.infinity;
 
@@ -847,7 +857,16 @@ class LogScale extends ValueScale {
   }
 }
 
-double _log10(double value) => math.log(value) / math.ln10;
+/// The power of ten [value] is.
+///
+/// Whole for a power of ten, which the division alone is not: it leaves 1,000
+/// at 2.9999999999999996, and an axis that floors that starts a decade early.
+double _log10(double value) {
+  final double exponent = math.log(value) / math.ln10;
+  final double whole = exponent.roundToDouble();
+
+  return (exponent - whole).abs() < 1e-12 ? whole : exponent;
+}
 
 /// The scale a log axis runs on.
 ///
@@ -869,11 +888,14 @@ double _log10(double value) => math.log(value) / math.ln10;
 /// reason. Over a long one the decades are thinned by stride instead. The React
 /// build answers with `logScale`.
 LogScale logScale(ChartExtent? extent, {double? min, double? max, int tickCount = 5}) {
-  final double top = math.max(max ?? (extent?.max ?? 1), 1e-12);
-  final double asked = min ?? (extent?.min ?? top / 1000);
+  final ({double? min, double? max}) ends = pinnedEnds(min, max);
+  final double top = math.max(ends.max ?? (extent?.max ?? 1), 1e-12);
+  final double asked = ends.min ?? (extent?.min ?? top / 1000);
+  // A top pinned under all of the data leaves nothing to floor at either.
+  final bool under = ends.max == null || ends.min != null || asked < top;
   // Three decades under the top is the fallback, and it is a *choice* rather
   // than an answer: the data gave the axis nothing positive to stand on.
-  final double floor = asked > 0 ? asked : top / 1000;
+  final double floor = asked > 0 && under ? asked : top / 1000;
 
   final int lowExp = _log10(floor).floor();
   final int highExp = _log10(top).ceil();
@@ -926,14 +948,18 @@ ValueScale valueScale(
   int tickCount = 5,
   bool includeZero = true,
 }) {
-  double low = min ?? (extent?.min ?? 0);
-  double high = max ?? (extent?.max ?? 1);
+  final ({double? min, double? max}) ends = pinnedEnds(min, max);
 
-  if (includeZero && min == null) {
+  // A free end gives way to a pinned one that lies past all of the data, so the
+  // axis opens from the pinned end instead of running backwards to the data.
+  double low = ends.min ?? math.min(extent?.min ?? 0, ends.max ?? double.infinity);
+  double high = ends.max ?? math.max(extent?.max ?? 1, ends.min ?? double.negativeInfinity);
+
+  if (includeZero && ends.min == null) {
     low = math.min(low, 0);
   }
 
-  if (includeZero && max == null) {
+  if (includeZero && ends.max == null) {
     high = math.max(high, 0);
   }
 
@@ -944,24 +970,24 @@ ValueScale valueScale(
   if (high == low) {
     final double pad = high.abs() > 0 ? high.abs() * 0.5 : 1;
 
-    if (min == null || max != null) {
+    if (ends.min == null || ends.max != null) {
       low -= pad;
     }
 
-    if (max == null || min != null) {
+    if (ends.max == null || ends.min != null) {
       high += pad;
     }
   }
 
   // Both ends pinned means the *step* is what has to give; otherwise it is the
   // ends that round outward to a step chosen from the data.
-  final bool pinned = min != null && max != null;
+  final bool pinned = ends.min != null && ends.max != null;
   final double step = pinned
       ? dividingStep(high - low, tickCount)
       : niceStep((high - low) / math.max(1, tickCount));
 
-  final double start = min ?? (low / step).floorToDouble() * step;
-  final double end = max ?? (high / step).ceilToDouble() * step;
+  final double start = ends.min != null ? low : (low / step).floorToDouble() * step;
+  final double end = ends.max != null ? high : (high / step).ceilToDouble() * step;
 
   final ticks = <double>[];
 
@@ -2088,14 +2114,28 @@ class TimeScale extends ValueScale {
 /// starting there. Past a year the 1-2-5 family comes back, because above the
 /// year time really is decimal — decades and centuries are the only units left.
 TimeScale timeScale(ChartExtent? extent, {double? min, double? max, int tickCount = 6}) {
-  int low = (min ?? extent?.min ?? DateTime(2000).millisecondsSinceEpoch.toDouble()).round();
-  int high = (max ?? extent?.max ?? (low + _day).toDouble()).round();
+  final ({double? min, double? max}) ends = pinnedEnds(min, max);
+  final double free = extent?.min ?? DateTime(2000).millisecondsSinceEpoch.toDouble();
+  int low = (ends.min ?? math.min(free, ends.max ?? double.infinity)).round();
+  int high = (ends.max ?? math.max(extent?.max ?? (low + _day).toDouble(), low.toDouble())).round();
 
   // A single instant is not a range. Open a day around it rather than dividing
-  // by zero and drawing every mark on one pixel.
+  // by zero and drawing every mark on one pixel, or from it when it is an end
+  // the caller pinned past all of the data.
   if (high <= low) {
-    low -= _day ~/ 2;
-    high += _day ~/ 2;
+    final bool from = ends.min != null && ends.max == null;
+    final bool to = ends.max != null && ends.min == null;
+
+    low -= from
+        ? 0
+        : to
+        ? _day
+        : _day ~/ 2;
+    high += to
+        ? 0
+        : from
+        ? _day
+        : _day ~/ 2;
   }
 
   final int span = high - low;
@@ -2124,7 +2164,7 @@ TimeScale timeScale(ChartExtent? extent, {double? min, double? max, int tickCoun
       ? math.max(1, niceStep(span / tickCount / (365 * _day)).round())
       : chosen.count;
 
-  final int start = min == null ? _alignTime(low, unit, count) : min.round();
+  final int start = ends.min?.round() ?? _alignTime(low, unit, count);
   final ticks = <double>[];
 
   /* Walked rather than multiplied, so a month is a month. The loop runs one
@@ -2143,7 +2183,7 @@ TimeScale timeScale(ChartExtent? extent, {double? min, double? max, int tickCoun
   }
 
   double axisMin = start.toDouble();
-  double axisMax = max ?? ticks.last;
+  double axisMax = ends.max ?? ticks.last;
 
   /* The guard at the top opens a day around a single instant in the *data*;
      this one does the same for a caller who passed the same `min` and `max`.

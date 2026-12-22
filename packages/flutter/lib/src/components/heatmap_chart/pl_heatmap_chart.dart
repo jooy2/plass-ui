@@ -214,8 +214,9 @@ class _PlHeatmapChartState extends State<PlHeatmapChart> with SingleTickerProvid
       }
     }
 
-    final double from = widget.min ?? (seen ? low : 0);
-    final double to = widget.max ?? (seen ? high : 1);
+    final ({double? min, double? max}) ends = pinnedEnds(widget.min, widget.max);
+    final double from = ends.min ?? (seen ? low : 0);
+    final double to = ends.max ?? (seen ? high : 1);
     final bool nothing = !seen || columns == 0 || widget.series.isEmpty;
 
     final List<Color> ramp = widget.scale == PlChartScaleKind.diverging

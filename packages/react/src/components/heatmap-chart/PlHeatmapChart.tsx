@@ -18,6 +18,7 @@ import {
   compactNumber,
   formatCategory,
   markGap,
+  pinnedEnds,
   plotHeights,
   rampFill,
   rampInk,
@@ -221,8 +222,9 @@ export function PlHeatmapChart({
     return seen ? { min: low, max: high } : null;
   }, [values]);
 
-  const low = min ?? extent?.min ?? 0;
-  const high = max ?? extent?.max ?? 1;
+  const ends = pinnedEnds(min, max);
+  const low = ends.min ?? extent?.min ?? 0;
+  const high = ends.max ?? extent?.max ?? 1;
 
   const stepOf = React.useCallback(
     (value: number) => rampStep(value, low, high, scale, midpoint),

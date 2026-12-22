@@ -705,6 +705,25 @@ export function extentOf(
  * Ticks
  * ------------------------------------------------------------------------- */
 
+/**
+ * The ends of an axis a caller pinned, the right way round.
+ *
+ * A `min` above its `max` is two numbers in the wrong order and not an axis
+ * that runs backwards, so the two change places. An end that is not a number
+ * at all is an end nobody pinned.
+ */
+export function pinnedEnds(
+  min: number | undefined,
+  max: number | undefined
+): { min: number | undefined; max: number | undefined } {
+  const from = min !== undefined && Number.isFinite(min) ? min : undefined;
+  const to = max !== undefined && Number.isFinite(max) ? max : undefined;
+
+  return from !== undefined && to !== undefined && from > to
+    ? { min: to, max: from }
+    : { min: from, max: to };
+}
+
 /** 1, 2, 5, 10 — the steps a reader can do arithmetic on in their head. */
 function niceStep(rough: number): number {
   const magnitude = 10 ** Math.floor(Math.log10(rough));
@@ -799,15 +818,18 @@ export function valueScale(
   } = {}
 ): ValueScale {
   const { tickCount = 5, includeZero = true } = options;
+  const ends = pinnedEnds(options.min, options.max);
 
-  let low = options.min ?? (extent ? extent.min : 0);
-  let high = options.max ?? (extent ? extent.max : 1);
+  // A free end gives way to a pinned one that lies past all of the data, so the
+  // axis opens from the pinned end instead of running backwards to the data.
+  let low = ends.min ?? Math.min(extent ? extent.min : 0, ends.max ?? Infinity);
+  let high = ends.max ?? Math.max(extent ? extent.max : 1, ends.min ?? -Infinity);
 
-  if (includeZero && options.min === undefined) {
+  if (includeZero && ends.min === undefined) {
     low = Math.min(low, 0);
   }
 
-  if (includeZero && options.max === undefined) {
+  if (includeZero && ends.max === undefined) {
     high = Math.max(high, 0);
   }
 
@@ -817,8 +839,8 @@ export function valueScale(
   // axis that starts at zero, not one that opens below it.
   if (high === low) {
     const pad = Math.abs(high) > 0 ? Math.abs(high) * 0.5 : 1;
-    const lowFree = options.min === undefined;
-    const highFree = options.max === undefined;
+    const lowFree = ends.min === undefined;
+    const highFree = ends.max === undefined;
 
     if (lowFree || !highFree) {
       low -= pad;
@@ -831,13 +853,13 @@ export function valueScale(
 
   // Both ends pinned means the *step* is what has to give; otherwise it is the
   // ends that round outward to a step chosen from the data.
-  const pinned = options.min !== undefined && options.max !== undefined;
+  const pinned = ends.min !== undefined && ends.max !== undefined;
   const step = pinned
     ? dividingStep(high - low, tickCount)
     : niceStep((high - low) / Math.max(1, tickCount));
 
-  const start = options.min !== undefined ? low : Math.floor(low / step) * step;
-  const end = options.max !== undefined ? high : Math.ceil(high / step) * step;
+  const start = ends.min !== undefined ? low : Math.floor(low / step) * step;
+  const end = ends.max !== undefined ? high : Math.ceil(high / step) * step;
   const span = end - start || 1;
 
   const ticks: number[] = [];
@@ -893,12 +915,15 @@ export function logScale(
   options: { min?: number; max?: number; tickCount?: number } = {}
 ): ValueScale {
   const { tickCount = 5 } = options;
+  const ends = pinnedEnds(options.min, options.max);
 
-  const top = Math.max(options.max ?? (extent ? extent.max : 1), 1e-12);
-  const asked = options.min ?? (extent ? extent.min : top / 1000);
+  const top = Math.max(ends.max ?? (extent ? extent.max : 1), 1e-12);
+  const asked = ends.min ?? (extent ? extent.min : top / 1000);
+  // A top pinned under all of the data leaves nothing to floor at either.
+  const under = ends.max === undefined || ends.min !== undefined || asked < top;
   // Three decades under the top is the fallback, and it is a *choice* rather
   // than an answer: the data gave the axis nothing positive to stand on.
-  const floor = asked > 0 ? asked : top / 1000;
+  const floor = asked > 0 && under ? asked : top / 1000;
 
   const lowExp = Math.floor(Math.log10(floor));
   const highExp = Math.ceil(Math.log10(top));
@@ -1130,15 +1155,21 @@ export function timeScale(
   options: { min?: number; max?: number; tickCount?: number } = {}
 ): TimeScale {
   const { tickCount = 6 } = options;
+  const ends = pinnedEnds(options.min, options.max);
 
-  let low = options.min ?? extent?.min ?? Date.parse('2000-01-01T00:00:00');
-  let high = options.max ?? extent?.max ?? low + day;
+  let low =
+    ends.min ?? Math.min(extent?.min ?? Date.parse('2000-01-01T00:00:00'), ends.max ?? Infinity);
+  let high = ends.max ?? Math.max(extent?.max ?? low + day, low);
 
   // A single instant is not a range. Open a day around it rather than dividing
-  // by zero and drawing every mark on one pixel.
+  // by zero and drawing every mark on one pixel, or from it when it is an end
+  // the caller pinned past all of the data.
   if (high <= low) {
-    low -= day / 2;
-    high += day / 2;
+    const from = ends.min !== undefined && ends.max === undefined;
+    const to = ends.max !== undefined && ends.min === undefined;
+
+    low -= from ? 0 : to ? day : day / 2;
+    high += to ? 0 : from ? day : day / 2;
   }
 
   const span = high - low;
@@ -1168,7 +1199,7 @@ export function timeScale(
       ? Math.max(1, Math.round(niceStep(span / tickCount / (365 * day))))
       : chosen.count;
 
-  let start = options.min ?? alignTime(low, unit, count);
+  let start = ends.min ?? alignTime(low, unit, count);
   const ticks: number[] = [];
 
   /* Walked rather than multiplied, so a month is a month. The loop runs one
@@ -1189,7 +1220,7 @@ export function timeScale(
     tick = addTime(tick, unit, count);
   }
 
-  let end = options.max ?? ticks[ticks.length - 1];
+  let end = ends.max ?? ticks[ticks.length - 1];
 
   /* The guard at the top opens a day around a single instant in the *data*;
      this one does the same for a caller who passed the same `min` and `max`.

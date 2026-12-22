@@ -358,6 +358,85 @@ void main() {
     });
   });
 
+  group('the ends a caller pins', () {
+    test('change round when they are in the wrong order', () {
+      final ValueScale scale = valueScale(const ChartExtent(0, 60), min: 100, max: 0);
+
+      expect(scale.min, 0);
+      expect(scale.max, 100);
+      expect(scale.ticks, <double>[0, 20, 40, 60, 80, 100]);
+
+      final LogScale decades = logScale(const ChartExtent(1, 60), min: 1000, max: 1);
+
+      expect(decades.min, 1);
+      expect(decades.max, 1000);
+
+      final double from = DateTime(2026).millisecondsSinceEpoch.toDouble();
+      final double to = DateTime(2026, 6).millisecondsSinceEpoch.toDouble();
+      final TimeScale dates = timeScale(ChartExtent(from, to), min: to, max: from);
+
+      expect(dates.min, from);
+      expect(dates.max, to);
+      expect(dates.ticks.length, greaterThan(2));
+    });
+
+    test('open the axis when one is past all of the data', () {
+      final ValueScale above = valueScale(const ChartExtent(0, 50), min: 100);
+
+      expect(above.min, 100);
+      expect(above.max, greaterThan(100));
+      expect(above.ticks.length, greaterThan(2));
+
+      final ValueScale below = valueScale(const ChartExtent(40, 50), max: -10);
+
+      expect(below.max, -10);
+      expect(below.min, lessThan(-10));
+      expect(below.ticks.length, greaterThan(2));
+
+      final LogScale decades = logScale(const ChartExtent(1000, 5000), max: 10);
+
+      expect(decades.min, closeTo(0.01, 1e-12));
+      expect(decades.max, 10);
+
+      const double day = 24 * 60 * 60 * 1000;
+      final double start = DateTime(2026, 3).millisecondsSinceEpoch.toDouble();
+      final TimeScale later = timeScale(
+        ChartExtent(start - 90 * day, start - 30 * day),
+        min: start,
+      );
+      final TimeScale earlier = timeScale(
+        ChartExtent(start + 30 * day, start + 90 * day),
+        max: start,
+      );
+
+      expect(later.min, start);
+      expect(later.max, greaterThanOrEqualTo(start + day));
+      expect(earlier.max, start);
+      expect(earlier.min, lessThanOrEqualTo(start - day));
+    });
+
+    test('are nobody\'s when they are no number', () {
+      final ValueScale scale = valueScale(
+        const ChartExtent(0, 60),
+        min: double.nan,
+        max: double.infinity,
+      );
+
+      expect(scale.min, 0);
+      expect(scale.max, 60);
+    });
+
+    test('start a log axis on the power of ten they are given', () {
+      for (int exponent = -9; exponent <= 14; exponent += 1) {
+        final double low = double.parse('1e$exponent');
+        final LogScale scale = logScale(ChartExtent(low, double.parse('1e${exponent + 1}')));
+
+        expect(scale.min / low, closeTo(1, 1e-9));
+        expect(scale.max / low, closeTo(10, 1e-9));
+      }
+    });
+  });
+
   group('stackToFull', () {
     test('counts a negative value as no share and keeps its number', () {
       final List<List<ChartValue>> shares = toValues(

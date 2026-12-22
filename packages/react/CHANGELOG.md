@@ -71,6 +71,7 @@
 - **The "Other" bar of a `PlBarChart` leaves a gap for a series with nothing in it.** A series shorter than the others was given a zero there.
 - **A category that is an invalid `Date` no longer throws.** One bad row took the page down with the chart. It is written as nothing.
 - **A `PlPieChart` of one slice is a whole circle.** The gap that parts two slices was cut into it, with nothing on the other side.
+- **A chart axis whose `min` is above its `max` is drawn the right way round.** It had no ticks and drew its marks upside down. An axis with one end pinned past all of the data opens from that end, where it ran backwards, and an end that is not a number is ignored. The `min` and `max` of a `PlSparkline`, a `PlHeatmapChart` and a `PlTimelineChart` are read the same way.
 
 ## 1.10.0 (2026-11-26)
 

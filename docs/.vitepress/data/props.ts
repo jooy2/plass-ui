@@ -14630,8 +14630,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'min',
       type: 'number',
       description: {
-        ko: '눈금이 시작하는 값. 주면 0을 넣는 규칙이 꺼집니다. 0이 정말 기준선이 아닐 때만 주십시오',
-        en: 'Where the scale starts. Giving it turns off the rule that keeps zero in range; set it only when zero is genuinely not the baseline'
+        ko: '눈금이 시작하는 값. 주면 0을 넣는 규칙이 꺼집니다. 0이 정말 기준선이 아닐 때만 주십시오. `max`보다 크면 둘을 맞바꿉니다',
+        en: 'Where the scale starts. Giving it turns off the rule that keeps zero in range; set it only when zero is genuinely not the baseline. One above `max` changes places with it'
       }
     },
     {

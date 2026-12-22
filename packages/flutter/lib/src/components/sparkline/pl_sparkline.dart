@@ -204,8 +204,21 @@ class _SparklinePainter extends CustomPainter {
     final double radius = markerRadii[step]!;
 
     final ChartExtent? extent = extentOf(<List<ChartValue>>[values], stacked: false);
-    final double low = min ?? (extent == null ? 0 : math.min(extent.min, baseline ?? extent.min));
-    final double high = max ?? (extent == null ? 1 : math.max(extent.max, baseline ?? extent.max));
+    final ({double? min, double? max}) ends = pinnedEnds(min, max);
+    // The end left free gives way to a pinned one past all of the data, or the
+    // strip would be drawn upside down.
+    final double low =
+        ends.min ??
+        math.min(
+          extent == null ? 0 : math.min(extent.min, baseline ?? extent.min),
+          ends.max ?? double.infinity,
+        );
+    final double high =
+        ends.max ??
+        math.max(
+          extent == null ? 1 : math.max(extent.max, baseline ?? extent.max),
+          ends.min ?? double.negativeInfinity,
+        );
     final double span = high - low == 0 ? 1 : high - low;
 
     // The stroke straddles the path, so the drawable band comes in by half of

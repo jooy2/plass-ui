@@ -48,7 +48,30 @@ Future<void> _pump(WidgetTester tester, Widget chart) async {
   await tester.pumpAndSettle();
 }
 
+const List<PlassChartCategory> _months = <PlassChartCategory>[
+  PlassChartCategory.text('Jan'),
+  PlassChartCategory.text('Feb'),
+  PlassChartCategory.text('Mar'),
+];
+
+const List<PlassChartSeries> _web = <PlassChartSeries>[
+  PlassChartSeries(
+    name: 'Web',
+    data: <PlassChartDatum>[PlassChartDatum(10), PlassChartDatum(20), PlassChartDatum(30)],
+  ),
+];
+
 void main() {
+  testWidgets('draws an axis pinned the wrong way round', (WidgetTester tester) async {
+    await _pump(
+      tester,
+      const PlLineChart(categories: _months, series: _web, yAxis: PlChartAxis(min: 100, max: 0)),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(_grid(_paint(tester, find.byType(PlLineChart))).toSet().length, greaterThan(3));
+  });
+
   testWidgets('stacks a negative value to full as no share and reads its number', (
     WidgetTester tester,
   ) async {

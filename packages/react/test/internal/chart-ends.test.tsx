@@ -8,7 +8,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { PlBarChart, PlPieChart } from 'plass-ui';
+import { PlBarChart, PlLineChart, PlPieChart } from 'plass-ui';
+
+const MONTHS = ['Jan', 'Feb', 'Mar'];
 
 /** The chart's picture, once it has been measured and drawn. */
 async function picture(container: Element): Promise<SVGSVGElement> {
@@ -19,6 +21,11 @@ async function picture(container: Element): Promise<SVGSVGElement> {
   return container.querySelector('[role="img"] svg') as SVGSVGElement;
 }
 
+/** The words of the picture's labels. */
+function texts(svg: SVGSVGElement): string[] {
+  return [...svg.querySelectorAll('text')].map((text) => text.textContent ?? '');
+}
+
 /** The y of every gridline, top one first. */
 function grid(svg: SVGSVGElement): number[] {
   return [...svg.querySelectorAll('line:not([stroke-dasharray])')]
@@ -26,6 +33,20 @@ function grid(svg: SVGSVGElement): number[] {
     .map((line) => Number(line.getAttribute('y1')))
     .sort((a, b) => a - b);
 }
+
+describe('an axis pinned the wrong way round', () => {
+  it('is drawn the right way round, with its ticks', async () => {
+    const screen = await render(
+      <PlLineChart
+        categories={MONTHS}
+        series={[{ name: 'Web', data: [10, 20, 30] }]}
+        yAxis={{ min: 100, max: 0 }}
+      />
+    );
+
+    expect(texts(await picture(screen.container))).toEqual(expect.arrayContaining(['0', '100']));
+  });
+});
 
 describe('a chart stacked to full', () => {
   it('draws nothing below the axis for a negative value and keeps the number', async () => {

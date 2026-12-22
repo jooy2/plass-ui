@@ -62,6 +62,7 @@ class PlChartAxis {
   final String? label;
 
   /// Pins the bottom of a value axis. Naming it turns off the include-zero rule.
+  /// A [min] above the [max] changes places with it.
   final double? min;
 
   /// Pins the top.

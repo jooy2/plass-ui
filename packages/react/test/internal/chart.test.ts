@@ -701,6 +701,70 @@ describe('ringPath', () => {
   });
 });
 
+describe('the ends a caller pins', () => {
+  it('changes a pair in the wrong order round', () => {
+    expect(valueScale({ min: 0, max: 60 }, { min: 100, max: 0 })).toMatchObject({
+      min: 0,
+      max: 100,
+      ticks: [0, 20, 40, 60, 80, 100]
+    });
+    expect(logScale({ min: 1, max: 60 }, { min: 1000, max: 1 })).toMatchObject({
+      min: 1,
+      max: 1000
+    });
+
+    const from = Date.parse('2026-01-01T00:00:00');
+    const to = Date.parse('2026-06-01T00:00:00');
+    const dates = timeScale({ min: from, max: to }, { min: to, max: from });
+
+    expect(dates).toMatchObject({ min: from, max: to });
+    expect(dates.ticks.length).toBeGreaterThan(2);
+  });
+
+  it('opens the axis from an end pinned past all of the data', () => {
+    const above = valueScale({ min: 0, max: 50 }, { min: 100 });
+
+    expect(above.min).toBe(100);
+    expect(above.max).toBeGreaterThan(100);
+    expect(above.ticks.length).toBeGreaterThan(2);
+
+    const below = valueScale({ min: 40, max: 50 }, { max: -10 });
+
+    expect(below.max).toBe(-10);
+    expect(below.min).toBeLessThan(-10);
+    expect(below.ticks.length).toBeGreaterThan(2);
+
+    expect(logScale({ min: 1000, max: 5000 }, { max: 10 })).toMatchObject({ min: 0.01, max: 10 });
+
+    const day = 24 * 60 * 60 * 1000;
+    const start = Date.parse('2026-03-01T00:00:00');
+    const later = timeScale({ min: start - 90 * day, max: start - 30 * day }, { min: start });
+    const earlier = timeScale({ min: start + 30 * day, max: start + 90 * day }, { max: start });
+
+    expect(later.min).toBe(start);
+    expect(later.max).toBeGreaterThanOrEqual(start + day);
+    expect(earlier.max).toBe(start);
+    expect(earlier.min).toBeLessThanOrEqual(start - day);
+  });
+
+  it('takes an end that is no number as one nobody pinned', () => {
+    expect(valueScale({ min: 0, max: 60 }, { min: NaN, max: Infinity })).toMatchObject({
+      min: 0,
+      max: 60
+    });
+  });
+
+  it('starts a log axis on the power of ten it is given', () => {
+    for (let exponent = -9; exponent <= 14; exponent += 1) {
+      const low = Number(`1e${exponent}`);
+      const scale = logScale({ min: low, max: Number(`1e${exponent + 1}`) });
+
+      expect(scale.min / low).toBeCloseTo(1, 9);
+      expect(scale.max / low).toBeCloseTo(10, 9);
+    }
+  });
+});
+
 describe('stackToFull', () => {
   it('counts a negative value as no share and keeps its number', () => {
     const [up, down] = stackToFull([{ data: [30, 10] }, { data: [-20, 30] }], String);

@@ -11,6 +11,7 @@ import {
   lineWidths,
   markerRadii,
   markGap,
+  pinnedEnds,
   resolveColor,
   sparklineHeights,
   toValue,
@@ -148,8 +149,15 @@ export const PlSparkline = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlSp
     const radius = markerRadii[size];
 
     const extent = extentOf([values], false);
-    const low = min ?? (extent ? Math.min(extent.min, baseline ?? extent.min) : 0);
-    const high = max ?? (extent ? Math.max(extent.max, baseline ?? extent.max) : 1);
+    const ends = pinnedEnds(min, max);
+    // The end left free gives way to a pinned one past all of the data, or the
+    // strip would be drawn upside down.
+    const low =
+      ends.min ??
+      Math.min(extent ? Math.min(extent.min, baseline ?? extent.min) : 0, ends.max ?? Infinity);
+    const high =
+      ends.max ??
+      Math.max(extent ? Math.max(extent.max, baseline ?? extent.max) : 1, ends.min ?? -Infinity);
     const span = high - low || 1;
 
     const fixed = typeof widthProp === 'number';

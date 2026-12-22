@@ -991,7 +991,8 @@ export interface PlassChartAxis {
   /**
    * Where the scale starts and ends. Left out, both are taken from the data —
    * the value axis from zero, so a bar's length stays proportional to its
-   * value. Set `min` only when zero is genuinely not the baseline.
+   * value. Set `min` only when zero is genuinely not the baseline. Two ends
+   * given in the wrong order change places.
    */
   min?: number;
   max?: number;
