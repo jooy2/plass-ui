@@ -288,5 +288,39 @@ void main() {
         handle.dispose();
       });
     });
+
+    testWidgets('leaves the caret its keys in a field inside it', (WidgetTester tester) async {
+      final TextEditingController text = TextEditingController(text: 'one\ntwo\nthree');
+      addTearDown(text.dispose);
+
+      await tester.pumpWidget(
+        host(
+          // The keys a `WidgetsApp` gives a field.
+          DefaultTextEditingShortcuts(
+            child: PlScrollArea(
+              height: 200,
+              child: Column(
+                children: <Widget>[
+                  PlTextField(controller: text, multiline: true, rows: 4, autofocus: true),
+                  const SizedBox(height: 900),
+                ],
+              ),
+            ),
+          ),
+          width: 300,
+          overlay: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      text.selection = const TextSelection.collapsed(offset: 1);
+      await tester.pump();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+
+      // Down a line of the text rather than down a line of the box.
+      expect(text.selection.baseOffset, 5);
+      expect(_views(tester).first.controller!.offset, 0);
+    });
   });
 }

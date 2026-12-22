@@ -31,6 +31,7 @@
 - **A `PlHoverCard` disabled during its wait stays closed.** The wait ran on, so a card that had just been switched off opened.
 - **A `PlScrollZone` in `hold` mode answers a second press.** Every press after the first threw in a debug build, and the strip stood still.
 - **Two quick taps on a `hold` button of a `PlScrollZone` are two taps.** The wait of the first ended during the second, which was then taken for a hold and left the strip between two cards.
+- **A text field inside a `PlScrollArea`, a `PlScrollZone`, a `PlTable` or a `PlDataTable` keeps the keys of its caret.** The box took the arrows, Home, End and the page keys first, so the box scrolled and the caret stayed where it was.
 
 ## 1.10.1 (2026-11-26)
 

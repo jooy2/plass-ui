@@ -13,6 +13,42 @@ import 'package:plass_ui/src/types.dart';
 /// How far one arrow key press moves the view, about a line of body text.
 const double _line = 40;
 
+/// The body of a modal or a drawer: a view that scrolls down, and that the
+/// keyboard can scroll.
+class PlassScrollBody extends StatefulWidget {
+  /// Wraps [child], what the sheet holds.
+  const PlassScrollBody({required this.child, this.color, super.key});
+
+  /// What the sheet holds.
+  final Widget child;
+
+  /// The family the focus ring is drawn from.
+  final PlassColor? color;
+
+  @override
+  State<PlassScrollBody> createState() => _PlassScrollBodyState();
+}
+
+class _PlassScrollBodyState extends State<PlassScrollBody> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PlassKeyboardScroll(
+      vertical: _scroll,
+      borderRadius: BorderRadius.circular(PlassTheme.of(context).radii[PlassSize.xs]!),
+      color: widget.color,
+      child: SingleChildScrollView(controller: _scroll, child: widget.child),
+    );
+  }
+}
+
 /// Makes a scroll view a tab stop while it has somewhere to scroll, and moves it
 /// with the keys a browser moves a scrollable box with.
 ///
@@ -123,6 +159,15 @@ class _PlassKeyboardScrollState extends State<PlassKeyboardScroll> {
     }
   }
 
+  /// Whether what holds the focus is text being edited.
+  static bool _inEditor() {
+    final BuildContext? focused = FocusManager.instance.primaryFocus?.context;
+
+    return focused != null &&
+        (focused.widget is EditableText ||
+            focused.findAncestorWidgetOfExactType<EditableText>() != null);
+  }
+
   bool get _reduceMotion => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
   /// Moves [controller] to [offset], held inside its extent.
@@ -155,6 +200,14 @@ class _PlassKeyboardScrollState extends State<PlassKeyboardScroll> {
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+
+    // A field inside the box reads these keys as the caret's: the arrows walk
+    // the text, and Home and End go to the ends of a line. The key gets here
+    // first, on its way up to the shortcuts that move the caret, so it has to be
+    // let past.
+    if (_inEditor()) {
       return KeyEventResult.ignored;
     }
 
