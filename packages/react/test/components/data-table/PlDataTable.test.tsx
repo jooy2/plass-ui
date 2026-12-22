@@ -898,4 +898,36 @@ describe('PlDataTable', () => {
       await expect.element(screen.getByRole('checkbox', { name: '전체 선택' })).toBeInTheDocument();
     });
   });
+
+  describe('a ticked row that cannot be changed', () => {
+    const table = (selected: React.Key[], onSelectedChange?: (keys: React.Key[]) => void) => (
+      <PlDataTable
+        columns={columns}
+        rows={rows}
+        getRowKey={key}
+        selection="multiple"
+        selected={selected}
+        onSelectedChange={onSelectedChange}
+        isRowSelectable={(row) => row.customer !== 'Globex'}
+      />
+    );
+
+    it('is not counted as one of the rows the header box ticks', async () => {
+      const onSelectedChange = vi.fn();
+      const screen = await render(table(['INV-02', 'INV-01'], onSelectedChange));
+      const all = screen.getByRole('checkbox', { name: 'Select all' });
+
+      // Two rows are ticked and two can be, but one of those two is not.
+      await expect.element(all).toHaveAttribute('data-indeterminate');
+
+      await all.click();
+      expect(onSelectedChange.mock.calls[0][0]).toEqual(['INV-02', 'INV-03', 'INV-01']);
+    });
+
+    it('does not keep the header box from saying every row is ticked', async () => {
+      const screen = await render(table(['INV-01', 'INV-02', 'INV-03']));
+
+      await expect.element(screen.getByRole('checkbox', { name: 'Select all' })).toBeChecked();
+    });
+  });
 });

@@ -159,7 +159,7 @@ Every sortable or searchable column needs `value` here, not only a drawn one: `c
 
 The header box goes indeterminate when part of the page is chosen. A half-filled page under a plain unticked box reads as "nothing here is chosen", which is the opposite of what is true.
 
-Shift extends the selection from the last row pressed to this one, in the order the rows are **currently** in, which is what a reader dragging down a sorted page means by "these". `isRowSelectable` keeps a row out of the selection and out of the tick-everything with it.
+Shift extends the selection from the last row pressed to this one, in the order the rows are **currently** in, which is what a reader dragging down a sorted page means by "these". `isRowSelectable` keeps a row out of the selection and out of the tick-everything with it. A row it holds that is ticked already stays ticked, and the header box does not count it.
 
 ::: fw react
 

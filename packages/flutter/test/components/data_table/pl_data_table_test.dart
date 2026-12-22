@@ -1681,5 +1681,60 @@ void main() {
         handle.dispose();
       });
     });
+
+    group('a ticked row that cannot be changed', () {
+      Widget chosen(List<Object> selected, [ValueChanged<List<Object>>? onChanged]) => host(
+        PlDataTable<Invoice>(
+          columns: columnsOf(),
+          rows: rows,
+          rowKey: (Invoice row, int _) => row.id,
+          selection: PlDataTableSelection.multiple,
+          selected: selected,
+          onSelectedChanged: (List<Object> next, List<Invoice> _) => onChanged?.call(next),
+          isRowSelectable: (Invoice row, int _) => row.customer != 'Globex',
+        ),
+        width: 640,
+      );
+
+      PlCheckbox all(WidgetTester tester) => tester.widget(find.byType(PlCheckbox).first);
+
+      testWidgets('is not counted as one of the rows the header box ticks', (
+        WidgetTester tester,
+      ) async {
+        List<Object>? keys;
+
+        await tester.pumpWidget(
+          chosen(<Object>['INV-02', 'INV-01'], (List<Object> next) => keys = next),
+        );
+
+        // Two rows are ticked and two can be, but one of those two is not.
+        expect(all(tester).indeterminate, isTrue);
+
+        await tester.tap(find.byType(PlCheckbox).first);
+        await tester.pumpAndSettle();
+        expect(keys, unorderedEquals(<Object>['INV-02', 'INV-01', 'INV-03']));
+      });
+
+      testWidgets('does not keep the header box from saying every row is ticked', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(chosen(<Object>['INV-01', 'INV-02', 'INV-03']));
+
+        expect(all(tester).value, isTrue);
+        expect(all(tester).indeterminate, isFalse);
+      });
+    });
+
+    testWidgets('names the tick column of a single selection', (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(host(table(selection: PlDataTableSelection.single), width: 640));
+
+      expect(
+        tester.semantics.find(find.bySemanticsLabel('Select row').first).role,
+        SemanticsRole.columnHeader,
+      );
+      handle.dispose();
+    });
   });
 }

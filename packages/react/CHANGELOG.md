@@ -47,6 +47,7 @@
 - **A `PlGallery` caption over a pale picture can be read.** The wash faded out from the bottom of the caption up, so there was little of it behind the title. It is one darkness behind the words and fades out above them.
 - **A `PlGallery` tile with an empty `alt` is named by its place alone.** Its name started with a dash.
 - **A step through the viewer of a `PlGallery` no longer renders every tile behind it.**
+- **The header box of a `PlDataTable` counts only the rows it can tick.** With a ticked row held by `isRowSelectable`, it could show every row as ticked while one stood empty, or never show it at all.
 
 ## 1.10.0 (2026-11-26)
 

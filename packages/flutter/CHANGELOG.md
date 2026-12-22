@@ -48,6 +48,9 @@
 - **A `PlGallery` caption over a pale picture can be read.** The wash faded out from the bottom of the caption up, so there was little of it behind the title. It is one darkness behind the words and fades out above them.
 - **A `PlGallery` tile with an empty `semanticLabel` is named by its place alone.** Its name started with a dash.
 - **A step through the viewer of a `PlGallery` no longer builds every tile behind it.**
+- **The header box of a `PlDataTable` counts only the rows it can tick.** With a ticked row held by `isRowSelectable`, it could show every row as ticked while one stood empty, or never show it at all.
+- **The tick column of a single-selection `PlDataTable` has a name.** Its heading was empty to a screen reader. It reads `selectRowLabel`.
+- **A `PlDataTable` with many ticked rows builds faster.** Every row was looked up in the whole list of ticked keys.
 
 ## 1.10.1 (2026-11-26)
 

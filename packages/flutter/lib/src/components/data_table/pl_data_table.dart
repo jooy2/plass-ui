@@ -614,11 +614,19 @@ class _PlDataTableState<T> extends State<PlDataTable<T>> {
       for (var place = 0; place < shown.length; place += 1)
         if (_selectable(shown[place].row, shown[place].index)) shownKeys[place],
     ];
-    final tickedHere = shownKeys.where(selected.contains).toList();
-    final allTicked = selectableHere.isNotEmpty && tickedHere.length == selectableHere.length;
+    // Looked up once per row, so a set rather than the list: `contains` on every
+    // row is a thousand rows times a thousand ticks the moment "select all" has
+    // been pressed.
+    final selectedSet = selected.toSet();
+    // Out of the rows a press can change. A ticked row that cannot be is not one
+    // of them: counted, it made two ticks out of two selectable rows while one
+    // of those stood empty, or three out of two, which is never all of them.
+    final tickedHere = selectableHere.where(selectedSet.contains).length;
+    final allTicked = selectableHere.isNotEmpty && tickedHere == selectableHere.length;
 
     void toggleAll() {
-      final rest = selected.where((Object one) => !selectableHere.contains(one)).toList();
+      final here = selectableHere.toSet();
+      final rest = selected.where((Object one) => !here.contains(one)).toList();
 
       _goSelected(allTicked ? rest : <Object>[...rest, ...selectableHere]);
     }
@@ -641,7 +649,7 @@ class _PlDataTableState<T> extends State<PlDataTable<T>> {
           shownKeys,
           _anchor as Object,
           rowKey,
-        ).where(selectableHere.contains).toList();
+        ).where(selectableHere.toSet().contains).toSet();
 
         _goSelected(<Object>[
           ...selected.where((Object one) => !between.contains(one)),
@@ -683,13 +691,18 @@ class _PlDataTableState<T> extends State<PlDataTable<T>> {
                   // Neither ticked nor unticked: some of this page is. The box
                   // has to say so, because a half-filled page under a plain
                   // unticked box reads as "nothing here is chosen".
-                  indeterminate: tickedHere.isNotEmpty && !allTicked,
+                  indeterminate: tickedHere > 0 && !allTicked,
                   onChanged: selectableHere.isEmpty ? null : (bool _) => toggleAll(),
                   semanticLabel: widget.selectAllLabel ?? labels.selectAll,
                 )
               // A single-selection table has a tick column and nothing to put at
-              // the top of it.
-              : null,
+              // the top of it. The heading still says what the column is, in a
+              // box of one pixel because a node with no size is left out of the
+              // semantics tree.
+              : Semantics(
+                  label: widget.selectRowLabel ?? labels.selectRow,
+                  child: const SizedBox.square(dimension: 1),
+                ),
           cell: (int index) {
             if (widget.loading) {
               return PlSkeleton(size: size, color: color, shape: PlSkeletonShape.rect, width: 16);
@@ -700,7 +713,7 @@ class _PlDataTableState<T> extends State<PlDataTable<T>> {
             return PlCheckbox(
               size: size,
               color: color,
-              value: selected.contains(rowKey),
+              value: selectedSet.contains(rowKey),
               onChanged: _selectable(shown[index].row, shown[index].index)
                   ? (bool _) => toggleRow(rowKey)
                   : null,
@@ -744,7 +757,7 @@ class _PlDataTableState<T> extends State<PlDataTable<T>> {
       density: density,
       rowKey: widget.loading ? null : (int index) => ValueKey<Object>(shownKeys[index]),
       rowTint: (int index) {
-        if (!widget.loading && index < shownKeys.length && selected.contains(shownKeys[index])) {
+        if (!widget.loading && index < shownKeys.length && selectedSet.contains(shownKeys[index])) {
           return family.soft;
         }
 

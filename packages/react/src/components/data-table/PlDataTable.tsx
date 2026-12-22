@@ -771,10 +771,13 @@ export function PlDataTable<Row>({
   // been pressed.
   const selectedSet = React.useMemo(() => new Set(selected), [selected]);
 
-  const tickedHere = shownKeys.filter((one) => selectedSet.has(one));
   const selectableHere = shown
     .filter(({ row, index }) => selectable(row, index))
     .map(({ row, index }) => key(row, index));
+  // Out of the rows a press can change. A ticked row that cannot be is not one
+  // of them: counted, it made two ticks out of two selectable rows while one of
+  // those stood empty, or three out of two, which is never all of them.
+  const tickedHere = selectableHere.filter((one) => selectedSet.has(one));
   const allTicked = selectableHere.length > 0 && tickedHere.length === selectableHere.length;
 
   const toggleAll = () => {
