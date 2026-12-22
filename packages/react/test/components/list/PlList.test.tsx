@@ -351,4 +351,26 @@ describe('PlList', () => {
       expect(screen.getByRole('list').element().className).toContain('li+li');
     });
   });
+
+  // React 19 refuses such an address itself and writes one of its own in its
+  // place, so an `href` of any kind here means the component handed it on.
+  describe('an address that runs code', () => {
+    it('leaves the row what it is without an address, a button or plain text', async () => {
+      const press = vi.fn();
+      const screen = await render(
+        <PlList>
+          <PlListItem href="javascript:void(0)" onClick={press}>
+            Inbox
+          </PlListItem>
+          <PlListItem render={<RouterLink href="javascript:alert(1)" />}>Drafts</PlListItem>
+        </PlList>
+      );
+
+      await screen.getByRole('button', { name: 'Inbox' }).click();
+
+      expect(press).toHaveBeenCalledOnce();
+      await expect.element(screen.getByText('Drafts')).toBeInTheDocument();
+      expect(document.querySelector('a')).toBeNull();
+    });
+  });
 });

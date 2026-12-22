@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useDefaults } from '../../internal/defaults.js';
 import { useRender } from '@base-ui/react/use-render';
 import { useBottomBarHeight } from '../../internal/bottom-bar.js';
-import { opensElsewhere } from '../../internal/link.js';
+import { checkedLink, opensElsewhere } from '../../internal/link.js';
 import {
   cx,
   focusRingInsetClasses,
@@ -136,7 +136,10 @@ export interface PlBottomNavigationItemProps extends Omit<
   value: PlBottomNavigationValue;
   /** The glyph above the name. Sized on the standalone-glyph ladder. */
   icon?: React.ReactNode;
-  /** Renders the item as a link rather than as a button. */
+  /**
+   * Renders the item as a link rather than as a button. A `javascript:` address
+   * counts as none.
+   */
   href?: string;
   /**
    * Renders the item's link as something other than an `<a>`: the `Link` a
@@ -332,8 +335,8 @@ export const PlBottomNavigationItem = /* @__PURE__ */ React.forwardRef<
   {
     value,
     icon,
-    href,
-    render,
+    href: hrefProp,
+    render: renderProp,
     disabled: disabledProp = false,
     className,
     children,
@@ -345,6 +348,7 @@ export const PlBottomNavigationItem = /* @__PURE__ */ React.forwardRef<
   const bar = React.useContext(BottomNavigationContext);
   const disabled = disabledProp || bar.disabled;
   const selected = bar.value !== null && bar.value === value;
+  const { href, render } = checkedLink(hrefProp, renderProp);
 
   const named = bar.labels === 'all' || (bar.labels === 'selected' && selected);
 

@@ -9,7 +9,7 @@ import {
   focusRingClasses,
   srOnlyClasses
 } from '../../internal/styles.js';
-import { safeRel } from '../../internal/link.js';
+import { checkedLink, safeRel } from '../../internal/link.js';
 import type { PlassColor, PlassSize } from '../../types.js';
 
 /**
@@ -25,7 +25,7 @@ import type { PlassColor, PlassSize } from '../../types.js';
 export type PlTextLinkUnderline = 'always' | 'hover' | 'none';
 
 export interface PlTextLinkProps extends Omit<React.ComponentPropsWithoutRef<'a'>, 'color'> {
-  /** Where the link goes. */
+  /** Where the link goes. A `javascript:` address counts as none. */
   href: string;
   /**
    * When the underline is drawn.
@@ -93,7 +93,8 @@ export interface PlTextLinkProps extends Omit<React.ComponentPropsWithoutRef<'a'
    * in an app silently lost its prefix.
    *
    * The element having none is the ordinary case (`render={<a />}`), and there
-   * the `href` above is used.
+   * the `href` above is used. An element whose own address is a `javascript:`
+   * one is left out, and the link has no address.
    */
   render?: useRender.RenderProp;
   /** The label. */
@@ -172,15 +173,15 @@ const baseClasses = /* @__PURE__ */ [
 export const PlTextLink = /* @__PURE__ */ React.forwardRef<HTMLAnchorElement, PlTextLinkProps>(
   function PlTextLink(
     {
-      href,
+      href: hrefProp,
       underline = 'always',
       color,
       size,
-      newTab = false,
+      newTab: newTabProp = false,
       icon,
       startIcon,
       newTabLabel: newTabLabelProp,
-      render,
+      render: renderProp,
       className,
       style,
       children,
@@ -189,6 +190,10 @@ export const PlTextLink = /* @__PURE__ */ React.forwardRef<HTMLAnchorElement, Pl
     ref
   ) {
     const labels = useLabels();
+    const { href, render } = checkedLink(hrefProp, renderProp);
+    // A link with nowhere to go opens no tab, so it does not promise one.
+    const goes = href !== undefined || render !== undefined;
+    const newTab = newTabProp && goes;
     const newTabLabel = newTabLabelProp ?? labels.newTab;
 
     // `icon` left out follows `newTab`, which is the whole reason it is not a
@@ -232,7 +237,7 @@ export const PlTextLink = /* @__PURE__ */ React.forwardRef<HTMLAnchorElement, Pl
     const { rel: askedFor, target: targetProp, ...rest } = props;
     // A caller's own `target="_blank"` opens a new tab as surely as `newTab`
     // does, so it takes the same protection and the same words.
-    const target = targetProp ?? (newTab ? '_blank' : undefined);
+    const target = goes ? (targetProp ?? (newTab ? '_blank' : undefined)) : undefined;
     const opensNewTab = newTab || target === '_blank';
     const rel = safeRel(target, askedFor);
 

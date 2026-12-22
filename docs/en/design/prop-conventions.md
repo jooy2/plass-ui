@@ -151,6 +151,23 @@ Base UI's own prop, passed through where it makes sense, `<PlButton render={<a h
 
 :::
 
+::: fw react
+
+## What an `href` may hold
+
+**A `javascript:` address counts as no address.** It runs code instead of going somewhere. React 19 refuses to write one, and React 18 writes it into the page as it stands, so an address that came out of a database could run in a reader's session. Every other scheme is left alone, `tel:`, `sms:` and the one of another app included.
+
+The component then draws what it draws without an `href`:
+
+- A [`PlMenuItem`](../components/navigation/menu), a [`PlListItem`](../components/display/list), a [`PlBreadcrumbItem`](../components/display/breadcrumb), an item of a [`PlBottomNavigation`](../components/navigation/bottom-navigation) or a [`PlFloatingBottomNavigation`](../components/navigation/floating-bottom-navigation) and a page of a [`PlPagination`](../components/inputs/pagination) are not links. The row of a menu is an ordinary row of it, the others are buttons where there is something to press, and `onClick` runs.
+- A [`PlTextLink`](../components/display/text-link), a link of a [`PlNavigationMenu`](../components/navigation/navigation-menu) and a row of a [`PlAnchor`](../components/navigation/anchor) are always an `<a>`. They keep it, with no address, and <kbd>Tab</kbd> passes over it.
+
+The address on an element given to `render` is read the same way, because it is the one that wins, and the element is left out with it. That holds for the components that take an `href`. On any other, such as `<PlButton render={<a href={url} />}>`, the element is yours and so is its address.
+
+For something to press that goes nowhere, use a [`PlButton`](../components/inputs/button) rather than `href="javascript:void(0)"`.
+
+:::
+
 ## Asking from a handler
 
 [`PlToastProvider`](../components/feedback/toast) and [`PlConfirmProvider`](../components/feedback/confirm) share one arrangement: a provider once near the root, and <Fw react="a hook" flutter="an `of(context)` lookup" /> everywhere under it. What a caller has at the moment a message or a question is warranted is a **handler**, not a place in the tree. Without the lookup, adding a confirmation to one delete button takes a piece of state, a `PlModal` kept mounted beside the button, and the work after the answer torn in half across a callback, and the same three edits again at every other button that needs one.

@@ -669,4 +669,49 @@ describe('PlNavigationMenu', () => {
       expect(trigger.style.order).toBe('2');
     });
   });
+
+  // React 19 refuses such an address itself and writes one of its own in its
+  // place, so an `href` of any kind here means the component handed it on.
+  describe('an address that runs code', () => {
+    it('leaves the item in the row a link with nowhere to go', async () => {
+      const screen = await render(
+        <PlNavigationMenu>
+          <PlNavigationMenuItem label="Pricing" href="javascript:alert(1)" />
+          <PlNavigationMenuItem label="Docs" render={<RouterLink href="javascript:alert(1)" />} />
+        </PlNavigationMenu>
+      );
+
+      for (const word of ['Pricing', 'Docs']) {
+        const link = screen.getByText(word).element() as HTMLElement;
+
+        expect(link.tagName).toBe('A');
+        expect(link).not.toHaveAttribute('href');
+        // Not somewhere the keyboard stops, as an `<a>` with no address is not.
+        link.focus();
+        expect(link).not.toHaveFocus();
+      }
+
+      // Neither is a trigger with an empty panel under it.
+      expect(document.querySelector('button')).toBeNull();
+      expect(document.querySelector('[data-router]')).toBeNull();
+    });
+
+    it('is not written on a link in a panel', async () => {
+      await render(
+        <PlNavigationMenu>
+          <PlNavigationMenuItem label="Product">
+            <PlNavigationMenuLink href="javascript:alert(1)" title="Analytics" />
+            <PlNavigationMenuLink
+              href="/reports"
+              title="Reports"
+              render={<RouterLink href="javascript:alert(1)" />}
+            />
+          </PlNavigationMenuItem>
+        </PlNavigationMenu>
+      );
+
+      expect(document.querySelectorAll('a')).toHaveLength(2);
+      expect(document.querySelector('a[href]')).toBeNull();
+    });
+  });
 });

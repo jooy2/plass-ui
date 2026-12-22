@@ -466,4 +466,49 @@ describe('PlBreadcrumb', () => {
       expect(data.itemListElement[1].item).toBe('https://example.com/docs/a');
     });
   });
+
+  // React 19 refuses such an address itself and writes one of its own in its
+  // place, so an `href` of any kind here means the component handed it on.
+  describe('an address that runs code', () => {
+    it('leaves the step what it is without an address, a button or plain text', async () => {
+      const press = vi.fn();
+      const screen = await render(
+        <PlBreadcrumb>
+          <PlBreadcrumbItem href="javascript:void(0)" onClick={press}>
+            Home
+          </PlBreadcrumbItem>
+          <PlBreadcrumbItem render={<RouterLink href="javascript:alert(1)" />}>
+            Docs
+          </PlBreadcrumbItem>
+          <PlBreadcrumbItem>Here</PlBreadcrumbItem>
+        </PlBreadcrumb>
+      );
+
+      await screen.getByRole('button', { name: 'Home' }).click();
+
+      expect(press).toHaveBeenCalledOnce();
+      await expect.element(screen.getByText('Docs')).toBeInTheDocument();
+      expect(document.querySelector('a')).toBeNull();
+    });
+
+    it('is left out of the structured data', async () => {
+      await render(
+        <PlBreadcrumb className="trail-under-test" structuredData baseUrl="https://example.com">
+          <PlBreadcrumbItem href="javascript:alert(1)">Home</PlBreadcrumbItem>
+          <PlBreadcrumbItem href="/docs" render={<RouterLink href="javascript:alert(1)" />}>
+            Docs
+          </PlBreadcrumbItem>
+          <PlBreadcrumbItem>Here</PlBreadcrumbItem>
+        </PlBreadcrumb>
+      );
+
+      const script = document.querySelector('.trail-under-test script');
+      const data = JSON.parse(script?.textContent ?? '{}');
+
+      expect(data.itemListElement).toHaveLength(3);
+      expect(data.itemListElement[0].name).toBe('Home');
+      expect(data.itemListElement[0].item).toBeUndefined();
+      expect(data.itemListElement[1].item).toBeUndefined();
+    });
+  });
 });

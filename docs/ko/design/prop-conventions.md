@@ -151,6 +151,23 @@ Base UI 자신의 prop이고, 의미가 있는 곳에서 그대로 전달됩니�
 
 :::
 
+::: fw react
+
+## `href`에 쓸 수 있는 주소
+
+**`javascript:` 주소는 없는 것으로 칩니다.** 이런 주소는 어딘가로 가는 대신 코드를 실행합니다. React 19는 이 주소를 쓰지 않지만 React 18은 페이지에 그대로 쓰므로, 데이터베이스에서 온 주소가 독자의 세션에서 실행될 수 있습니다. `tel:`이나 `sms:`, 다른 앱의 스킴을 비롯한 나머지는 건드리지 않습니다.
+
+이때 컴포넌트는 `href`가 없을 때의 모습으로 그려집니다.
+
+- [`PlMenuItem`](../components/navigation/menu)과 [`PlListItem`](../components/display/list), [`PlBreadcrumbItem`](../components/display/breadcrumb), [`PlBottomNavigation`](../components/navigation/bottom-navigation)과 [`PlFloatingBottomNavigation`](../components/navigation/floating-bottom-navigation)의 항목, [`PlPagination`](../components/inputs/pagination)의 페이지는 링크가 아니게 됩니다. 메뉴의 행은 보통 행이 되고, 나머지는 누를 것이 있으면 버튼이 되며, `onClick`은 그대로 불립니다.
+- [`PlTextLink`](../components/display/text-link)와 [`PlNavigationMenu`](../components/navigation/navigation-menu)의 링크, [`PlAnchor`](../components/navigation/anchor)의 행은 언제나 `<a>`입니다. 주소 없는 `<a>`로 남고, <kbd>Tab</kbd>은 건너뜁니다.
+
+`render`에 준 요소의 주소도 똑같이 읽습니다. 그쪽이 우선하는 주소이기 때문이고, 그런 요소는 함께 빠집니다. `href`를 받는 컴포넌트에만 해당합니다. `<PlButton render={<a href={url} />}>`처럼 그 밖의 컴포넌트에 준 요소는 직접 쓴 것이므로, 주소도 직접 확인해야 합니다.
+
+아무 데도 가지 않고 누르기만 하는 자리에는 `href="javascript:void(0)"` 대신 [`PlButton`](../components/inputs/button)을 쓰세요.
+
+:::
+
 ## 핸들러에서 묻기
 
 [`PlToastProvider`](../components/feedback/toast)와 [`PlConfirmProvider`](../components/feedback/confirm)는 같은 배치를 씁니다. 루트 근처에 provider 하나를 두고, 그 아래 어디서든 <Fw react="hook" flutter="`of(context)` 조회" /> 하나로 닿습니다. 메시지나 질문이 필요해진 순간에 호출자가 쥐고 있는 것은 트리 안의 자리가 아니라 **핸들러**입니다. 이 조회가 없으면 삭제 버튼 하나에 확인을 붙이는 데 state 하나, 버튼 옆에 마운트해 둔 `PlModal` 하나, 그리고 답 다음에 할 일이 콜백을 가로질러 반토막 난 코드가 필요하고, 확인이 필요한 버튼마다 같은 편집 세 군데가 되풀이됩니다.

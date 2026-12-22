@@ -5,7 +5,7 @@ import { useDefaults } from '../../internal/defaults.js';
 import { NavigationMenu as BaseUINavigationMenu } from '@base-ui/react/navigation-menu';
 import type { useRender } from '@base-ui/react/use-render';
 import { ChevronIcon } from '../../internal/icons.js';
-import { safeRel } from '../../internal/link.js';
+import { checkedLink, safeRel } from '../../internal/link.js';
 import {
   controlHeightClasses,
   controlTextClasses,
@@ -77,6 +77,8 @@ interface PlNavigationMenuItemBaseProps {
    * Makes the item a plain link rather than something that opens a panel. An
    * item with an `href` and no children is a destination, and it is announced
    * as one — which is the whole reason a site nav is not a `PlMenu`.
+   *
+   * A `javascript:` address counts as none.
    */
   href?: string;
   /**
@@ -153,7 +155,7 @@ export interface PlNavigationMenuLinkProps extends Omit<
   React.ComponentPropsWithoutRef<'a'>,
   'color' | 'title'
 > {
-  /** Where it goes. */
+  /** Where it goes. A `javascript:` address counts as none. */
   href: string;
   /** The row's name. */
   title: React.ReactNode;
@@ -289,10 +291,22 @@ export const PlNavigationMenuLink = /* @__PURE__ */ React.forwardRef<
   HTMLAnchorElement,
   PlNavigationMenuLinkProps
 >(function PlNavigationMenuLink(
-  { href, title, description, startIcon, className, children, target, rel, render, ...props },
+  {
+    href: hrefProp,
+    title,
+    description,
+    startIcon,
+    className,
+    children,
+    target,
+    rel,
+    render: renderProp,
+    ...props
+  },
   ref
 ) {
   const { size, density } = React.useContext(NavigationMenuContext);
+  const { href, render } = checkedLink(hrefProp, renderProp);
 
   return (
     <BaseUINavigationMenu.Link
@@ -342,10 +356,10 @@ export const PlNavigationMenuLink = /* @__PURE__ */ React.forwardRef<
  */
 export function PlNavigationMenuItem({
   label,
-  href,
+  href: hrefProp,
   target,
   rel,
-  render,
+  render: renderProp,
   startIcon,
   value,
   disabled = false,
@@ -356,7 +370,10 @@ export function PlNavigationMenuItem({
   style
 }: PlNavigationMenuItemProps): React.ReactElement {
   const { size, density, orientation } = React.useContext(NavigationMenuContext);
-  const isLink = (href !== undefined || render !== undefined) && !hasContent(children);
+  // Asked of the props as they came: with its address refused, the item is a
+  // link with nowhere to go, and not a trigger with an empty panel.
+  const isLink = (hrefProp !== undefined || renderProp !== undefined) && !hasContent(children);
+  const { href, render } = checkedLink(hrefProp, renderProp);
 
   const chrome = cx(
     triggerClasses,

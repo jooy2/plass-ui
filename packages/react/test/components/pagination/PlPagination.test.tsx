@@ -416,4 +416,27 @@ describe('PlPagination', () => {
 
     expect(screen.container.querySelector('ul')).toHaveClass('flex-wrap');
   });
+
+  // React 19 refuses such an address itself and writes one of its own in its
+  // place, so an `href` of any kind here means the component handed it on.
+  it('draws a page as a button that turns it when its address runs code', async () => {
+    const renderLink = vi.fn((_page: number, href: string) => <a href={href} />);
+    const screen = await render(
+      <PlPagination
+        count={5}
+        getPageHref={(page) => (page === 3 ? 'javascript:void(0)' : `/posts?page=${page}`)}
+        renderLink={renderLink}
+      />
+    );
+
+    await screen.getByRole('button', { name: 'Page 3' }).click();
+
+    await expect
+      .element(screen.getByRole('button', { name: 'Page 3' }))
+      .toHaveAttribute('aria-current', 'page');
+    await expect
+      .element(screen.getByRole('link', { name: 'Page 4' }))
+      .toHaveAttribute('href', '/posts?page=4');
+    expect(renderLink.mock.calls.map(([page]) => page)).not.toContain(3);
+  });
 });

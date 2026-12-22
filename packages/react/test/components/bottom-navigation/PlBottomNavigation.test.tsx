@@ -409,4 +409,35 @@ describe('PlBottomNavigation', () => {
       expect(change).toHaveBeenCalledWith('search');
     });
   });
+
+  // React 19 refuses such an address itself and writes one of its own in its
+  // place, so an `href` of any kind here means the component handed it on.
+  describe('an address that runs code', () => {
+    it('leaves the item the button it is without an address', async () => {
+      const change = vi.fn();
+      const screen = await render(
+        <PlBottomNavigation defaultValue="home" onValueChange={change}>
+          <PlBottomNavigationItem value="home" icon={glyph} href="/">
+            Home
+          </PlBottomNavigationItem>
+          <PlBottomNavigationItem value="search" icon={glyph} href="javascript:void(0)">
+            Search
+          </PlBottomNavigationItem>
+          <PlBottomNavigationItem
+            value="profile"
+            icon={glyph}
+            render={<RouterLink href="javascript:alert(1)" />}
+          >
+            Profile
+          </PlBottomNavigationItem>
+        </PlBottomNavigation>
+      );
+
+      await screen.getByRole('button', { name: 'Search' }).click();
+
+      expect(change).toHaveBeenCalledWith('search');
+      await expect.element(screen.getByRole('button', { name: 'Profile' })).toBeVisible();
+      expect(document.querySelectorAll('a')).toHaveLength(1);
+    });
+  });
 });

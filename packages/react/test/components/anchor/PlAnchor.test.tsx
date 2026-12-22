@@ -310,4 +310,18 @@ describe('PlAnchor', () => {
       );
     });
   });
+
+  // React 19 refuses such an address itself and writes one of its own in its
+  // place, so an `href` of any kind here means the component handed it on.
+  it('gives a row no address when the one it was handed runs code', async () => {
+    await render(
+      <PlAnchor
+        className="anchor-under-test"
+        items={[...items, { href: 'javascript:alert(1)', label: 'Four' }]}
+      />
+    );
+
+    expect(rows().map((row) => row.getAttribute('href'))).toEqual(['#one', '#two', '#three', null]);
+    expect(rows()[3].textContent).toBe('Four');
+  });
 });

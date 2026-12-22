@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useDefaults } from '../../internal/defaults.js';
 import { useRender } from '@base-ui/react/use-render';
+import { checkedLink } from '../../internal/link.js';
 import {
   focusRingClasses,
   gapClasses,
@@ -101,7 +102,10 @@ export interface PlListItemProps extends Omit<
    * markup the browser rewrites on parse.
    */
   action?: React.ReactNode;
-  /** Renders the row as a link. Mutually exclusive with `onClick` in practice. */
+  /**
+   * Renders the row as a link. Mutually exclusive with `onClick` in practice.
+   * A `javascript:` address counts as none.
+   */
   href?: string;
   /** Marks the row as the chosen one — the open page, the current filter. */
   selected?: boolean;
@@ -279,10 +283,10 @@ export const PlListItem = /* @__PURE__ */ React.forwardRef<HTMLLIElement, PlList
       endIcon,
       description,
       action,
-      href,
+      href: hrefProp,
       selected = false,
       disabled = false,
-      render,
+      render: renderProp,
       className,
       children,
       onClick,
@@ -291,6 +295,7 @@ export const PlListItem = /* @__PURE__ */ React.forwardRef<HTMLLIElement, PlList
     ref
   ) {
     const { size, density, dividers } = React.useContext(ListContext);
+    const { href, render } = checkedLink(hrefProp, renderProp);
     const linked = Boolean(href || render);
     const interactive = (linked || Boolean(onClick)) && !disabled;
 

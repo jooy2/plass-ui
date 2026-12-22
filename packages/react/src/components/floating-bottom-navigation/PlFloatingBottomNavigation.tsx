@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useDefaults } from '../../internal/defaults.js';
 import { useRender } from '@base-ui/react/use-render';
 import { useBottomBarHeight } from '../../internal/bottom-bar.js';
-import { opensElsewhere } from '../../internal/link.js';
+import { checkedLink, opensElsewhere } from '../../internal/link.js';
 import { useCommitChange } from '../../internal/commit-change.js';
 import {
   controlHeightClasses,
@@ -115,7 +115,10 @@ export interface PlFloatingBottomNavigationItemProps extends Omit<
   value: PlFloatingBottomNavigationValue;
   /** The glyph. It is the whole of what a reader sees. */
   icon?: React.ReactNode;
-  /** Renders the item as a link rather than as a button. */
+  /**
+   * Renders the item as a link rather than as a button. A `javascript:` address
+   * counts as none.
+   */
   href?: string;
   /**
    * Renders the disc's link as something other than an `<a>`: the `Link` a
@@ -518,8 +521,8 @@ export const PlFloatingBottomNavigationItem = /* @__PURE__ */ React.forwardRef<
   {
     value,
     icon,
-    href,
-    render,
+    href: hrefProp,
+    render: renderProp,
     disabled: disabledProp = false,
     className,
     children,
@@ -531,6 +534,7 @@ export const PlFloatingBottomNavigationItem = /* @__PURE__ */ React.forwardRef<
   const bar = React.useContext(FloatingBarContext);
   const disabled = disabledProp || bar.disabled;
   const selected = bar.value !== null && bar.value === value;
+  const { href, render } = checkedLink(hrefProp, renderProp);
 
   const classNames = cx(
     // `z-10` and a stacking context of its own: the key is painted behind the

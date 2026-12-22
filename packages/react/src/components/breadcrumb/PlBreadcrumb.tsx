@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { useDefaults } from '../../internal/defaults.js';
 import { useLabels } from '../../internal/labels.js';
+import { checkedLink } from '../../internal/link.js';
 import { ArrowRightIcon, ChevronIcon, EllipsisIcon } from '../../internal/icons.js';
 import { textOf } from '../../internal/text.js';
 import {
@@ -123,7 +124,7 @@ export interface PlBreadcrumbItemProps extends Omit<
   React.ComponentPropsWithoutRef<'li'>,
   'color' | 'onClick'
 > {
-  /** Renders the step as a link. */
+  /** Renders the step as a link. A `javascript:` address counts as none. */
   href?: string;
   /** Fires when the step is pressed. Renders it as a button when there is no `href`. */
   onClick?: React.MouseEventHandler<HTMLElement>;
@@ -237,7 +238,8 @@ function absoluteHref(href: string, baseUrl?: string): string {
  * the step's own. Only a string counts; a router that takes an object for its
  * address has resolved it by the time it reaches the anchor, and this has not.
  */
-function stepHref({ href, render }: PlBreadcrumbItemProps): string | undefined {
+function stepHref(props: PlBreadcrumbItemProps): string | undefined {
+  const { href, render } = checkedLink(props.href, props.render);
   const own = React.isValidElement(render) ? (render.props as { href?: unknown }).href : undefined;
 
   return typeof own === 'string' && own ? own : href;
@@ -504,13 +506,13 @@ export const PlBreadcrumbItem = /* @__PURE__ */ React.forwardRef<
   PlBreadcrumbItemProps
 >(function PlBreadcrumbItem(
   {
-    href,
+    href: hrefProp,
     onClick,
     startIcon,
     endIcon,
     current,
     disabled = false,
-    render,
+    render: renderProp,
     className,
     children,
     ...props
@@ -518,6 +520,7 @@ export const PlBreadcrumbItem = /* @__PURE__ */ React.forwardRef<
   ref
 ) {
   const { size, last } = React.useContext(BreadcrumbContext);
+  const { href, render } = checkedLink(hrefProp, renderProp);
   const isCurrent = current ?? last;
   const linked = Boolean(href || render);
   // A step that is a button, whether or not it can be pressed now.

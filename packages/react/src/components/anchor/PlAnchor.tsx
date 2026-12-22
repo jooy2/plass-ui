@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useDefaults } from '../../internal/defaults.js';
 import { layoutBox } from '../../internal/layout-box.js';
+import { linkHref } from '../../internal/link.js';
 import { resolveScrollTarget } from '../../internal/scroll-target.js';
 import { useLabels } from '../../internal/labels.js';
 import {
@@ -20,6 +21,8 @@ export interface PlAnchorItem {
   /**
    * The fragment it points at — `#getting-started`. The `id` it names is what
    * the list watches, so a heading with no `id` cannot be tracked.
+   *
+   * A `javascript:` address counts as none.
    */
   href: string;
   /** What the row says. */
@@ -254,7 +257,7 @@ export const PlAnchor = /* @__PURE__ */ React.forwardRef<HTMLElement, PlAnchorPr
             return (
               <li key={item.href} className="min-w-0">
                 <a
-                  href={item.href}
+                  href={linkHref(item.href)}
                   // `location` rather than `page` or `true`: this is where the
                   // reader is *within* the document, which is the one thing the
                   // value exists for.

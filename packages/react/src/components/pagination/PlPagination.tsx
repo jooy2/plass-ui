@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useDisabled } from '../../internal/form.js';
 import { useDefaults } from '../../internal/defaults.js';
 import { useLabels } from '../../internal/labels.js';
+import { linkHref } from '../../internal/link.js';
 import { PlButton } from '../button/PlButton.js';
 import { ChevronIcon } from '../../internal/icons.js';
 import { controlTextClasses, gapClasses, srOnlyClasses } from '../../internal/styles.js';
@@ -59,6 +60,8 @@ export interface PlPaginationProps
    * link, marked `aria-current`, and a stepper at the end of the row stays an
    * `<a>` with no address, marked `aria-disabled`: a pressed control that turned
    * into a different element would take the reader's focus with it.
+   *
+   * A `javascript:` address counts as none, and that page is a button.
    */
   getPageHref?: (page: number) => string;
   /**
@@ -304,6 +307,7 @@ export const PlPagination = /* @__PURE__ */ React.forwardRef<HTMLElement, PlPagi
     const slots = paginationRange(count, current, siblingCount, boundaryCount);
     const atStart = current <= 1;
     const atEnd = current >= count;
+    const addressOf = (to: number) => linkHref(getPageHref?.(to));
 
     /*
      * A link for every page, the one being read included, so pressing a page
@@ -332,7 +336,13 @@ export const PlPagination = /* @__PURE__ */ React.forwardRef<HTMLElement, PlPagi
         } as const;
       }
 
-      const href = getPageHref(to);
+      const href = addressOf(to);
+
+      // With no address to follow, the page is the button it is without
+      // `getPageHref`.
+      if (href === undefined) {
+        return null;
+      }
 
       // eslint-disable-next-line jsx-a11y/anchor-has-content -- useRender gives the anchor the page number
       return { render: renderLink ? renderLink(to, href) : <a href={href} />, rel };
@@ -353,7 +363,7 @@ export const PlPagination = /* @__PURE__ */ React.forwardRef<HTMLElement, PlPagi
         return;
       }
 
-      if (getPageHref && !onPageChange) {
+      if (addressOf(to) !== undefined && !onPageChange) {
         return;
       }
 

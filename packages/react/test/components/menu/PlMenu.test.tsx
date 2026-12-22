@@ -397,6 +397,31 @@ describe('PlMenu', () => {
       expect(element?.style.getPropertyValue('--p-elev')).toBe('var(--plass-shadow-3)');
     });
   });
+
+  // React 19 refuses such an address itself and writes one of its own in its
+  // place, so an `href` of any kind here means the component handed it on.
+  describe('an address that runs code', () => {
+    it('leaves the row the plain one it is without an address', async () => {
+      const pick = vi.fn();
+      const screen = await render(
+        <PlMenu open>
+          <PlMenuItem href="javascript:void(0)" onClick={pick}>
+            Rename
+          </PlMenuItem>
+          <PlMenuItem render={<RouterLink href="javascript:alert(1)" />}>Share</PlMenuItem>
+        </PlMenu>
+      );
+      const row = screen.getByRole('menuitem', { name: 'Rename' });
+
+      await expect.element(row).toBeVisible();
+      expect(row.element().tagName).not.toBe('A');
+      expect(screen.getByRole('menuitem', { name: 'Share' }).element().tagName).not.toBe('A');
+      expect(document.querySelector('a')).toBeNull();
+
+      await row.click();
+      await vi.waitFor(() => expect(pick).toHaveBeenCalledOnce());
+    });
+  });
 });
 
 describe('PlContextMenu', () => {

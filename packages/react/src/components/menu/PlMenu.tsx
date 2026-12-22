@@ -5,7 +5,7 @@ import { useDefaults } from '../../internal/defaults.js';
 import { Menu as BaseUIMenu } from '@base-ui/react/menu';
 import type { useRender } from '@base-ui/react/use-render';
 import { ContextMenu as BaseUIContextMenu } from '@base-ui/react/context-menu';
-import { safeRel } from '../../internal/link.js';
+import { checkedLink, safeRel } from '../../internal/link.js';
 import { MenuContext } from '../../internal/menu.js';
 import { CheckIcon, ChevronIcon, DotIcon } from '../../internal/icons.js';
 import {
@@ -96,7 +96,10 @@ export interface PlContextMenuProps extends MenuSurfaceProps {
 export interface PlMenuItemProps {
   /** What the row does. Not given, and not a link, the row is a label. */
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
-  /** Renders the row as a real `<a>`. A menu of links has to be links. */
+  /**
+   * Renders the row as a real `<a>`. A menu of links has to be links.
+   * A `javascript:` address counts as none.
+   */
   href?: string;
   /**
    * Where the link opens — `_blank` and the rest. Ignored without `href`.
@@ -363,10 +366,10 @@ function RowBody({
  */
 export function PlMenuItem({
   onClick,
-  href,
+  href: hrefProp,
   target,
   rel,
-  render,
+  render: renderProp,
   startIcon,
   endIcon,
   shortcut,
@@ -380,6 +383,7 @@ export function PlMenuItem({
   style
 }: PlMenuItemProps) {
   const { size, density } = React.useContext(MenuContext);
+  const { href, render } = checkedLink(hrefProp, renderProp);
 
   const body = (
     <>

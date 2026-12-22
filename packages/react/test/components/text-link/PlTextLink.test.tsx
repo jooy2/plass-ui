@@ -280,4 +280,59 @@ describe('PlTextLink', () => {
       );
     });
   });
+
+  // React 19 refuses such an address itself and writes one of its own in its
+  // place, so an `href` of any kind here means the component handed it on.
+  describe('an address that runs code', () => {
+    it('is not written, and the link promises no new tab', async () => {
+      const screen = await render(
+        <PlTextLink href="javascript:alert(1)" newTab target="_blank">
+          Docs
+        </PlTextLink>
+      );
+      const link = screen.getByText('Docs').element() as HTMLElement;
+
+      expect(link.tagName).toBe('A');
+      expect(link).not.toHaveAttribute('href');
+      expect(link).not.toHaveAttribute('target');
+      // Not somewhere the keyboard stops, as an `<a>` with no address is not.
+      link.focus();
+      expect(link).not.toHaveFocus();
+      expect(link.textContent).toBe('Docs');
+      expect(link.querySelector('svg')).toBeNull();
+    });
+
+    it('takes the element that carries it away as well', async () => {
+      const screen = await render(
+        <PlTextLink href="javascript:alert(1)" render={<RouterLink href="javascript:alert(1)" />}>
+          Docs
+        </PlTextLink>
+      );
+      const link = screen.getByText('Docs').element();
+
+      expect(link).not.toHaveAttribute('data-router');
+      expect(link).not.toHaveAttribute('href');
+    });
+
+    it('leaves an element with an address of its own alone', async () => {
+      const screen = await render(
+        <PlTextLink href="javascript:void(0)" render={<RouterLink href="/en/docs" />}>
+          Docs
+        </PlTextLink>
+      );
+      const link = screen.getByRole('link', { name: 'Docs' }).element();
+
+      expect(link).toHaveAttribute('data-router');
+      expect(link).toHaveAttribute('href', '/en/docs');
+    });
+
+    it('is not mistaken for the scheme of another app', async () => {
+      const screen = await render(<PlTextLink href="tel:+15550100">Call</PlTextLink>);
+
+      expect(screen.getByRole('link', { name: 'Call' }).element()).toHaveAttribute(
+        'href',
+        'tel:+15550100'
+      );
+    });
+  });
 });

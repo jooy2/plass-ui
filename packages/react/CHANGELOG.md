@@ -8,6 +8,7 @@
 
 - **A chart stacked to `full` counts a negative value as no share.** It was drawn below the axis, over the category names, and its size was counted in the total, so the other shares came out too small. The tooltip and the table keep its number. Use `stacked` without `'full'` where the negative side has to be seen.
 - **The `label` of a chart's value axis is written into the headings of its table and into its description.** It is usually the unit, and a screen reader was given the numbers without it. A column headed "Revenue" is now "Revenue (USD)", so a test that finds it by its name has to be updated. A chart stacked to `full` leaves it out, because its axis measures shares and its table does not.
+- **A `javascript:` address on a link counts as no address.** React 18 wrote one into the page as it stood, so an address that came from outside the app could run code on a press. React 19 refuses it. Every component that takes an `href` reads it, and so does `getPageHref` on a `PlPagination`, and the address on an element given to `render` beside them is read the same way. A menu row, a list row, a breadcrumb step, an item of a bottom bar and a page are drawn as they are without an `href`, so one with an `onClick` still runs it, from the keyboard as well. A `PlTextLink`, a link of a `PlNavigationMenu` and a row of a `PlAnchor` stay an `<a>` with no address, which the keyboard does not reach: use a `PlButton` in place of `href="javascript:void(0)"`. Every other scheme is unchanged.
 
 ### Added
 

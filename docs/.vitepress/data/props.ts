@@ -2055,8 +2055,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'string',
       required: true,
       description: {
-        ko: '가리키는 fragment. 거기 적힌 id가 목록이 재는 대상입니다',
-        en: 'The fragment it points at. The id it names is what the list measures'
+        ko: '가리키는 fragment. 거기 적힌 id가 목록이 재는 대상입니다. javascript: 주소는 없는 것으로 칩니다',
+        en: 'The fragment it points at. The id it names is what the list measures. A javascript: address counts as none'
       }
     },
     {
@@ -2530,8 +2530,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'href',
       type: 'string',
       description: {
-        ko: '항목을 버튼이 아니라 진짜 링크로 렌더링합니다',
-        en: 'Renders the item as a real link rather than as a button'
+        ko: '항목을 버튼이 아니라 진짜 링크로 렌더링합니다. javascript: 주소는 없는 것으로 칩니다',
+        en: 'Renders the item as a real link rather than as a button. A javascript: address counts as none'
       }
     },
     {
@@ -2712,7 +2712,10 @@ export const propTables: Record<string, PropRow[]> = {
     {
       name: 'href',
       type: 'string',
-      description: { ko: '단계를 링크로 그립니다', en: 'Renders the step as a link' }
+      description: {
+        ko: '단계를 링크로 그립니다. javascript: 주소는 없는 것으로 칩니다',
+        en: 'Renders the step as a link. A javascript: address counts as none'
+      }
     },
     {
       name: 'onClick',
@@ -5713,8 +5716,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'href',
       type: 'string',
       description: {
-        ko: '항목을 버튼이 아니라 진짜 링크로 렌더링합니다',
-        en: 'Renders the item as a real link rather than as a button'
+        ko: '항목을 버튼이 아니라 진짜 링크로 렌더링합니다. javascript: 주소는 없는 것으로 칩니다',
+        en: 'Renders the item as a real link rather than as a button. A javascript: address counts as none'
       }
     },
     {
@@ -7086,7 +7089,10 @@ export const propTables: Record<string, PropRow[]> = {
     {
       name: 'href',
       type: 'string',
-      description: { ko: '행을 링크로 그립니다', en: 'Renders the row as a link' }
+      description: {
+        ko: '행을 링크로 그립니다. javascript: 주소는 없는 것으로 칩니다',
+        en: 'Renders the row as a link. A javascript: address counts as none'
+      }
     },
     {
       name: 'startIcon',
@@ -7276,8 +7282,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'href · target · rel',
       type: 'string',
       description: {
-        ko: '행을 진짜 <a>로 렌더링합니다. 링크들의 메뉴는 링크여야 합니다. 이 탭이 아닌 곳으로 열리면 rel에 noopener noreferrer가 합쳐집니다',
-        en: 'Renders the row as a real <a>. A menu of links has to be links. Anything other than this tab also gets noopener noreferrer merged into its rel'
+        ko: '행을 진짜 <a>로 렌더링합니다. 링크들의 메뉴는 링크여야 합니다. javascript: 주소는 없는 것으로 칩니다. 이 탭이 아닌 곳으로 열리면 rel에 noopener noreferrer가 합쳐집니다',
+        en: 'Renders the row as a real <a>. A menu of links has to be links. A javascript: address counts as none. Anything other than this tab also gets noopener noreferrer merged into its rel'
       }
     },
     {
@@ -8094,8 +8100,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'href',
       type: 'string',
       description: {
-        ko: '패널을 여는 대신 그냥 링크로 만듭니다. href만 있고 children이 없는 항목은 목적지이고, 그렇게 알려집니다',
-        en: 'Makes the item a plain link rather than something that opens a panel. An item with an href and no children is a destination, and it is announced as one'
+        ko: '패널을 여는 대신 그냥 링크로 만듭니다. href만 있고 children이 없는 항목은 목적지이고, 그렇게 알려집니다. javascript: 주소는 없는 것으로 칩니다',
+        en: 'Makes the item a plain link rather than something that opens a panel. An item with an href and no children is a destination, and it is announced as one. A javascript: address counts as none'
       }
     },
     {
@@ -8175,7 +8181,10 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'href',
       type: 'string',
       required: true,
-      description: { ko: '어디로 가는지', en: 'Where it goes' }
+      description: {
+        ko: '어디로 가는지. javascript: 주소는 없는 것으로 칩니다',
+        en: 'Where it goes. A javascript: address counts as none'
+      }
     },
     {
       name: 'title',
@@ -8993,8 +9002,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'getPageHref',
       type: '(page: number) => string',
       description: {
-        ko: '페이지 주소. 주면 모든 숫자가 진짜 <a href>가 되어 크롤러가 따라갈 수 있습니다',
-        en: 'The address of a page. With it every number becomes a real <a href> that a crawler can follow'
+        ko: '페이지 주소. 주면 모든 숫자가 진짜 <a href>가 되어 크롤러가 따라갈 수 있습니다. javascript: 주소는 없는 것으로 칩니다',
+        en: 'The address of a page. With it every number becomes a real <a href> that a crawler can follow. A javascript: address counts as none'
       }
     },
     {
@@ -11358,7 +11367,10 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'href',
       type: 'string',
       required: true,
-      description: { ko: '링크가 가리키는 곳', en: 'Where the link goes' }
+      description: {
+        ko: '링크가 가리키는 곳. javascript: 주소는 없는 것으로 칩니다',
+        en: 'Where the link goes. A javascript: address counts as none'
+      }
     },
     {
       name: 'underline',
