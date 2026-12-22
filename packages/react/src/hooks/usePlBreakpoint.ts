@@ -18,7 +18,7 @@ import type { PlassBreakpoint, PlassResponsive } from '../types.js';
  * The widths come off the document — see `internal/breakpoints.ts` — so a
  * project that moves a breakpoint in its Tailwind theme moves this too.
  *
- * **`xs` is the server's answer**, and the first one a browser renders. See
+ * **`xs` is the server's answer**, and the one its HTML is hydrated with. See
  * `usePlMediaQuery` for what follows from that.
  */
 export function usePlBreakpoint(): PlassBreakpoint {

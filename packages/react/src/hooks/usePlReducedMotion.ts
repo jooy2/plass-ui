@@ -19,7 +19,7 @@ import { usePrefersReducedMotion } from '../internal/media.js';
  * those two an effect is, is the question to answer before reaching for this.
  *
  * The server's answer is `false` — it has no reader and so no preference — and
- * so is the first answer in a browser. See `usePlMediaQuery` for why, and note
+ * so is the first answer on a page it rendered. See `usePlMediaQuery` for why, and note
  * that it is the safe direction here: the reader gets their preference in the
  * render after hydration, before any of this has had a frame to run in.
  */

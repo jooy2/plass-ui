@@ -12,7 +12,7 @@ import { useMediaQuery } from '../internal/media.js';
  * a `useState`, an effect and a listener that is nearly always subscribed one
  * render too late.
  *
- * **The first answer in a browser is the server's answer.** There is no window
+ * **On a page a server rendered, the first answer is the server's.** There is no window
  * to measure while the HTML is being generated, so this returns `false` on the
  * server and through the hydrating render, and the real answer arrives in the
  * render after that. Anything that has to be right in the *first* frame belongs
