@@ -40,6 +40,7 @@
 - **`PlColorPicker` shows a colour that comes back after it was cleared.** The value field stayed empty when the same colour was set again.
 - **A `PlColorPicker` whose `value` goes back to `null` starts over on its own blue.** It kept the last colour.
 - **The × of a `PlColorPicker` takes its word from the label pack.** It said "Clear" in every language. `PlColorPickerLabels.clear` still replaces it.
+- **A popup opens above its field when a soft keyboard leaves no room under it.** The list of a `PlCombobox` in the lower half of a phone opened behind the keyboard its own field had brought up. Every popup now counts the keyboard as the edge of the screen: a select, the pickers, a menu, a popover, a tooltip and a hover card.
 
 ## 1.10.1 (2026-11-26)
 

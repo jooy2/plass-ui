@@ -388,12 +388,12 @@ class _PlassAnchoredPortalState extends State<PlassAnchoredPortal>
     final (:anchor, :room, :box) = seen;
 
     _anchorWidth = anchor.size.width;
-    _room = widget.fitWidth ? _roomOn(_side, box, room.size) : null;
+    _room = widget.fitWidth ? _roomOn(_side, box, room) : null;
   }
 
   /// The anchor and the screen as they are laid out now, with where the anchor
   /// is on the screen, or `null` while either has not been laid out.
-  ({RenderBox anchor, RenderBox room, Rect box})? _anchorOnScreen() {
+  ({RenderBox anchor, Size room, Rect box})? _anchorOnScreen() {
     final anchor = _anchorKey.currentContext?.findRenderObject() as RenderBox?;
     final room = Overlay.maybeOf(context)?.context.findRenderObject() as RenderBox?;
 
@@ -403,9 +403,29 @@ class _PlassAnchoredPortalState extends State<PlassAnchoredPortal>
 
     return (
       anchor: anchor,
-      room: room,
+      room: _aboveKeyboard(room),
       box: anchor.localToGlobal(Offset.zero, ancestor: room) & anchor.size,
     );
+  }
+
+  /// How much of [room] a soft keyboard leaves to be seen, which is where a
+  /// popup has to fit: a list opened under a field was drawn behind the
+  /// keyboard that the field had just brought up.
+  ///
+  /// Read from around the overlay rather than from here. A scaffold that gives
+  /// way to the keyboard takes it off the `MediaQuery` of what is inside it,
+  /// while the overlay above it goes on behind the keyboard. And read without
+  /// depending on it, since the end of every frame looks again.
+  Size _aboveKeyboard(RenderBox room) {
+    final screen = Overlay.of(context).context.getInheritedWidgetOfExactType<MediaQuery>()?.data;
+
+    if (screen == null || screen.viewInsets.bottom <= 0) {
+      return room.size;
+    }
+
+    final edge = room.globalToLocal(Offset(0, screen.size.height - screen.viewInsets.bottom)).dy;
+
+    return Size(room.size.width, edge.clamp(0.0, room.size.height));
   }
 
   /// The anchor, the popup and the screen as they are laid out now, with what
@@ -413,7 +433,7 @@ class _PlassAnchoredPortalState extends State<PlassAnchoredPortal>
   ///
   /// [collect] finds the scrollables between the anchor and the screen again,
   /// which a measure does and a look at the end of a frame does not.
-  ({RenderBox anchor, RenderBox popup, RenderBox room, Rect box, _Placed placed})? _look({
+  ({RenderBox anchor, RenderBox popup, Size room, Rect box, _Placed placed})? _look({
     bool collect = false,
   }) {
     final seen = _anchorOnScreen();
@@ -439,7 +459,7 @@ class _PlassAnchoredPortalState extends State<PlassAnchoredPortal>
     double? own;
 
     if (widget.fitWidth) {
-      final bounds = _widthFor(anchor.size.width).enforce(BoxConstraints.loose(room.size));
+      final bounds = _widthFor(anchor.size.width).enforce(BoxConstraints.loose(room));
       own = bounds.constrainWidth(popup.getMaxIntrinsicWidth(bounds.maxHeight));
     }
 
@@ -448,7 +468,7 @@ class _PlassAnchoredPortalState extends State<PlassAnchoredPortal>
       popup: popup,
       room: room,
       box: box,
-      placed: _Placed(anchor: box.shift(_scrolled()), popup: popup.size, own: own, room: room.size),
+      placed: _Placed(anchor: box.shift(_scrolled()), popup: popup.size, own: own, room: room),
     );
   }
 
@@ -536,10 +556,10 @@ class _PlassAnchoredPortalState extends State<PlassAnchoredPortal>
     _placed = placed;
 
     final size = widget.fitWidth ? Size(placed.own!, popup.size.height) : popup.size;
-    final side = _fit(box, size, room.size);
-    final space = widget.fitWidth ? _roomOn(side, box, room.size) : null;
+    final side = _fit(box, size, room);
+    final space = widget.fitWidth ? _roomOn(side, box, room) : null;
     // A popup held to its room is already as wide as it can be from there.
-    final align = widget.fitWidth ? widget.align : _fitAlong(side, box, size, room.size);
+    final align = widget.fitWidth ? widget.align : _fitAlong(side, box, size, room);
 
     if (_hidden ||
         side != _side ||

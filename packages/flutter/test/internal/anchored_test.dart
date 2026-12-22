@@ -1023,5 +1023,63 @@ void main() {
         expect(sizes, everyElement(settled.size));
       });
     });
+
+    testWidgets('opens above an anchor that a soft keyboard leaves no room under', (
+      WidgetTester tester,
+    ) async {
+      addTearDown(tester.view.reset);
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(400, 600);
+
+      // The keyboard is on the app's `MediaQuery`, and a scaffold round the
+      // anchor has taken it off for what is inside.
+      Widget tree(double keyboard) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: MediaQueryData(
+            size: const Size(400, 600),
+            viewInsets: EdgeInsets.only(bottom: keyboard),
+          ),
+          child: Overlay.wrap(
+            child: const MediaQuery(
+              data: MediaQueryData(size: Size(400, 600)),
+              child: Padding(
+                padding: EdgeInsets.only(top: 300),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: PlassAnchoredPortal(
+                    open: true,
+                    side: PlassSide.bottom,
+                    offset: 0,
+                    popup: SizedBox(key: popupKey, width: 200, height: 160),
+                    child: SizedBox(key: anchorKey, width: 100, height: 40),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      Future<({Rect anchor, Rect popup})> placed(double keyboard) async {
+        await tester.pumpWidget(tree(keyboard));
+        await tester.pumpAndSettle();
+
+        return (
+          anchor: tester.getRect(find.byKey(anchorKey)),
+          popup: tester.getRect(find.byKey(popupKey)),
+        );
+      }
+
+      final before = await placed(0);
+      expect(before.popup.top, before.anchor.bottom);
+
+      final during = await placed(200);
+      expect(during.popup.bottom, during.anchor.top);
+
+      final after = await placed(0);
+      expect(after.popup.top, after.anchor.bottom);
+    });
   });
 }
