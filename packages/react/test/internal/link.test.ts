@@ -39,7 +39,7 @@ describe('safeHref', () => {
     expect(safeHref('  javascript:alert(1)')).toBeUndefined();
     expect(safeHref('java\tscript:alert(1)')).toBeUndefined();
     expect(safeHref('java\nscript:alert(1)')).toBeUndefined();
-    expect(safeHref('javascript:alert(1)')).toBeUndefined();
+    expect(safeHref('\u0001javascript:alert(1)')).toBeUndefined();
   });
 
   it('turns down the other schemes a card has no business following', () => {
