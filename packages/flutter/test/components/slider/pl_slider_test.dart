@@ -591,6 +591,31 @@ void main() {
         expect(values, <double>[20, 81]);
       });
     });
+
+    testWidgets('draws a range whose values are past the end of it', (WidgetTester tester) async {
+      List<double>? reported;
+
+      // A saved filter, on a price range that has since come down.
+      await tester.pumpWidget(
+        host(
+          PlSlider(
+            values: const <double>[120, 200],
+            autofocus: true,
+            onChanged: (List<double> next) => reported = next,
+          ),
+          width: 300,
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(reported!.first, lessThanOrEqualTo(100));
+    });
   });
 }
 

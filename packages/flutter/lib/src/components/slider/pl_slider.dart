@@ -250,11 +250,17 @@ class _PlSliderState extends State<PlSlider> {
   double _valueAt(double fraction, int index) {
     final raw = widget.min + fraction.clamp(0, 1) * (widget.max - widget.min);
     final snapped = widget.min + ((raw - widget.min) / widget.step).round() * widget.step;
-    final lower = index > 0 ? widget.values[index - 1] : widget.min;
-    final upper = index < widget.values.length - 1 ? widget.values[index + 1] : widget.max;
+    // The neighbours are held inside the run first. A saved filter whose range
+    // has since shrunk has values past its end, and `clamp` throws for a lower
+    // bound above the upper one.
+    final lower = index > 0 ? _held(widget.values[index - 1]) : widget.min;
+    final upper = index < widget.values.length - 1 ? _held(widget.values[index + 1]) : widget.max;
 
-    return snapped.clamp(lower, upper);
+    return snapped.clamp(lower, math.max(lower, upper));
   }
+
+  /// [value] held inside the run.
+  double _held(double value) => value.clamp(widget.min, widget.max);
 
   void _report(int index, double value, {bool ended = false}) {
     final next = <double>[...widget.values]..[index] = value;
