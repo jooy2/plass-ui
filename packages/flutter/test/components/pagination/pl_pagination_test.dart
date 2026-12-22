@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +60,21 @@ void main() {
 
         expect(find.bySemanticsLabel('Previous page'), findsOneWidget);
         expect(find.bySemanticsLabel('First page'), findsNothing);
+        handle.dispose();
+      });
+
+      testWidgets('leaves the arrows out when told to, and keeps the pages', (
+        WidgetTester tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+
+        await tester.pumpWidget(
+          host(const PlPagination(count: 9, page: 5, showArrows: false), width: 640),
+        );
+
+        expect(find.bySemanticsLabel('Previous page'), findsNothing);
+        expect(find.bySemanticsLabel('Next page'), findsNothing);
+        expect(find.bySemanticsLabel('Page 5'), findsOneWidget);
         handle.dispose();
       });
 
@@ -127,6 +144,70 @@ void main() {
 
         await tester.tap(find.text('3'));
         expect(went, isNull);
+      });
+
+      testWidgets('stays on its page until the owner moves it', (WidgetTester tester) async {
+        final handle = tester.ensureSemantics();
+        final asked = <int>[];
+        Widget row(int page) =>
+            host(PlPagination(count: 9, page: page, onPageChanged: asked.add), width: 640);
+        bool current(String label) =>
+            tester.getSemantics(find.bySemanticsLabel(label)).flagsCollection.isSelected ==
+            Tristate.isTrue;
+
+        await tester.pumpWidget(row(3));
+        await tester.tap(find.text('4'));
+        await tester.pumpAndSettle();
+
+        // The press is a question, and nobody has answered it yet.
+        expect(asked, <int>[4]);
+        expect(current('Page 3'), isTrue);
+        expect(current('Page 4'), isFalse);
+
+        await tester.pumpWidget(row(4));
+        await tester.pumpAndSettle();
+
+        expect(current('Page 3'), isFalse);
+        expect(current('Page 4'), isTrue);
+        handle.dispose();
+      });
+    });
+
+    group('a disabled row', () {
+      testWidgets('answers no page and no stepper', (WidgetTester tester) async {
+        final handle = tester.ensureSemantics();
+        final asked = <int>[];
+
+        await tester.pumpWidget(
+          host(
+            PlPagination(
+              count: 9,
+              page: 5,
+              showEdges: true,
+              disabled: true,
+              onPageChanged: asked.add,
+            ),
+            width: 640,
+          ),
+        );
+
+        for (final String label in <String>[
+          'First page',
+          'Previous page',
+          'Page 4',
+          'Next page',
+          'Last page',
+        ]) {
+          final Finder button = find.bySemanticsLabel(label);
+
+          expect(tester.getSemantics(button).flagsCollection.isEnabled, Tristate.isFalse);
+          await tester.tap(button, warnIfMissed: false);
+        }
+
+        await tester.pumpAndSettle();
+
+        expect(asked, isEmpty);
+        handle.dispose();
       });
     });
 
