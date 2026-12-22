@@ -1,11 +1,19 @@
 name: run-test-docs
 
-# The site is otherwise only built after a merge, by the deploy job, so a broken
-# page, a props row the Flutter table cannot derive or a `{{` in the changelog
-# would first show up as a failed deploy on `main`.
+# The deploy job builds the site after a merge and checks nothing else, so on a
+# pull request a broken page, a props row the Flutter table cannot derive or a
+# `{{` in the changelog would first show up as a failed deploy on `main`. A push
+# straight to `main` runs this too, since the deploy neither typechecks nor
+# lints.
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - docs/**
+      - packages/**
+      - .github/workflows/run-test-docs.yml
   workflow_dispatch:
 
 defaults:
