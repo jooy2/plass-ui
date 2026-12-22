@@ -69,6 +69,7 @@ Directionality(textDirection: TextDirection.rtl, child: child);
 | `PlassSide`, tooltip의 `side`, drawer의 가장자리 | **일부러 물리적입니다.** 버튼 위의 tooltip은 어느 쓰기 방향에서도 위에 있습니다 |
 | `PlColorPicker`의 rail | **뒤집히지 않습니다.** hue rail은 읽는 축이 아니라 색 공간입니다. 0°는 어느 picker에서든 같은 자리에 있고, 뒤집힌 것은 알아볼 수 없습니다 |
 | `PlSkeleton`의 sweep | **뒤집히지 않습니다.** 표면을 가로지르는 빛이고, 로케일에 따라 방향이 바뀌는 빛은 다른 재질로 읽힙니다 |
+| `PlCodeBlock`의 코드 | **뒤집히지 않습니다.** 코드는 어느 언어에서든 왼쪽에서 오른쪽으로 읽습니다. 그 위의 바는 페이지를 따릅니다 |
 | 방향성 없는 아이콘, 별, 휴지통, 스피너 | 뒤집히지 않고, 뒤집혀서도 안 됩니다 |
 | 숫자 · 날짜 · 시간 | 플랫폼 자신의 것입니다. `locale`을 받는 컴포넌트에 설정하세요 |
 

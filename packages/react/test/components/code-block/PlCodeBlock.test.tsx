@@ -433,6 +433,62 @@ describe('PlCodeBlock', () => {
     });
   });
 
+  describe('a language that is the name of something every object has', () => {
+    it.each(['__proto__', 'constructor', 'toString'])('draws %s plain', async (language) => {
+      const screen = await render(<PlCodeBlock code={code} language={language} rawToggle />);
+
+      await expect
+        .element(screen.getByRole('region', { name: language.toLowerCase() }))
+        .toBeInTheDocument();
+      expect(lines()).toEqual(['const answer = 42;', 'console.log(answer);']);
+    });
+  });
+
+  describe('a raw toggle with no colouring to drop', () => {
+    it.each([undefined, 'brainfuck'])('is not drawn for a language of %s', async (language) => {
+      const screen = await render(<PlCodeBlock code={code} language={language} rawToggle />);
+
+      await expect.element(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+      expect(screen.getByRole('button').all()).toHaveLength(1);
+    });
+  });
+
+  describe('a name of the caller’s own', () => {
+    it('names the code by an `aria-label`, in place of the title and the language', async () => {
+      const screen = await render(
+        <PlCodeBlock code={code} title="a.ts" language="ts" aria-label="Install command" />
+      );
+      const region = screen.getByRole('region', { name: 'Install command' });
+
+      await expect.element(region).toBeInTheDocument();
+      expect(document.querySelectorAll('[aria-label="Install command"]')).toHaveLength(1);
+    });
+
+    it('names the code by the element an `aria-labelledby` points at', async () => {
+      const screen = await render(
+        <>
+          <h2 id="install">Install it</h2>
+          <PlCodeBlock code={code} title="a.ts" aria-labelledby="install" />
+        </>
+      );
+
+      await expect.element(screen.getByRole('region', { name: 'Install it' })).toBeInTheDocument();
+    });
+  });
+
+  it('reads left to right on a page that runs the other way', async () => {
+    const screen = await render(
+      <div dir="rtl">
+        <PlCodeBlock code={code} highlight={false} />
+      </div>
+    );
+    const region = screen.getByRole('region').element();
+
+    expect(getComputedStyle(region).direction).toBe('ltr');
+    // The bar over it is the page's, and follows the page.
+    expect(getComputedStyle(region.closest('.plass-code')!).direction).toBe('rtl');
+  });
+
   describe('layout', () => {
     it('says when it is wrapping', async () => {
       await render(<PlCodeBlock code={code} highlight={false} wrap />);

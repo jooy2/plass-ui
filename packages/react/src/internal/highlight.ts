@@ -210,7 +210,24 @@ export function canonicalLanguage(language: string | undefined): string | null {
   if (!key) return null;
 
   // A registered name is the consumer's own, even where it is also an alias.
-  return extra.has(key) ? key : (aliases[key] ?? key);
+  return extra.has(key) ? key : (own(aliases, key) ?? key);
+}
+
+/**
+ * Whether there is a grammar to colour `name` with: one of the built-in ones,
+ * or one the consumer registered. `name` is what `canonicalLanguage` answers.
+ */
+export function canHighlight(name: string | null): boolean {
+  return name !== null && (extra.has(name) || own(loaders, name) !== undefined);
+}
+
+/**
+ * What a table holds under `key` itself. A language is a string from outside,
+ * very often the word after a Markdown fence, and `constructor` or `__proto__`
+ * would otherwise be answered with what every object inherits.
+ */
+function own<Value>(table: Record<string, Value>, key: string): Value | undefined {
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined;
 }
 
 /**
@@ -220,7 +237,7 @@ export function canonicalLanguage(language: string | undefined): string | null {
  */
 async function prepare(name: string): Promise<string | null> {
   const registered = extra.get(name);
-  const load = registered ? undefined : loaders[name];
+  const load = registered ? undefined : own(loaders, name);
 
   if (!registered && !load) return null;
 

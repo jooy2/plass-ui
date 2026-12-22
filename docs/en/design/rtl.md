@@ -69,6 +69,7 @@ The same rule reaches the prop vocabulary: [`PlassAlign`](./prop-conventions) is
 | `PlassSide`, a tooltip's `side`, a drawer's edge | **Physical, on purpose.** A tooltip above a button is above it in every writing direction |
 | A `PlColorPicker`'s rails | **Do not flip.** A hue rail is a colour space rather than a reading axis: 0° sits where 0° sits in every picker, and a mirrored one would be unrecognisable |
 | A `PlSkeleton`'s sweep | **Does not flip.** It is a light crossing a surface, and a light that changed direction with the locale would read as a different material |
+| The code in a `PlCodeBlock` | **Does not flip.** Code reads left to right in every language. The bar above it follows the page |
 | An icon that is not directional, a star, a bin, a spinner | Does not flip, and should not |
 | Numbers, dates and times | The platform's own. Set `locale` on the components that take one |
 

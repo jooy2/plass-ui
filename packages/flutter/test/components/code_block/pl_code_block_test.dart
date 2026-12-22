@@ -1,4 +1,4 @@
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -690,5 +690,100 @@ void main() {
     );
 
     expect(tester.widget<Text>(find.text('123456')).softWrap, isFalse);
+  });
+
+  testWidgets('says Copied for the whole wait after a second copy', (WidgetTester tester) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async => null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await _pump(tester, const PlCodeBlock(code: 'a'));
+    await tester.tap(find.text('Copy'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1500));
+    await tester.tap(find.text('Copied'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1000));
+
+    expect(find.text('Copied'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(find.text('Copy'), findsOneWidget);
+  });
+
+  testWidgets('scrolls from the keyboard, and is no stop while it fits', (
+    WidgetTester tester,
+  ) async {
+    final FocusNode before = FocusNode();
+    addTearDown(before.dispose);
+
+    Future<void> tabInto(String code) async {
+      await tester.pumpWidget(
+        host(
+          afterFocusStop(before, PlCodeBlock(code: code, toolbar: false, maxHeight: 80)),
+          width: 300,
+        ),
+      );
+      await tester.pumpAndSettle();
+      before.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    }
+
+    await tabInto('a');
+
+    expect(before.hasFocus, isTrue);
+
+    await tabInto(List<String>.filled(12, 'x' * 120).join('\n'));
+
+    expect(before.hasFocus, isFalse);
+    // Announced by the name of the code.
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^Code'))),
+      isSemantics(isFocusable: true, isFocused: true),
+    );
+
+    final List<ScrollController> views = tester
+        .widgetList<SingleChildScrollView>(
+          find.descendant(
+            of: find.byType(PlCodeBlock),
+            matching: find.byType(SingleChildScrollView),
+          ),
+        )
+        .map((SingleChildScrollView view) => view.controller!)
+        .toList();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+
+    expect(views.map((ScrollController view) => view.offset), everyElement(greaterThan(0)));
+  });
+
+  testWidgets('reads left to right in a tree that runs the other way', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      host(
+        const Directionality(
+          textDirection: TextDirection.rtl,
+          child: PlCodeBlock(code: 'foo();', toolbar: false),
+        ),
+        width: 300,
+      ),
+    );
+
+    final Rect block = tester.getRect(find.byType(PlCodeBlock));
+    final Finder line = find.textContaining('foo();', findRichText: true);
+
+    expect(tester.renderObject<RenderParagraph>(line).textDirection, TextDirection.ltr);
+    expect(tester.getRect(line).left - block.left, lessThan(40));
   });
 }

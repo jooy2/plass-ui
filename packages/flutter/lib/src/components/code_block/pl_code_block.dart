@@ -12,6 +12,7 @@ import 'package:plass_ui/src/internal/focus_ring.dart';
 import 'package:plass_ui/src/internal/icons.dart';
 import 'package:plass_ui/src/internal/ink.dart';
 import 'package:plass_ui/src/internal/interaction.dart';
+import 'package:plass_ui/src/internal/keyboard_scroll.dart';
 import 'package:plass_ui/src/internal/languages.dart';
 import 'package:plass_ui/src/internal/scales.dart';
 import 'package:plass_ui/src/internal/surface.dart';
@@ -741,7 +742,12 @@ class _PlCodeBlockState extends State<PlCodeBlock> {
   bool _raw = false;
   bool? _copied;
 
+  /// Puts the copy button's own word back. One wait at a time, or a second copy
+  /// lost its "Copied" when the first one's ran out.
+  Timer? _settled;
+
   final ScrollController _across = ScrollController();
+  final ScrollController _down = ScrollController();
 
   PlassSize get _size => widget.size ?? PlassTheme.sizeOf(context) ?? PlassSize.md;
   PlassColor get _color => widget.color ?? PlassTheme.colorOf(context) ?? PlassColor.primary;
@@ -750,7 +756,9 @@ class _PlCodeBlockState extends State<PlCodeBlock> {
 
   @override
   void dispose() {
+    _settled?.cancel();
     _across.dispose();
+    _down.dispose();
     super.dispose();
   }
 
@@ -795,11 +803,8 @@ class _PlCodeBlockState extends State<PlCodeBlock> {
       widget.onCopy?.call(_source);
     }
 
-    await Future<void>.delayed(_copiedFor);
-
-    if (mounted) {
-      setState(() => _copied = null);
-    }
+    _settled?.cancel();
+    _settled = Timer(_copiedFor, () => setState(() => _copied = null));
   }
 
   @override
@@ -883,25 +888,44 @@ class _PlCodeBlockState extends State<PlCodeBlock> {
     final String? languageName = canonicalLanguage(widget.language);
     final String regionName = languageName ?? widget.codeLabel ?? labels.code;
 
-    // The name goes on the code rather than on the whole block, which is where
-    // the React build puts its `role="region"` too. The bar above it is a set of
-    // controls with names of their own, and a container around both would fold
-    // theirs into the code's.
-    Widget body = Semantics(
-      container: true,
-      label: regionName,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: padY),
-        child: rows,
-      ),
+    Widget body = Padding(
+      padding: EdgeInsets.symmetric(vertical: padY),
+      child: rows,
     );
 
     if (widget.maxHeight != null) {
       body = ConstrainedBox(
         constraints: BoxConstraints(maxHeight: widget.maxHeight!),
-        child: SingleChildScrollView(child: body),
+        child: SingleChildScrollView(controller: _down, child: body),
       );
     }
+
+    // A tab stop while there is code past an edge, or that code is out of reach
+    // without a pointer. The ring is drawn inside, because the sheet clips.
+    if (!widget.wrap || widget.maxHeight != null) {
+      body = PlassKeyboardScroll(
+        vertical: widget.maxHeight == null ? null : _down,
+        horizontal: widget.wrap ? null : _across,
+        borderRadius: radius,
+        ringOffset: -focusRingWidth,
+        color: _color,
+        child: body,
+      );
+    }
+
+    // The name goes on the code rather than on the whole block, which is where
+    // the React build puts its `role="region"` too. The bar above it is a set of
+    // controls with names of their own, and a container around both would fold
+    // theirs into the code's. It is round the tab stop, which is announced by it.
+    //
+    // Code reads left to right whatever the screen around it does. In a
+    // right-to-left one the lines lined up on the right, and the punctuation at
+    // the end of each was drawn at its start.
+    body = Semantics(
+      container: true,
+      label: regionName,
+      child: Directionality(textDirection: TextDirection.ltr, child: body),
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(

@@ -32,6 +32,10 @@
 - **`PlGaugeChart` says there is nothing to draw when `max` is below `min`.** It filled the arc by a share of a range that runs backwards. `PlMeter` leaves its bar at nothing there, and the two are meant to read the same.
 - **`PlMeter` leaves its bar at nothing when `max` is at or below `min`.** That is what it is documented to do, and a value above the range filled the whole bar.
 - **A `PlTour` opened again after Done starts from the beginning.** It opened on its last step, with nothing left but Done. One that was skipped still goes on from where it was left, and a `step` of the caller's own is left alone.
+- **`PlCodeBlock` keeps code left to right on a right-to-left page.** The lines lined up on the right, and the punctuation that ends a line was drawn at its start. The bar above the code still follows the page.
+- **`PlCodeBlock` draws a block whose `language` is `constructor` or `__proto__` plain.** The word was looked up among what every object inherits, and `__proto__` broke the page. It is very often the word after a Markdown fence, so it may be anything.
+- **`PlCodeBlock` offers `rawToggle` only where there is colouring to drop.** The button was drawn for a language nothing here has a grammar for, and for none, and pressing it did nothing.
+- **An `aria-label` or `aria-labelledby` on a `PlCodeBlock` names the code.** It landed on the box round the code, which has no role, so it was not read, and the region kept its own name.
 
 ## 1.10.0 (2026-11-26)
 

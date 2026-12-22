@@ -5,6 +5,7 @@ import { useDefaults } from '../../internal/defaults.js';
 import { useLabels } from '../../internal/labels.js';
 import { CheckIcon, CodeIcon, CopyIcon } from '../../internal/icons.js';
 import {
+  canHighlight,
   canonicalLanguage,
   highlight as highlightCode,
   plainLines,
@@ -125,7 +126,8 @@ export interface PlCodeBlockProps extends Omit<
   /**
    * The toggle that drops the colouring and shows the characters as they are.
    * Off by default: it is a second control on a bar that usually wants one, and
-   * it means nothing at all when `highlight` is off.
+   * it is not drawn where there is no colouring to drop, with `highlight` off or
+   * a `language` nothing here has a grammar for.
    * @default false
    */
   rawToggle?: boolean;
@@ -408,6 +410,8 @@ export const PlCodeBlock = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCo
       onCopy,
       className,
       style,
+      'aria-label': ariaLabel,
+      'aria-labelledby': ariaLabelledBy,
       ...props
     },
     ref
@@ -455,6 +459,9 @@ export const PlCodeBlock = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCo
       lines: PlCodeLine[];
     } | null>(null);
 
+    // The button drops the colouring, so there is one only where there is a
+    // colouring to drop.
+    const offersRaw = rawToggle && highlight && canHighlight(name);
     const wanted = highlight && !raw && name !== null;
 
     /**
@@ -588,9 +595,15 @@ export const PlCodeBlock = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCo
     // cannot be an `aria-label`. With the bar off there is nothing to point at,
     // and only a title that is a string can still be the name.
     const titleId = React.useId();
-    const labelledByTitle = toolbar && hasContent(title);
+    //
+    // A caller's own `aria-label` or `aria-labelledby` is a name for the code, so
+    // it goes on the region rather than on the box round it, which has no role to
+    // be named by.
+    const labelledByTitle = ariaLabel === undefined && toolbar && hasContent(title);
     const regionName =
-      typeof title === 'string' && title ? title : (name ?? codeLabel ?? labels.code);
+      ariaLabel ??
+      (typeof title === 'string' && title ? title : (name ?? codeLabel ?? labels.code));
+    const regionNamedBy = ariaLabelledBy ?? (labelledByTitle ? titleId : undefined);
 
     return (
       <div
@@ -618,7 +631,7 @@ export const PlCodeBlock = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCo
         }
         {...props}
       >
-        {toolbar && (showLanguage || copyable || rawToggle || hasContent(title)) ? (
+        {toolbar && (showLanguage || copyable || offersRaw || hasContent(title)) ? (
           <div
             className={cx(
               'flex min-w-0 items-center gap-1 border-b [border-color:var(--p-code-rule)]',
@@ -647,7 +660,7 @@ export const PlCodeBlock = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCo
 
             <span className="flex-1" />
 
-            {rawToggle && highlight ? (
+            {offersRaw ? (
               <button
                 type="button"
                 aria-pressed={raw}
@@ -675,8 +688,12 @@ export const PlCodeBlock = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCo
             // A scrollable region has to be reachable by a keyboard that has no
             // pointer to drag with, and a focusable region has to have a name.
             role="region"
-            aria-labelledby={labelledByTitle ? titleId : undefined}
-            aria-label={labelledByTitle ? undefined : regionName}
+            aria-labelledby={regionNamedBy}
+            aria-label={regionNamedBy === undefined ? regionName : undefined}
+            // Code reads left to right whatever the page around it does. In a
+            // right-to-left page the lines lined up on the right, and the
+            // punctuation at the end of each was drawn at its start.
+            dir="ltr"
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the code scrolls, and a keyboard scrolls only what holds the focus
             tabIndex={0}
             onKeyDown={selectEverything}

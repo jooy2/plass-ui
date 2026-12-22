@@ -34,6 +34,9 @@
 - **A text field inside a `PlScrollArea`, a `PlScrollZone`, a `PlTable` or a `PlDataTable` keeps the keys of its caret.** The box took the arrows, Home, End and the page keys first, so the box scrolled and the caret stayed where it was.
 - **The body of a `PlModal` scrolls from the keyboard.** A long text with nothing to focus in it could not be read past the edge without a pointer. The body is a focus stop while it is taller than its room.
 - **The body of a `PlDrawer` scrolls from the keyboard.** A long text with nothing to focus in it could not be read past the edge without a pointer. The body is a focus stop while it is taller than its room.
+- **`PlCodeBlock` scrolls from the keyboard.** Code past the edge was out of reach without a pointer. The code is a focus stop while there is more of it than fits, and the arrows, Page Up, Page Down, Home and End scroll it.
+- **`PlCodeBlock` keeps code left to right in a right-to-left app.** The lines lined up on the right, and the punctuation that ends a line was drawn at its start. The bar above the code still follows the app.
+- **`PlCodeBlock` says "Copied" for the whole wait after a second copy.** The wait of the first copy ended it early.
 
 ## 1.10.1 (2026-11-26)
 
