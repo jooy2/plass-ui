@@ -196,5 +196,31 @@ void main() {
 
       handle.dispose();
     });
+
+    testWidgets('does not open once it is disabled during the wait', (WidgetTester tester) async {
+      const Duration delay = Duration(milliseconds: 300);
+      final List<bool> reported = <bool>[];
+
+      await _pump(tester, _subject(delay: delay, onOpenChanged: reported.add));
+
+      final TestGesture pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await pointer.addPointer(location: Offset.zero);
+      addTearDown(pointer.removePointer);
+      await pointer.moveTo(tester.getCenter(find.text('Ada')));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.pumpWidget(
+        host(
+          _subject(delay: delay, disabled: true, onOpenChanged: reported.add),
+          width: 400,
+          overlay: true,
+        ),
+      );
+      await tester.pump(delay);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mathematician'), findsNothing);
+      expect(reported, isEmpty);
+    });
   });
 }

@@ -185,7 +185,10 @@ class _PlHoverCardState extends State<PlHoverCard> {
       _open = widget.open!;
     }
 
-    if (widget.disabled && _open) {
+    if (widget.disabled) {
+      // A wait that was on its way would open what is now switched off.
+      _timer?.cancel();
+      _timer = null;
       _open = false;
     }
   }
