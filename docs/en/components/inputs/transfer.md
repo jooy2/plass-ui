@@ -55,7 +55,7 @@ Every native `<div>` attribute passes straight through. An `aria-label` or `aria
 
 <PropsTable name="PlTransferItem" />
 
-What the shared axes (`variant` `size` `color` `density` `elevation`) mean across the library is in [prop conventions](../../design/prop-conventions).
+What the shared axes (`variant` `size` `color` `density`) mean across the library is in [prop conventions](../../design/prop-conventions).
 
 ## When to use it
 

@@ -55,7 +55,7 @@ PlTransfer(
 
 <PropsTable name="PlTransferItem" />
 
-공용 축(`variant` `size` `color` `density` `elevation`)이 라이브러리 전체에서 무엇을 뜻하는지는 [prop 규약](../../design/prop-conventions)에 있습니다.
+공용 축(`variant` `size` `color` `density`)이 라이브러리 전체에서 무엇을 뜻하는지는 [prop 규약](../../design/prop-conventions)에 있습니다.
 
 ## 언제 쓰나
 

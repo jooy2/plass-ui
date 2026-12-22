@@ -51,6 +51,68 @@ const labelPlacement: PropRow = {
   }
 };
 
+/**
+ * What a chart's box takes, which every chart does.
+ *
+ * A chart is drawn on a `PlBox`, so the sheet's own props reach it as well, with
+ * two defaults turned round: no surface and no padding, because a chart is a
+ * drawing and the card it sits in is somebody else's.
+ */
+const chartBoxProps: PropRow[] = [
+  {
+    name: 'locale',
+    type: 'string',
+    description: {
+      ko: 'BCP 47 태그. 숫자와 날짜의 형식을 정합니다',
+      en: 'BCP 47 tag deciding how numbers and dates are formatted'
+    }
+  },
+  {
+    name: 'variant',
+    type: VARIANT,
+    default: "'ghost'",
+    shared: true,
+    description: {
+      ko: '차트가 놓인 시트. 기본은 없음 — 차트는 시트가 아니라 그림입니다',
+      en: 'The sheet the chart sits on. None by default: a chart is a drawing, not a sheet'
+    }
+  },
+  {
+    name: 'elevation',
+    type: ELEVATION,
+    default: '0',
+    shared: true,
+    description: { ko: '그 시트의 그림자 깊이', en: 'Drop shadow depth of that sheet' }
+  },
+  {
+    name: 'padded',
+    type: 'boolean',
+    default: 'false',
+    description: {
+      ko: '시트의 안쪽 여백. 시트를 그릴 때 켭니다',
+      en: 'Inner padding of that sheet. Turn it on along with a variant that draws one'
+    }
+  },
+  {
+    name: 'density',
+    type: DENSITY,
+    default: "'default'",
+    shared: true,
+    description: {
+      ko: 'padded가 주는 여백의 크기',
+      en: 'How much room padded leaves'
+    }
+  },
+  {
+    name: 'render',
+    type: 'useRender.RenderProp',
+    description: {
+      ko: 'div가 아닌 다른 요소로 렌더링합니다',
+      en: 'Renders something other than a div'
+    }
+  }
+];
+
 interface SharedOptions {
   variant: string;
   size: string;
@@ -1192,7 +1254,7 @@ export const propTables: Record<string, PropRow[]> = {
       duration: '3000',
       repeat: "'infinite'",
       omit: ['mode', 'stagger', 'durationStep', 'reverse', 'timeline', 'range']
-    }),
+    }).map((row) => (row.name === 'easing' ? { ...row, default: "'ease-in-out'" } : row)),
     {
       name: 'render',
       type: 'ReactElement | (props, state) => ReactElement',
@@ -4938,7 +5000,8 @@ export const propTables: Record<string, PropRow[]> = {
         ko: '폼 제출 시 필드를 식별합니다. 같은 이름의 hidden input 둘이라 양 끝이 FormData.getAll(name)으로 옵니다',
         en: 'Identifies the field when a form is submitted. Two hidden inputs of the same name, so the two ends arrive as FormData.getAll(name)'
       }
-    }),
+      // It has one for each end instead: `startPlaceholder` and `endPlaceholder`.
+    }).filter((row) => row.name !== 'placeholder'),
     fieldClassNames
   ],
 
@@ -6144,7 +6207,8 @@ export const propTables: Record<string, PropRow[]> = {
       default: "'md'",
       shared: true,
       description: { ko: '타입 스케일과 다이얼 높이', en: 'Type scale and dial height' }
-    }
+    },
+    ...chartBoxProps
   ],
   PlGrid: [
     {
@@ -6481,7 +6545,8 @@ export const propTables: Record<string, PropRow[]> = {
       default: "'md'",
       shared: true,
       description: { ko: '타입 스케일과 plot 높이', en: 'Type scale and plot height' }
-    }
+    },
+    ...chartBoxProps
   ],
   PlHighlight: [
     {
@@ -7194,7 +7259,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'children',
       type: 'ReactNode',
       description: { ko: '행들', en: 'The rows' }
-    }
+    },
+    ...stylingProps({ ko: '팝업', en: 'the popup' })
   ],
 
   PlMenuItem: [
@@ -7281,7 +7347,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'children',
       type: 'ReactNode',
       description: { ko: '라벨', en: 'The label' }
-    }
+    },
+    ...stylingProps({ ko: '행', en: 'the row' })
   ],
 
   PlMenuCheckboxItem: [
@@ -7312,7 +7379,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'endIcon · shortcut · description · color · disabled · label',
       type: '—',
       description: { ko: 'PlMenuItem과 같습니다', en: 'As on PlMenuItem' }
-    }
+    },
+    ...stylingProps({ ko: '행', en: 'the row' })
   ],
 
   PlMenuSubmenu: [
@@ -7350,7 +7418,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'children',
       type: 'ReactNode',
       description: { ko: '중첩된 행들', en: 'The nested rows' }
-    }
+    },
+    ...stylingProps({ ko: '서브메뉴의 팝업', en: "the submenu's popup" })
   ],
 
   PlContextMenu: [
@@ -7397,7 +7466,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: '—',
       shared: true,
       description: { ko: 'PlMenu와 같습니다', en: 'As on PlMenu' }
-    }
+    },
+    ...stylingProps({ ko: '팝업', en: 'the popup' })
   ],
 
   PlMenubar: [
@@ -8348,6 +8418,31 @@ export const propTables: Record<string, PropRow[]> = {
       default: 'false',
       shared: true,
       description: { ko: '사용할 수 없음', en: 'Unavailable' }
+    },
+    {
+      name: 'required',
+      type: 'boolean',
+      default: 'false',
+      description: {
+        ko: '제출하기 전에 값이 있어야 합니다',
+        en: 'A value has to be there before the form is submitted'
+      }
+    },
+    {
+      name: 'name',
+      type: 'string',
+      description: {
+        ko: '폼 제출 시 필드를 식별합니다',
+        en: 'Identifies the field when a form is submitted'
+      }
+    },
+    {
+      name: 'placeholder',
+      type: 'string',
+      description: {
+        ko: '비어 있는 동안 보이는 것',
+        en: 'Shown while the field is empty'
+      }
     },
     hotKeysProp,
     fieldClassNames
@@ -10121,7 +10216,8 @@ export const propTables: Record<string, PropRow[]> = {
         ko: '타입 스케일, plot 높이, 기본 점 반지름',
         en: 'Type scale, plot height and the default mark radius'
       }
-    }
+    },
+    ...chartBoxProps
   ],
   PlSelect: [
     ...sharedProps({
@@ -11352,7 +11448,7 @@ export const propTables: Record<string, PropRow[]> = {
         ko: '탭의 높이와 타입 스케일. PlButton과 같은 사다리',
         en: 'Tab height and type scale — the same ladder as PlButton'
       }
-    }),
+    }).filter((row) => row.name !== 'elevation'),
     {
       name: 'orientation',
       type: "PlassResponsive<'horizontal' | 'vertical'>",
@@ -11810,7 +11906,8 @@ export const propTables: Record<string, PropRow[]> = {
         ko: '행 한 칸에서 막대가 차지하는 비율. 높이는 아닙니다',
         en: "How much of a row's slot the bars on it may take. Never the height"
       }
-    }
+    },
+    ...chartBoxProps.filter((row) => row.name !== 'density')
   ],
   PlToastProvider: [
     {
@@ -12554,7 +12651,8 @@ export const propTables: Record<string, PropRow[]> = {
         ko: '카드 바깥 부분들의 클래스 이름: mask · title · content · close · footer',
         en: 'Class names for the parts around the card: mask, title, content, close and footer'
       }
-    }
+    },
+    ...stylingProps({ ko: '카드', en: 'the card' }).filter((row) => row.name === 'className')
   ],
 
   PlTourStep: [
@@ -12624,7 +12722,7 @@ export const propTables: Record<string, PropRow[]> = {
         ko: '체크박스, 화살표, 타입 스케일, 여백이 함께 움직입니다',
         en: 'The checkboxes, the arrows, the type scale and the padding, moving together'
       }
-    }),
+    }).filter((row) => row.name !== 'elevation'),
     {
       name: 'items',
       type: 'readonly PlTransferItem[]',
@@ -13988,7 +14086,8 @@ export const propTables: Record<string, PropRow[]> = {
         ko: '타입 스케일, plot 높이, 선 굵기',
         en: 'Type scale, plot height and line weight'
       }
-    }
+    },
+    ...chartBoxProps
   ],
   PlPieChart: [
     {
@@ -14107,7 +14206,8 @@ export const propTables: Record<string, PropRow[]> = {
       default: "'md'",
       shared: true,
       description: { ko: '타입 스케일과 그림 높이', en: 'Type scale and plot height' }
-    }
+    },
+    ...chartBoxProps
   ],
   PlBarChart: [
     {
@@ -14282,7 +14382,8 @@ export const propTables: Record<string, PropRow[]> = {
         ko: 'category 한 칸에서 막대가 차지하는 비율. 높이는 아닙니다',
         en: "How much of a category's slot the bars in it may take. Never the height"
       }
-    }
+    },
+    ...chartBoxProps.filter((row) => row.name !== 'density')
   ],
   PlLineChart: [
     {
@@ -14424,14 +14525,6 @@ export const propTables: Record<string, PropRow[]> = {
       }
     },
     {
-      name: 'locale',
-      type: 'string',
-      description: {
-        ko: 'BCP 47 태그. 숫자와 날짜의 형식을 정합니다',
-        en: 'BCP 47 tag deciding how numbers and dates are formatted'
-      }
-    },
-    {
       name: 'label',
       type: 'string',
       default: "'Chart'",
@@ -14455,16 +14548,7 @@ export const propTables: Record<string, PropRow[]> = {
         en: 'Type scale, plot height, line weight and marker radius'
       }
     },
-    {
-      name: 'variant',
-      type: VARIANT,
-      default: "'ghost'",
-      shared: true,
-      description: {
-        ko: '차트가 놓인 시트. 기본은 없음 — 차트는 시트가 아니라 그림입니다',
-        en: 'The sheet the chart sits on. None by default: a chart is a drawing, not a sheet'
-      }
-    }
+    ...chartBoxProps
   ],
   PlassChartSeries: [
     {
@@ -15556,7 +15640,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'onOpenChange',
       type: '(open: boolean) => void',
       description: { ko: '열리거나 닫혔을 때', en: 'Called when it opens or closes' }
-    }
+    },
+    ...stylingProps({ ko: '팝업', en: 'the popup' }).filter((row) => row.name === 'className')
   ],
   PlBackTop: [
     {
