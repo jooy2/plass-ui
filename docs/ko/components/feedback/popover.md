@@ -139,6 +139,7 @@ Escape로도 닫히고, `dismissible={false}`가 둘 다 취소합니다. 꺼져
 ::: fw react
 
 - 팝업은 트리거에 붙은 dialog이고, 나갈 때 포커스는 트리거로 돌아갑니다. 앵커링, 창 가장자리에서의 뒤집기, 바깥 누름과 Escape 처리, 포커스 복귀, `aria-labelledby` / `aria-describedby` 연결은 전부 Base UI의 것입니다.
+- `title`이 없으면 `aria-label`을 주십시오. 팝업에 붙습니다. 주지 않으면 이름 없는 dialog로 안내됩니다.
 - `modal="trap-focus"`는 페이지 스크롤을 잠그지 않으면서 포커스만 안에 붙잡아 둡니다.
 
 :::

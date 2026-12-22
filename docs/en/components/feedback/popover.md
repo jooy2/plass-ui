@@ -139,6 +139,7 @@ Escape closes it too, and `dismissible={false}` cancels both. `PlPopoverClose` s
 ::: fw react
 
 - The popup is a dialog anchored to its trigger, and focus goes back to the trigger on the way out. Base UI owns the anchoring, the flip at the window edge, the outside-press and Escape handling, the focus return and the `aria-labelledby` / `aria-describedby` wiring.
+- Without a `title`, give the popover an `aria-label`. It goes to the popup, which is otherwise announced as a dialog with no name.
 - `modal="trap-focus"` holds focus inside without locking the page's scroll.
 
 :::

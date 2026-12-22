@@ -3964,8 +3964,8 @@ export const propTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'true',
       description: {
-        ko: '목록에 없는 값을 확정할 수 있는지. 입력한 글자가 목록 끝의 행으로 제안됩니다 — blur에서 조용히 확정되는 게 아니라 사용자가 고르는 것입니다',
-        en: 'Whether a value the list does not contain may be committed. The typed text is offered as its own row, so committing it is a choice rather than something that happens on blur'
+        ko: '목록에 없는 값을 확정할 수 있는지. 입력한 글자가 목록 끝의 행으로 제안됩니다 — blur에서 조용히 확정되는 게 아니라 사용자가 고르는 것입니다. 이미 있는 값인지는 대소문자를 가리지 않고 보지만 악센트는 가립니다. `Café`가 있어도 `cafe`는 제안됩니다',
+        en: 'Whether a value the list does not contain may be committed. The typed text is offered as its own row, so committing it is a choice rather than something that happens on blur. Whether the list has it already is asked without regard to case, but accents count: `cafe` is still offered beside `Café`'
       }
     },
     {

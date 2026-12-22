@@ -1388,8 +1388,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
       name: 'onCreate',
       type: 'T Function(String query)?',
       description: {
-        ko: '입력한 글자를 값으로 바꿉니다. **이걸 주는 것이 곧 allowCustom입니다** — React에서는 값이 언제나 string이나 number라 field가 스스로 만들 수 있지만, 여기서는 T이고 그걸 만드는 법은 호출자만 압니다',
-        en: 'Turns what was typed into a value, and **passing it is what allows one**. React can default this to on because a value there is always a string or a number; here it is a T, and only the caller knows how to make one'
+        ko: '입력한 글자를 값으로 바꿉니다. **이걸 주는 것이 곧 allowCustom입니다** — React에서는 값이 언제나 string이나 number라 field가 스스로 만들 수 있지만, 여기서는 T이고 그걸 만드는 법은 호출자만 압니다. 이미 있는 값인지는 대소문자를 가리지 않고 보지만 악센트는 가립니다. `Café`가 있어도 `cafe`는 제안됩니다',
+        en: 'Turns what was typed into a value, and **passing it is what allows one**. React can default this to on because a value there is always a string or a number; here it is a T, and only the caller knows how to make one. Whether the list has it already is asked without regard to case, but accents count: `cafe` is still offered beside `Café`'
       }
     },
     {
@@ -5902,7 +5902,7 @@ export const flutterPropTables: Record<string, PropRow[]> = {
         en: 'Called when the columns should open or close'
       }
     },
-    from('PlTimePicker', 'referenceDate', { type: 'DateTime?', default: 'now' }),
+    from('PlTimePicker', 'referenceDate', { type: 'DateTime?', default: 'today' }),
     from('PlTimePicker', 'minTime', { type: 'DateTime?' }),
     from('PlTimePicker', 'maxTime', { type: 'DateTime?' }),
     ...timeColumnProps('PlTimePicker'),
