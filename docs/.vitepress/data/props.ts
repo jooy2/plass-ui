@@ -189,27 +189,6 @@ function sharedProps(options: SharedOptions): PropRow[] {
 }
 
 /**
- * The two props a caller reaches a component's own surface with.
- *
- * Written once because they are one contract rather than two per-component
- * decisions: a `className` joins the component's own classes rather than
- * replacing them, and a `style` is applied over the custom properties the
- * component wrote. Only the name of *what they land on* differs, which is what
- * `where` says.
- *
- * A component whose props extend a DOM element's takes both without being told
- * to; these rows are for the ones whose prop types are closed, where a reader
- * cannot assume it.
- */
-/**
- * The four parts of a labelled control a `className` does not reach.
- *
- * A field's `className` lands on the *stack* — the wrapper holding the label,
- * the control and the two lines of text under it — because that is the element
- * a caller positions and sizes. `control` is the one inside it that is acted
- * on, and it is the override most people are actually reaching for.
- */
-/**
  * The chord map a field takes.
  *
  * One row rather than five, for the reason `pickerProps` is one function: a
@@ -225,6 +204,14 @@ const hotKeysProp: PropRow = {
   }
 };
 
+/**
+ * The four parts of a labelled control a `className` does not reach.
+ *
+ * A field's `className` lands on the *stack* — the wrapper holding the label,
+ * the control and the two lines of text under it — because that is the element
+ * a caller positions and sizes. `control` is the one inside it that is acted
+ * on, and it is the override most people are actually reaching for.
+ */
 const fieldClassNames: PropRow = {
   name: 'classNames',
   type: '{ label?, control?, description?, error?: string }',
@@ -278,6 +265,19 @@ const modalClassNames: PropRow = {
   }
 };
 
+/**
+ * The two props a caller reaches a component's own surface with.
+ *
+ * Written once because they are one contract rather than two per-component
+ * decisions: a `className` joins the component's own classes rather than
+ * replacing them, and a `style` is applied over the custom properties the
+ * component wrote. Only the name of *what they land on* differs, which is what
+ * `where` says.
+ *
+ * A component whose props extend a DOM element's takes both without being told
+ * to; these rows are for the ones whose prop types are closed, where a reader
+ * cannot assume it.
+ */
 function stylingProps(where: Text): PropRow[] {
   return [
     {
