@@ -29,6 +29,8 @@
 - **A `PlTour` opened again after Done starts from the beginning.** It opened on its last step, with nothing left but Done. One that was skipped still goes on from where it was left, and a `step` of the caller's own is left alone.
 - **A `PlTour` lights its target where it is drawn.** Inside something scaled, or in a navigator that does not start at the corner of the screen, the light and the card were in the wrong place.
 - **A `PlHoverCard` disabled during its wait stays closed.** The wait ran on, so a card that had just been switched off opened.
+- **A `PlScrollZone` in `hold` mode answers a second press.** Every press after the first threw in a debug build, and the strip stood still.
+- **Two quick taps on a `hold` button of a `PlScrollZone` are two taps.** The wait of the first ended during the second, which was then taken for a hold and left the strip between two cards.
 
 ## 1.10.1 (2026-11-26)
 

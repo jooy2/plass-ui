@@ -601,5 +601,38 @@ void main() {
         expect(controller.offset % 128, moreOrLessEquals(0, epsilon: 0.5));
       });
     });
+
+    testWidgets('takes two quick taps on a hold button as two taps', (WidgetTester tester) async {
+      final ScrollController controller = ScrollController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        _zone(
+          controller: controller,
+          mode: PlScrollZoneMode.hold,
+          children: _cards(count: 12),
+          buttons: PlScrollZoneButtons.always,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final Offset next = tester.getCenter(find.bySemanticsLabel('Next'));
+
+      Future<void> tap() async {
+        final TestGesture press = await tester.startGesture(next);
+        await tester.pump(const Duration(milliseconds: 60));
+        await press.up();
+      }
+
+      await tap();
+      await tester.pump(const Duration(milliseconds: 40));
+      // The wait of the first ends while the second is still down.
+      await tap();
+      await tester.pumpAndSettle();
+
+      // On the edge of a card, which is where a tap ends. Taken for a hold, the
+      // second one left the strip wherever it had been let go of.
+      expect(controller.offset, moreOrLessEquals(128));
+    });
   });
 }

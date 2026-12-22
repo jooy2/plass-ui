@@ -1,6 +1,8 @@
 /// A strip of anything, laid out in one direction and scrolled in it.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -298,7 +300,9 @@ class PlScrollZone extends StatefulWidget {
   State<PlScrollZone> createState() => _PlScrollZoneState();
 }
 
-class _PlScrollZoneState extends State<PlScrollZone> with SingleTickerProviderStateMixin {
+// Not the single-ticker one: every press on a hold button is a ticker of its
+// own, and that mixin throws on the second.
+class _PlScrollZoneState extends State<PlScrollZone> with TickerProviderStateMixin {
   PlassSize get _size => widget.size ?? PlassTheme.sizeOf(context) ?? PlassSize.md;
   PlassColor get _color => widget.color ?? PlassTheme.colorOf(context) ?? PlassColor.primary;
 
@@ -319,6 +323,9 @@ class _PlScrollZoneState extends State<PlScrollZone> with SingleTickerProviderSt
   /// Whether the last pointer press on a button was long enough to have been a
   /// hold, so the tap that follows it can be swallowed.
   bool _wasHeld = false;
+
+  /// Runs out once a press has lasted long enough to be a hold.
+  Timer? _holding;
 
   ScrollController get _scroll => widget.controller ?? (_own ??= ScrollController());
 
@@ -360,7 +367,7 @@ class _PlScrollZoneState extends State<PlScrollZone> with SingleTickerProviderSt
 
   @override
   void dispose() {
-    _hold?.dispose();
+    _stopHold();
     _scroll.removeListener(_measure);
     _own?.dispose();
     super.dispose();
@@ -511,6 +518,8 @@ class _PlScrollZoneState extends State<PlScrollZone> with SingleTickerProviderSt
   }
 
   void _stopHold() {
+    _holding?.cancel();
+    _holding = null;
     _hold?.dispose();
     _hold = null;
   }
@@ -588,11 +597,10 @@ class _PlScrollZoneState extends State<PlScrollZone> with SingleTickerProviderSt
           _wasHeld = false;
           _beginHold(forward);
 
-          Future<void>.delayed(_tap, () {
-            if (_hold != null) {
-              _wasHeld = true;
-            }
-          });
+          // Ended with the press it belongs to. Left to run out, the wait of a
+          // quick tap was over in the middle of the next one, which was then
+          // taken for a hold and did not move the strip.
+          _holding = Timer(_tap, () => _wasHeld = true);
         },
         onPointerUp: (PointerUpEvent _) => _stopHold(),
         onPointerCancel: (PointerCancelEvent _) => _stopHold(),
