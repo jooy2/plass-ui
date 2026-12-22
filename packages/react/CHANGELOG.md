@@ -56,6 +56,7 @@
 - **A preset of a `PlDateRangePicker` respects its bounds.** One that starts or ends outside `minDate` and `maxDate`, or on a day `shouldDisableDate` blocks, cannot be pressed. It used to be taken as it was.
 - **`PlCalendar` moves to the month of a value set from outside.** The value changed and the month on screen did not, so the chosen day was out of sight. A calendar whose `month` is controlled stays where it is told.
 - **`PlFilePicker` writes a size just under a unit in the next one.** 999,600 bytes were `1000 kB` and are `1.0 MB`, and 9,960,000 were `10.0 MB` and are `10 MB`.
+- **The `arrow` of a `PlPopover`, `PlHoverCard` and `PlTooltip` points out of the sheet.** It was drawn inside the edge, over the sheet, with its tip on the border.
 
 ## 1.10.0 (2026-11-26)
 

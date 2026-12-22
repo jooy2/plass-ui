@@ -143,14 +143,17 @@ export const popupPaddingClasses: Record<PlassSize, string> = {
  *
  * Base UI positions it and reports which side the popup ended up on. It is
  * drawn pointing down once and turned to match — a rotation of a glyph, which
- * is the one allowance the no-transform rule makes. The `-1px` is what tucks
- * the wedge's base under the plate's own border so the two hairlines meet.
+ * is the one allowance the no-transform rule makes. It hangs outside the plate
+ * with its base on the inner edge of the plate's border, so the two hairlines
+ * meet: by its height, half its width, above and below, and by three quarters
+ * of its width at the sides, where the turn leaves a quarter on either end of
+ * the box it is laid out in.
  */
 const arrowSideClasses = /* @__PURE__ */ [
-  'data-[side=top]:bottom-[-1px]',
-  'data-[side=bottom]:top-[-1px] data-[side=bottom]:rotate-180',
-  'data-[side=left]:right-[-1px] data-[side=left]:-rotate-90',
-  'data-[side=right]:left-[-1px] data-[side=right]:rotate-90'
+  'data-[side=top]:bottom-[calc(var(--p-arrow)*-0.5)]',
+  'data-[side=bottom]:top-[calc(var(--p-arrow)*-0.5)] data-[side=bottom]:rotate-180',
+  'data-[side=left]:right-[calc(var(--p-arrow)*-0.75)] data-[side=left]:-rotate-90',
+  'data-[side=right]:left-[calc(var(--p-arrow)*-0.75)] data-[side=right]:rotate-90'
 ].join(' ');
 
 export interface PopupArrowProps {
@@ -159,7 +162,11 @@ export interface PopupArrowProps {
    * `PreviewCard.Arrow`, `Tooltip.Arrow`. Each of the three roots has its own,
    * and only the primitive knows where to put it.
    */
-  as: React.ElementType<{ className?: string; children?: React.ReactNode }>;
+  as: React.ElementType<{
+    className?: string;
+    style?: React.CSSProperties;
+    children?: React.ReactNode;
+  }>;
   /** How wide the wedge is, in pixels. Its height is half of that. */
   size: number;
 }
@@ -187,7 +194,7 @@ export interface PopupArrowProps {
  */
 export function PopupArrow({ as: Arrow, size }: PopupArrowProps) {
   return (
-    <Arrow className={arrowSideClasses}>
+    <Arrow className={arrowSideClasses} style={{ '--p-arrow': `${size}px` } as React.CSSProperties}>
       <svg width={size} height={size / 2} viewBox="0 0 10 5" aria-hidden="true" className="block">
         <path d="M0 0h10L5 5z" fill="var(--plass-glass-press)" />
         <path
