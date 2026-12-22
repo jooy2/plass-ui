@@ -64,7 +64,7 @@ The popup lifts itself out of the tree, so a tree select needs an `Overlay` abov
 
 ::: fw react
 
-Every native `<div>` attribute passes straight through to the field wrapper, except `aria-label` and `aria-labelledby`, which name the trigger. `color` is excluded because it collides with the `color` in the table above, `defaultValue` because the picker spells it as a list of ids rather than as a DOM attribute, and `children` because the tree is `items`.
+Every native `<div>` attribute passes straight through to the field wrapper, except `id`, `aria-label` and `aria-labelledby`, which go to the trigger. `color` is excluded because it collides with the `color` in the table above, `defaultValue` because the picker spells it as a list of ids rather than as a DOM attribute, and `children` because the tree is `items`.
 
 A `className` lands on the stack that holds the label, the control and the two lines under it. `classNames` reaches the four parts inside it: `label`, `control`, `description` and `error`.
 

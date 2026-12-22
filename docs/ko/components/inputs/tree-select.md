@@ -64,7 +64,7 @@ PlTreeSelect(
 
 ::: fw react
 
-native `<div>` 속성은 field 래퍼로 그대로 전달되지만, `aria-label`과 `aria-labelledby`는 trigger에 붙어 이름이 됩니다. `color`는 위 표의 `color`와 충돌해서, `defaultValue`는 picker가 DOM 속성이 아니라 id 목록으로 쓰기 때문에, `children`은 트리가 `items`이기 때문에 제외됩니다.
+native `<div>` 속성은 field 래퍼로 그대로 전달되지만, `id`, `aria-label`, `aria-labelledby`는 trigger에 붙습니다. `color`는 위 표의 `color`와 충돌해서, `defaultValue`는 picker가 DOM 속성이 아니라 id 목록으로 쓰기 때문에, `children`은 트리가 `items`이기 때문에 제외됩니다.
 
 `className`은 label과 control, 그 아래 두 줄을 담은 스택에 붙습니다. `classNames`는 그 안의 네 부분(`label`, `control`, `description`, `error`)에 닿습니다.
 

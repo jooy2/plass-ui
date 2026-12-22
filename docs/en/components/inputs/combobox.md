@@ -53,7 +53,7 @@ The list lifts itself out of the tree, so a combobox needs an `Overlay` above it
 
 ::: fw react
 
-Every native `<div>` attribute passes straight through to the field wrapper, except `aria-label` and `aria-labelledby`, which name the input. `color` is excluded because it collides with the `color` in the table above, `defaultValue` because the combobox spells it as a value rather than a DOM attribute, and `children` because the options are `items`.
+Every native `<div>` attribute passes straight through to the field wrapper, except `id`, `aria-label` and `aria-labelledby`, which go to the input. `color` is excluded because it collides with the `color` in the table above, `defaultValue` because the combobox spells it as a value rather than a DOM attribute, and `children` because the options are `items`.
 
 A `className` lands on the stack that holds the label, the control and the two lines under it. `classNames` reaches the four parts inside it: `label`, `control`, the field's shell, chips and all, `description` and `error`.
 
