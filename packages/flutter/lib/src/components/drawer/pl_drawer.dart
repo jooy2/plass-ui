@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:plass_ui/src/internal/dismiss.dart';
 import 'package:plass_ui/src/internal/inset_shadow.dart';
+import 'package:plass_ui/src/internal/keyboard_scroll.dart';
 import 'package:plass_ui/src/internal/portal.dart';
 import 'package:plass_ui/src/internal/scales.dart';
 import 'package:plass_ui/src/internal/surface.dart';
@@ -396,7 +397,7 @@ class PlDrawer extends StatelessWidget {
         // The one part that scrolls, and the only one allowed to give way when
         // the panel runs out of screen: a header that scrolled away would take
         // the drawer's name with it.
-        (flexible: true, child: SingleChildScrollView(child: child)),
+        (flexible: true, child: PlassScrollBody(color: color, child: child!)),
       if (hasActions)
         (
           flexible: false,

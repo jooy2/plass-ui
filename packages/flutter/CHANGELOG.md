@@ -33,6 +33,7 @@
 - **Two quick taps on a `hold` button of a `PlScrollZone` are two taps.** The wait of the first ended during the second, which was then taken for a hold and left the strip between two cards.
 - **A text field inside a `PlScrollArea`, a `PlScrollZone`, a `PlTable` or a `PlDataTable` keeps the keys of its caret.** The box took the arrows, Home, End and the page keys first, so the box scrolled and the caret stayed where it was.
 - **The body of a `PlModal` scrolls from the keyboard.** A long text with nothing to focus in it could not be read past the edge without a pointer. The body is a focus stop while it is taller than its room.
+- **The body of a `PlDrawer` scrolls from the keyboard.** A long text with nothing to focus in it could not be read past the edge without a pointer. The body is a focus stop while it is taller than its room.
 
 ## 1.10.1 (2026-11-26)
 

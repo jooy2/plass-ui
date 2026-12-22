@@ -442,4 +442,40 @@ void main() {
     expect(tester.getTopLeft(find.text('Filters')).dy, lessThan(height / 4));
     expect(tester.getTopLeft(find.text('Done')).dy, greaterThan(height * 3 / 4));
   });
+
+  testWidgets('scrolls a body with nothing to focus in it from the keyboard', (
+    WidgetTester tester,
+  ) async {
+    final FocusNode before = FocusNode();
+    addTearDown(before.dispose);
+
+    await tester.pumpWidget(
+      host(
+        afterFocusStop(
+          before,
+          PlDrawer(
+            open: true,
+            onOpenChanged: (bool _) {},
+            title: const Text('Terms'),
+            child: const SizedBox(height: 2000, child: Text('Terms of service')),
+          ),
+        ),
+        overlay: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final ScrollController body = tester
+        .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+        .controller!;
+
+    // The × first, and then the body.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+
+    expect(body.offset, greaterThan(0));
+  });
 }

@@ -140,6 +140,7 @@ The body is the only part that scrolls either way.
 
 - `label` is the name an `overlay` drawer is announced with. `title` is a widget and has no text to hand over, so a drawer with no `label` opens with no name; give it the same words as the title.
 - The lift, the scrim, the focus scope, <kbd>Escape</kbd>, the system back and focus returning to where it came from are `PlassPortal`'s. The same layer a `PlModal` and a `PlOverlay` are built on, so a drawer opened over an overlay shows no seam.
+- A body too tall for the panel is a focus stop of its own, and the arrows, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> scroll it, so a long text with nothing to press in it can be read from a keyboard.
 - The system back (Android's back button and gesture, TalkBack's back, VoiceOver's escape scrub) closes the drawer as <kbd>Escape</kbd> does, and `dismissible: false` refuses it too, unless `modal: false` has left the screen in use.
 
 ## Differences from the React build
