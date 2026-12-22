@@ -193,6 +193,47 @@ void main() {
         expect(fired, 0);
       });
 
+      testWidgets('reports nothing for a new controller until its code changes', (
+        WidgetTester tester,
+      ) async {
+        final TextEditingController first = TextEditingController(text: '1');
+        final TextEditingController second = TextEditingController(text: '123');
+        addTearDown(first.dispose);
+        addTearDown(second.dispose);
+        final List<String> changes = <String>[];
+        final List<String> completed = <String>[];
+
+        Widget row(TextEditingController controller) {
+          return host(
+            PlOtpField(
+              length: 3,
+              controller: controller,
+              onChanged: changes.add,
+              onCompleted: completed.add,
+            ),
+          );
+        }
+
+        await tester.pumpWidget(row(first));
+        await tester.pumpWidget(row(second));
+
+        second.selection = const TextSelection.collapsed(offset: 1);
+        await tester.pump();
+
+        expect(drawn(tester), <String>['1', '2', '3']);
+        expect(changes, isEmpty);
+        expect(completed, isEmpty);
+
+        // The text of the controller before is a change in this one.
+        second.text = '1';
+        await tester.pump();
+        second.text = '124';
+        await tester.pump();
+
+        expect(changes, <String>['1', '124']);
+        expect(completed, <String>['124']);
+      });
+
       testWidgets('hides the characters when it is masked', (WidgetTester tester) async {
         final TextEditingController controller = TextEditingController(text: '12');
         addTearDown(controller.dispose);

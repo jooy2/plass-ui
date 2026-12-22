@@ -73,6 +73,7 @@
 - **A chart's `reference` line is always on the plot.** A target above every value was drawn over whatever stood above the chart. The axis is stretched to hold it now, on a `PlTimelineChart` as well, and a line past an end you pinned is left out. Pin the `max` of `yAxis` to keep the axis where it was.
 - **A bar stops on an axis pinned short of it.** It ran on past the edge of the plot, by up to the radius of a marker. A `PlScatterChart` point off the plot is not a mark the pointer or the arrow keys can reach.
 - **The ticks of a chart axis are never rounded into each other.** An axis from 0 to 0.005 was labelled 0 at nearly every tick, and one from 10,000 to 10,010 was labelled `10K` at all of them. A value under 0.01 keeps its first two digits in the readout as well, where it was written as 0, and a chart stacked to full writes a tick at 2.5% as `2.5%` and not as `2%`.
+- **A `PlOtpField` given another `controller` reports nothing until the code changes.** The code the new one came with was compared with the last code of the old one, so moving the caret called `onChanged`, and `onCompleted` where every slot was filled, for a code nobody had typed.
 
 ## 1.10.1 (2026-11-26)
 

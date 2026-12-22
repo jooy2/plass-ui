@@ -314,6 +314,9 @@ class _PlOtpFieldState extends State<PlOtpField> {
     if (old.controller != widget.controller) {
       old.controller?.removeListener(_onText);
       _controller.addListener(_onText);
+      // The code the new one came with is not a change. Compared with the old
+      // one's, it would be reported as one as soon as the caret moved.
+      _last = _controller.text;
       _unsettled = false;
     }
 
