@@ -229,7 +229,7 @@ import NextLink from 'next/link';
 
 ## Accessibility
 
-- 바는 <Fw react="&lt;nav&gt; 랜드마크" flutter="시맨틱 컨테이너" />이고, `label`을 주기 전에는 이름이 없습니다. "Main"처럼 이름을 붙이세요.
+- 바는 <Fw react="&lt;nav&gt; 랜드마크" flutter="내비게이션 랜드마크" />이고, `label`을 주기 전에는 이름이 없습니다. "Main"처럼 이름을 붙이세요.
 - 모든 원반은 순서대로 놓인 각자의 포커스 정지입니다.
 - 원반의 이름은 항목의 <Fw react="children" flutter="label" code />이고, 화면에는 그려지지 않습니다.
 - 원반의 포커스 링은 붙어 있지 않고 떨어져 있습니다. 라이브러리의 나머지가 하지 않는 예외입니다. 원에 딱 붙은 링은 원 자신의 가장자리가 두꺼워지는 것이고, 그것은 포커스가 아니라 테두리로 읽힙니다.

@@ -352,5 +352,23 @@ void main() {
         handle.dispose();
       });
     });
+
+    testWidgets('claims the navigation landmark', (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        host(
+          const PlBottomNavigation<String>(items: _items, value: 'home', label: 'Main'),
+          width: 640,
+        ),
+      );
+
+      expect(
+        semanticsOf(tester, find.byType(PlBottomNavigation<String>)).getSemanticsData().role,
+        SemanticsRole.navigation,
+      );
+
+      handle.dispose();
+    });
   });
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plass_ui/plass_ui.dart';
@@ -163,6 +164,19 @@ void main() {
         expect(find.bySemanticsLabel('…'), findsNothing);
         handle.dispose();
       });
+    });
+
+    testWidgets('claims the navigation landmark', (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(host(const PlPagination(count: 9, page: 5), width: 640));
+
+      expect(
+        semanticsOf(tester, find.byType(PlPagination)).getSemanticsData().role,
+        SemanticsRole.navigation,
+      );
+
+      handle.dispose();
     });
   });
 }

@@ -3,6 +3,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:plass_ui/src/components/button/pl_button.dart';
@@ -245,6 +246,7 @@ class PlPagination extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
+      role: SemanticsRole.navigation,
       label: label ?? words.pagination,
       // Onto a second line where the row does not fit, as it does not on a phone
       // with a few pages either side of the current one.

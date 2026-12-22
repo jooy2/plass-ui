@@ -263,6 +263,7 @@ class _PlAnchorState extends State<PlAnchor> {
       // its `<nav>` does. Merged, its words ran on after the list's name, and
       // its heading flag made the whole list a heading.
       explicitChildNodes: true,
+      role: SemanticsRole.navigation,
       label: widget.semanticLabel ?? PlassTheme.labelsOf(context).onThisPage,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

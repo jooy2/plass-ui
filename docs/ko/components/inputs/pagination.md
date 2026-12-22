@@ -200,7 +200,7 @@ PlPagination(
 | `getPageHref`, `renderLink` | — | Flutter에는 링크 요소가 없고 Flutter 앱을 크롤링하는 것도 없으니, 줄은 버튼이고 라우터는 `onPageChanged`에서 부릅니다. |
 | `defaultPage` / `onPageChange` | `page` / `onPageChanged` | Flutter 자신의 컨트롤이 controlled이고, 콜백 이름도 Flutter의 것입니다. |
 | live region인 `statusLabel` | — | 현재 페이지는 focus가 닿을 때 그 버튼의 이름으로 알려지고, 페이지가 바뀔 때마다 울리는 live region은 방금 갈아 끼운 목록 위에 말을 겹쳐 놓게 됩니다. |
-| `<ul>`을 감싼 `<nav>` | 이름이 붙은 semantics 묶음 | 건너뛸 landmark도, 리셋이 앗아 갈 목록 의미도 없습니다. |
+| `<ul>`을 감싼 `<nav>` | 이름이 붙은 `SemanticsRole.navigation` | 프레임워크 자신의 이름으로 된 같은 landmark입니다. 리셋이 앗아 갈 목록 의미는 없습니다. |
 | `aria-current="page"` | 채워진 variant와 버튼의 `selected` | Flutter의 semantics 트리에는 `current`가 없고, 스크린 리더는 그 자리에 `selected`를 말합니다. |
 
 :::

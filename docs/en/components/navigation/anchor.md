@@ -173,7 +173,7 @@ The ordinary arrangement: a sticky column that does not scroll with the page.
 
 ::: fw flutter
 
-- The list is a named container, and the lit row is marked `selected`, the Dart equivalent of `aria-current="location"`.
+- The list is a named navigation landmark, and the lit row is marked `selected`, the Dart equivalent of `aria-current="location"`.
 
 :::
 

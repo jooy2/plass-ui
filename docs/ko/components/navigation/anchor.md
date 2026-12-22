@@ -173,7 +173,7 @@ const main = useRef<HTMLElement>(null);
 
 ::: fw flutter
 
-- 목록은 이름이 붙은 컨테이너이고, 켜진 줄에는 `selected`가 붙습니다. `aria-current="location"`의 Dart 쪽 대응입니다.
+- 목록은 이름이 붙은 내비게이션 랜드마크이고, 켜진 줄에는 `selected`가 붙습니다. `aria-current="location"`의 Dart 쪽 대응입니다.
 
 :::
 

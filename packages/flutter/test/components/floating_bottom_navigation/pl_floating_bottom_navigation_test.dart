@@ -489,5 +489,26 @@ void main() {
         expect(_dimmedKey(), findsOneWidget);
       });
     });
+
+    testWidgets('claims the navigation landmark', (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        host(
+          const PlFloatingBottomNavigation<String>(items: _items, value: 'home', label: 'Main'),
+          width: 640,
+        ),
+      );
+
+      expect(
+        semanticsOf(
+          tester,
+          find.byType(PlFloatingBottomNavigation<String>),
+        ).getSemanticsData().role,
+        SemanticsRole.navigation,
+      );
+
+      handle.dispose();
+    });
   });
 }

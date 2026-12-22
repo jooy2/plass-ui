@@ -434,5 +434,25 @@ void main() {
         );
       });
     });
+
+    testWidgets('claims the navigation landmark', (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        host(
+          PlAnchor(
+            items: <PlAnchorItem>[PlAnchorItem(target: GlobalKey(), label: const Text('Intro'))],
+          ),
+          width: 640,
+        ),
+      );
+
+      expect(
+        semanticsOf(tester, find.byType(PlAnchor)).getSemanticsData().role,
+        SemanticsRole.navigation,
+      );
+
+      handle.dispose();
+    });
   });
 }

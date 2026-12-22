@@ -1,6 +1,7 @@
 /// A row of round destinations floating clear of the bottom edge.
 library;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:plass_ui/src/internal/focus_ring.dart';
@@ -374,7 +375,13 @@ class _PlFloatingBottomNavigationState<T> extends State<PlFloatingBottomNavigati
       child: bar,
     );
 
-    bar = Semantics(container: true, explicitChildNodes: true, label: widget.label, child: bar);
+    bar = Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.navigation,
+      label: widget.label,
+      child: bar,
+    );
 
     // Centred, as tall as the capsule, and held off the floor. There is no
     // strip across the screen to build here — the React build needs one because

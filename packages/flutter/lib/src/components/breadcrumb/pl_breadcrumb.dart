@@ -1,6 +1,7 @@
 /// The path to where the reader is.
 library;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:plass_ui/src/internal/focus_ring.dart';
@@ -259,6 +260,7 @@ class _PlBreadcrumbState extends State<PlBreadcrumb> {
     return Semantics(
       container: true,
       explicitChildNodes: true,
+      role: SemanticsRole.navigation,
       label: widget.label ?? PlassTheme.labelsOf(context).breadcrumb,
       child: DefaultTextStyle.merge(
         style: TextStyle(fontSize: controlText[_size]!, height: 1.4),

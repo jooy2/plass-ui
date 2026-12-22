@@ -200,7 +200,7 @@ The same height ladder as `PlButton`, so a pagination and a button on the same r
 | `getPageHref`, `renderLink` | — | Flutter has no link element and nothing crawls a Flutter app, so the row is buttons and `onPageChanged` is where a router is called. |
 | `defaultPage` / `onPageChange` | `page` / `onPageChanged` | Flutter's own controls are controlled, and its name for the callback. |
 | `statusLabel`, as a live region | — | The current page is announced by its own button's name when focus reaches it, and a live region that fired on every page change would talk over the list it just replaced. |
-| `<nav>` around a `<ul>` | a named semantics group | There is no landmark to skip to, and no list semantics for a reset to take away. |
+| `<nav>` around a `<ul>` | `SemanticsRole.navigation`, named | The same landmark under the framework's own name. There are no list semantics for a reset to take away. |
 | `aria-current="page"` | the filled variant, and `selected` on the button | Flutter's semantics tree has no `current`, and `selected` is what a screen reader says in its place. |
 
 :::

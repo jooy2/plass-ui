@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -389,6 +390,24 @@ void main() {
           expect(_holdsFocus(tester), isFalse);
         }
       });
+    });
+
+    testWidgets('claims the navigation landmark', (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        host(
+          PlBreadcrumb(items: const <PlBreadcrumbItem>[PlBreadcrumbItem(label: Text('Home'))]),
+          width: 640,
+        ),
+      );
+
+      expect(
+        semanticsOf(tester, find.byType(PlBreadcrumb)).getSemanticsData().role,
+        SemanticsRole.navigation,
+      );
+
+      handle.dispose();
     });
   });
 }

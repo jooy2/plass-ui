@@ -42,6 +42,7 @@
 - **The × of a `PlColorPicker` takes its word from the label pack.** It said "Clear" in every language. `PlColorPickerLabels.clear` still replaces it.
 - **A popup opens above its field when a soft keyboard leaves no room under it.** The list of a `PlCombobox` in the lower half of a phone opened behind the keyboard its own field had brought up. Every popup now counts the keyboard as the edge of the screen: a select, the pickers, a menu, a popover, a tooltip and a hover card.
 - **A `PlCommandPalette` stands above a soft keyboard.** Its field takes the focus as it opens, so on a phone the keyboard came up over the list. The list now ends where the keyboard starts and scrolls in what is left.
+- **`PlAnchor`, `PlBreadcrumb`, `PlPagination`, `PlBottomNavigation` and `PlFloatingBottomNavigation` are navigation landmarks.** They were named groups, which a screen reader's list of landmarks leaves out. `PlNavigationMenu` was one already, and the React build draws a `<nav>` for all of them.
 
 ## 1.10.1 (2026-11-26)
 

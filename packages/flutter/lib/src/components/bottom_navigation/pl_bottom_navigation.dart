@@ -1,6 +1,7 @@
 /// A row of destinations held against the bottom edge of the screen.
 library;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:plass_ui/src/internal/focus_ring.dart';
@@ -262,7 +263,13 @@ class PlBottomNavigation<T> extends StatelessWidget {
     // the same.
     bar = PlassFiltered(colorFilter: null, opacity: disabled ? disabledOpacity : 1, child: bar);
 
-    return Semantics(container: true, explicitChildNodes: true, label: label, child: bar);
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: SemanticsRole.navigation,
+      label: label,
+      child: bar,
+    );
   }
 
   Widget _item(BuildContext context, PlBottomNavigationItem<T> item, PlassTokens tokens) {
