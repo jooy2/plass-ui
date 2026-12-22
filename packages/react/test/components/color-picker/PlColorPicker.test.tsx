@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { PlColorPicker, PlFieldset } from 'plass-ui';
+import { PlColorPicker, PlFieldset, PlassProvider } from 'plass-ui';
+import { ko } from '../../../src/locales/ko.js';
 
 describe('PlColorPicker', () => {
   describe('the trigger', () => {
@@ -577,5 +578,66 @@ describe('PlColorPicker', () => {
       expect(style).toContain('--plass-danger-accent');
       await expect.element(screen.getByText('Pick something')).toBeVisible();
     });
+  });
+
+  it('shows a colour that comes back after it was cleared', async () => {
+    const screen = await render(<PlColorPicker inline value="#ff0000" />);
+    const field = screen.getByRole('textbox', { name: 'Colour value' });
+
+    await screen.rerender(<PlColorPicker inline value="" />);
+    await expect.element(field).toHaveValue('');
+
+    await screen.rerender(<PlColorPicker inline value="#ff0000" />);
+    await expect.element(field).toHaveValue('#ff0000');
+  });
+
+  it('leaves the spelling a reader is typing alone', async () => {
+    const screen = await render(<PlColorPicker inline defaultValue="#ff0000" />);
+    const field = screen.getByRole('textbox', { name: 'Colour value' });
+
+    await field.fill('#00F');
+
+    await expect.element(field).toHaveValue('#00F');
+  });
+
+  it('takes the word on its × from the label pack', async () => {
+    const screen = await render(
+      <PlassProvider labels={ko}>
+        <PlColorPicker clearable defaultValue="#ff0000" />
+        <PlColorPicker clearable defaultValue="#ff0000" labels={{ clear: 'Take it off' }} />
+      </PlassProvider>
+    );
+
+    await expect.element(screen.getByRole('button', { name: ko.clear })).toBeInTheDocument();
+    await expect.element(screen.getByRole('button', { name: 'Take it off' })).toBeInTheDocument();
+  });
+
+  it('gives its `id` to the trigger, where a label of the page can point at it', async () => {
+    const screen = await render(
+      <>
+        <label htmlFor="accent">Accent</label>
+        <PlColorPicker id="accent" defaultValue="#ff0000" />
+      </>
+    );
+
+    expect(document.querySelectorAll('#accent')).toHaveLength(1);
+    expect(screen.getByRole('button').element().id).toBe('accent');
+  });
+
+  it('is described by what a caller points at as well as by its own message', async () => {
+    const screen = await render(
+      <>
+        <p id="hint">Used on every invoice</p>
+        <PlColorPicker inline label="Accent" error="Too pale" aria-describedby="hint" />
+        <PlColorPicker label="Popup" error="Too pale" aria-describedby="hint" />
+      </>
+    );
+
+    await expect
+      .element(screen.getByRole('group', { name: 'Accent' }))
+      .toHaveAccessibleDescription('Used on every invoice Too pale');
+    await expect
+      .element(screen.getByRole('button', { name: /Popup/ }))
+      .toHaveAccessibleDescription('Used on every invoice Too pale');
   });
 });

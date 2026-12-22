@@ -37,6 +37,9 @@
 - **`PlCodeBlock` scrolls from the keyboard.** Code past the edge was out of reach without a pointer. The code is a focus stop while there is more of it than fits, and the arrows, Page Up, Page Down, Home and End scroll it.
 - **`PlCodeBlock` keeps code left to right in a right-to-left app.** The lines lined up on the right, and the punctuation that ends a line was drawn at its start. The bar above the code still follows the app.
 - **`PlCodeBlock` says "Copied" for the whole wait after a second copy.** The wait of the first copy ended it early.
+- **`PlColorPicker` shows a colour that comes back after it was cleared.** The value field stayed empty when the same colour was set again.
+- **A `PlColorPicker` whose `value` goes back to `null` starts over on its own blue.** It kept the last colour.
+- **The × of a `PlColorPicker` takes its word from the label pack.** It said "Clear" in every language. `PlColorPickerLabels.clear` still replaces it.
 
 ## 1.10.1 (2026-11-26)
 

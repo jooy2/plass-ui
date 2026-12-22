@@ -31,9 +31,9 @@ class PlColorPickerLabels {
     this.alpha = 'Opacity',
     this.value = 'Colour value',
     this.swatches = 'Swatches',
-    this.clear = 'Clear',
+    String? clear,
     this.empty = 'Pick a colour',
-  });
+  }) : _clear = clear;
 
   /// The saturation/brightness square.
   final String area;
@@ -51,7 +51,11 @@ class PlColorPickerLabels {
   final String swatches;
 
   /// The × that empties the control.
-  final String clear;
+  ///
+  /// Left out, a picker takes the word from the label pack in scope.
+  String get clear => _clear ?? 'Clear';
+
+  final String? _clear;
 
   /// What the trigger reads before anything has been chosen.
   final String empty;
@@ -271,9 +275,14 @@ class _PlColorPickerState extends State<PlColorPicker> with PlassEditorHandles {
 
   static const PlassHsv _fallback = PlassHsv(217, 87, 82);
 
-  late PlassColorValue _model =
-      parseColor(widget.value ?? '#1a58d1') ?? const PlassColorValue(_fallback, 1);
-  late final TextEditingController _text = TextEditingController(text: widget.value ?? '#1a58d1');
+  /// The picker's own blue, which it holds until it is given a colour.
+  static const String _startText = '#1a58d1';
+
+  static PlassColorValue get _start =>
+      parseColor(_startText) ?? const PlassColorValue(_fallback, 1);
+
+  late PlassColorValue _model = parseColor(widget.value ?? _startText) ?? _start;
+  late final TextEditingController _text = TextEditingController(text: widget.value ?? _startText);
 
   /// The value field's focus, held here so that a rebuild keeps it. A node made
   /// inside the panel's build was a new node on every keystroke, and the field
@@ -285,7 +294,10 @@ class _PlColorPickerState extends State<PlColorPicker> with PlassEditorHandles {
   final GlobalKey<EditableTextState> _textEditor = GlobalKey<EditableTextState>();
   bool _open = false;
 
-  String get _written => formatColor(_model.hsv, widget.alpha ? _model.alpha : 1, widget.format);
+  String _write(PlassColorValue value) =>
+      formatColor(value.hsv, widget.alpha ? value.alpha : 1, widget.format);
+
+  String get _written => _write(_model);
 
   bool get _empty => widget.value == '';
 
@@ -298,7 +310,15 @@ class _PlColorPickerState extends State<PlColorPicker> with PlassEditorHandles {
 
     final String? incoming = widget.value;
 
-    if (incoming == null || incoming == oldWidget.value) return;
+    if (incoming == oldWidget.value) return;
+
+    if (incoming == null) {
+      // Handed back to the picker, which starts over on its own blue.
+      _model = _start;
+      _text.text = _startText;
+
+      return;
+    }
 
     final PlassColorValue? parsed = parseColor(incoming);
 
@@ -312,7 +332,16 @@ class _PlColorPickerState extends State<PlColorPicker> with PlassEditorHandles {
     // Compared as colours rather than as strings: `#FF0000` and `#ff0000` are
     // the same colour written twice, and a string comparison would re-seed the
     // model from a value it had just produced.
-    if (formatColor(parsed.hsv, widget.alpha ? parsed.alpha : 1, widget.format) == _written) {
+    if (_write(parsed) == _written) {
+      // The field may not say so. After a clear it is empty, and the colour that
+      // was cleared can come straight back. A spelling of the same colour that
+      // the reader is typing is theirs to keep.
+      final PlassColorValue? shown = parseColor(_text.text);
+
+      if (shown == null || _write(shown) != _written) {
+        _text.text = incoming;
+      }
+
       return;
     }
 
@@ -332,12 +361,10 @@ class _PlColorPickerState extends State<PlColorPicker> with PlassEditorHandles {
   void _commit(PlassColorValue next, {String? typed}) {
     setState(() {
       _model = next;
-      _text.text = typed ?? formatColor(next.hsv, widget.alpha ? next.alpha : 1, widget.format);
+      _text.text = typed ?? _write(next);
     });
 
-    widget.onValueChanged?.call(
-      formatColor(next.hsv, widget.alpha ? next.alpha : 1, widget.format),
-    );
+    widget.onValueChanged?.call(_write(next));
   }
 
   @override
@@ -439,7 +466,7 @@ class _PlColorPickerState extends State<PlColorPicker> with PlassEditorHandles {
       semanticLabel: widget.semanticLabel,
       fullWidth: widget.fullWidth,
       clearable: widget.clearable,
-      clearLabel: widget.labels.clear,
+      clearLabel: widget.labels._clear ?? PlassTheme.labelsOf(context).clear,
       onClear: () {
         _text.text = '';
         widget.onValueChanged?.call('');

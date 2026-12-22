@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:plass_ui/locales.dart';
 import 'package:plass_ui/plass_ui.dart';
 import 'package:plass_ui/src/internal/color.dart';
 
@@ -1212,6 +1213,60 @@ void main() {
             .hasAction(SemanticsAction.increase),
         isFalse,
       );
+
+      handle.dispose();
+    });
+
+    testWidgets('shows a colour that comes back after it was cleared, and its own blue for null', (
+      WidgetTester tester,
+    ) async {
+      Future<String> shown(String? value) async {
+        await tester.pumpWidget(
+          host(
+            PlColorPicker(inline: true, value: value, swatches: const <String>[]),
+            width: 400,
+            height: 500,
+            overlay: true,
+          ),
+        );
+        await tester.pump();
+
+        return tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+      }
+
+      expect(await shown('#ff0000'), '#ff0000');
+      expect(await shown(''), '');
+      expect(await shown('#ff0000'), '#ff0000');
+      expect(await shown(null), '#1a58d1');
+    });
+
+    testWidgets('takes the word on its × from the label pack', (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        host(
+          PlassTheme(
+            brightness: Brightness.light,
+            defaults: const PlassDefaults(labels: ko),
+            child: const Column(
+              children: <Widget>[
+                PlColorPicker(clearable: true, value: '#ff0000'),
+                PlColorPicker(
+                  clearable: true,
+                  value: '#ff0000',
+                  labels: PlColorPickerLabels(clear: 'Take it off'),
+                ),
+              ],
+            ),
+          ),
+          width: 400,
+          overlay: true,
+        ),
+      );
+
+      expect(find.bySemanticsLabel(ko.clear), findsOneWidget);
+      expect(find.bySemanticsLabel('Take it off'), findsOneWidget);
+      expect(const PlColorPickerLabels().clear, 'Clear');
 
       handle.dispose();
     });

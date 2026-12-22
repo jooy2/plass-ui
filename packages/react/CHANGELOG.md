@@ -38,6 +38,9 @@
 - **An `aria-label` or `aria-labelledby` on a `PlCodeBlock` names the code.** It landed on the box round the code, which has no role, so it was not read, and the region kept its own name.
 - **An `aria-describedby` on a field reaches its control.** On a `PlSelect`, `PlCombobox`, `PlNumberField`, `PlFilePicker`, `PlTreeSelect` and the date and time pickers it landed on the box round the field, which has no role, so it was not read. It is read ahead of the field's own `description` and `error`.
 - **The popup of a picker has a name.** It is a dialog, and it was announced as one with no name. It takes the field's, and so does the tree in a `PlTreeSelect`.
+- **`PlColorPicker` shows a colour that comes back after it was cleared.** The value field stayed empty when the same colour was set again.
+- **The × of a `PlColorPicker` takes its word from the label pack.** It said "Clear" in every language. `labels.clear` still replaces it.
+- **The `id` and the `aria-describedby` of a `PlColorPicker` go to its trigger, as on every other picker.** The `id` was on the box round it, where a `<label htmlFor>` of the page found nothing to name. Beside an `inline` panel, an `aria-describedby` no longer takes the place of the `description` and the `error`.
 
 ## 1.10.0 (2026-11-26)
 

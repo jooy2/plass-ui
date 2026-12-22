@@ -6,6 +6,7 @@ import { defaultPickerLabels } from '../../internal/calendar.js';
 import { PickerShell } from '../../internal/picker.js';
 import { useDisabled, useFieldsetDisabled, useFormReport } from '../../internal/form.js';
 import { CheckIcon } from '../../internal/icons.js';
+import { useLabels } from '../../internal/labels.js';
 import {
   checkerBackground,
   clamp,
@@ -49,7 +50,7 @@ export interface PlColorPickerLabels {
   value: string;
   /** The grid of ready-made colours. */
   swatches: string;
-  /** The × that empties the control. */
+  /** The × that empties the control. Left out, the word from the label pack. */
   clear: string;
   /** What the trigger reads before anything has been chosen. */
   empty: string;
@@ -696,6 +697,8 @@ export const PlColorPicker = /* @__PURE__ */ React.forwardRef<HTMLDivElement, Pl
       style,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      id,
       ...props
     },
     ref
@@ -705,9 +708,10 @@ export const PlColorPicker = /* @__PURE__ */ React.forwardRef<HTMLDivElement, Pl
     const color = colorProp ?? defaults.color ?? 'primary';
     const density = densityProp ?? defaults.density ?? 'default';
 
+    const { clear: clearWord } = useLabels();
     const labels: PlColorPickerLabels = React.useMemo(
-      () => ({ ...defaultColorPickerLabels, ...labelOverrides }),
-      [labelOverrides]
+      () => ({ ...defaultColorPickerLabels, clear: clearWord, ...labelOverrides }),
+      [clearWord, labelOverrides]
     );
 
     const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
@@ -749,7 +753,15 @@ export const PlColorPicker = /* @__PURE__ */ React.forwardRef<HTMLDivElement, Pl
       // Compared as colours rather than as strings. `#FF0000` and `#ff0000` are
       // the same colour written two ways, and a string comparison would re-seed
       // the model from a value it had just produced, on every render, forever.
-      if (formatColor(parsed.hsv, alpha ? parsed.alpha : 1, format) === written) {
+      const means = (colour: ReturnType<typeof parseColor>) =>
+        colour !== null && formatColor(colour.hsv, alpha ? colour.alpha : 1, format) === written;
+
+      if (means(parsed)) {
+        // The field may not say so. After a clear it is empty, and the colour
+        // that was cleared can come straight back. A spelling of the same colour
+        // that the reader is typing is theirs to keep.
+        setText((shown) => (means(parseColor(shown)) ? shown : current));
+
         return;
       }
 
@@ -827,7 +839,11 @@ export const PlColorPicker = /* @__PURE__ */ React.forwardRef<HTMLDivElement, Pl
     if (inline) {
       const family: PlassColor = isInvalid ? 'danger' : color;
       const describedBy =
-        [description ? `${fieldId}-description` : null, error ? `${fieldId}-error` : null]
+        [
+          ariaDescribedBy,
+          description ? `${fieldId}-description` : null,
+          error ? `${fieldId}-error` : null
+        ]
           .filter(Boolean)
           .join(' ') || undefined;
 
@@ -839,6 +855,7 @@ export const PlColorPicker = /* @__PURE__ */ React.forwardRef<HTMLDivElement, Pl
       return (
         <div
           ref={setRootRef}
+          id={id}
           role="group"
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy ?? (label && !ariaLabel ? `${fieldId}-label` : undefined)}
@@ -887,12 +904,15 @@ export const PlColorPicker = /* @__PURE__ */ React.forwardRef<HTMLDivElement, Pl
     }
 
     // The name goes to the trigger, which the shell draws, rather than to the
-    // wrapper the other props land on: a `<div>` with no role names nothing.
+    // wrapper the other props land on: a `<div>` with no role names nothing. The
+    // `id` goes with it, for a `<label htmlFor>` of the caller's own.
     return (
       <div ref={setRootRef} className={fullWidth ? 'w-full' : 'inline-block'} {...props}>
         <PickerShell
+          id={id}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
+          aria-describedby={ariaDescribedBy}
           variant={variant}
           size={size}
           color={color}
