@@ -98,6 +98,14 @@ What the shared axes (`variant` `size` `color` `density`) mean across the librar
 
 One word rather than a `side` plus an `align` pair, because the two are not independent: a toast stack is always pinned to the top or the bottom, never to a side, and offering `left`/`right` as a "side" would invite a stack down the middle of the screen that nothing in the layout survives.
 
+The stack stands off a camera cutout and a home indicator as well as off the edges of the screen.
+
+::: fw react
+
+That space is `env(safe-area-inset-*)`, and a browser gives a page those insets only when its viewport meta tag has `viewport-fit=cover`. Without it, nothing is added.
+
+:::
+
 <Demo src="toast/positions" :min-height="200">
 
 ::: fw react

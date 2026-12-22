@@ -60,6 +60,7 @@
 - **A link of a `PlBottomNavigation` or a `PlFloatingBottomNavigation` opened in another tab leaves the current item alone.** A press with a modifier key, or on a link with a `target` of its own, moved the bar to a page the reader had not gone to, and reported it to `onValueChange`.
 - **A `fullWidth` `PlSegmentedButton` shares its row the same way inside a scaled ancestor.** Under a `transform`, in a `PlMockup` for one, it measured its segments at the size they were drawn at and its row at the size it was laid out at, and cut labels short that fit.
 - **`PlForm` hears from `PlRating`, `PlSlider` and `PlSegmentedButton`.** They submitted in a plain form and were missing from the values `onSubmit` is given. A `required` `PlRating` with no score blocks the submit now, and takes the focus.
+- **A `PlDrawer`, a `PlModal` and the toasts stand clear of a camera cutout and a home indicator.** On a page with `viewport-fit=cover`, the actions of a drawer at the bottom or of a `fullScreen` modal were drawn under the home indicator. The surface still reaches the edge, and what is on it is moved in by `env(safe-area-inset-*)`.
 
 ## 1.10.0 (2026-11-26)
 

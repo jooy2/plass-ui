@@ -5,6 +5,7 @@ import { useDefaults } from '../../internal/defaults.js';
 import { useLabels } from '../../internal/labels.js';
 import { Dialog as BaseUIDialog } from '@base-ui/react/dialog';
 import { CloseIcon } from '../../internal/icons.js';
+import { safeSheetClasses, safeViewportPaddingClasses } from '../../internal/safe-area.js';
 import {
   cx,
   focusRingClasses,
@@ -14,6 +15,7 @@ import {
   radiusClasses,
   sheetBodyClasses,
   sheetHeaderGapClasses,
+  sheetInsetYClasses,
   sheetLineClasses,
   sheetPaddingXClasses,
   sheetPaddingYClasses,
@@ -302,7 +304,7 @@ export function PlModal({
             // viewport, because a centred flex item cannot scroll past its own
             // container's start edge. The popup caps its height instead and
             // scrolls its body, so the header and the actions stay put.
-            fullScreen ? 'items-stretch' : 'items-center p-4',
+            fullScreen ? 'items-stretch' : `items-center ${safeViewportPaddingClasses}`,
             classNames?.viewport ?? ''
           ]
             .filter(Boolean)
@@ -313,10 +315,12 @@ export function PlModal({
               popupClasses,
               sheetBodyClasses[size],
               fullScreen
-                ? 'h-full max-w-none rounded-none'
+                ? `h-full max-w-none rounded-none ${Object.values(safeSheetClasses).join(' ')}`
                 : `max-h-full ${radiusClasses[size]} ${width === undefined ? maxWidthClasses[size] : ''}`,
               !fullScreen && !fullWidth ? 'w-auto' : '',
-              dividers ? '' : `${insetY} ${sheetSectionGapClasses[size]}`,
+              dividers
+                ? ''
+                : `${insetY} ${sheetInsetYClasses[density][size]} ${sheetSectionGapClasses[size]}`,
               className ?? ''
             ]
               .filter(Boolean)

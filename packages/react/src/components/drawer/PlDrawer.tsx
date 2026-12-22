@@ -6,6 +6,7 @@ import { headingLevelOf } from '../../internal/heading.js';
 import { useLabels } from '../../internal/labels.js';
 import { Dialog as BaseUIDialog } from '@base-ui/react/dialog';
 import { CloseIcon } from '../../internal/icons.js';
+import { safeSheetClasses } from '../../internal/safe-area.js';
 import {
   cx,
   focusRingClasses,
@@ -14,6 +15,7 @@ import {
   metaTextClasses,
   sheetBodyClasses,
   sheetHeaderGapClasses,
+  sheetInsetYClasses,
   sheetLineClasses,
   sheetPaddingXClasses,
   sheetPaddingYClasses,
@@ -241,6 +243,14 @@ const edgeClasses: Record<PlassSide, string> = {
   bottom: 'border-t'
 };
 
+/** The safe area of the three window edges the panel is flush against. */
+const safeEdgeClasses: Record<PlassSide, string> = {
+  left: `${safeSheetClasses.left} ${safeSheetClasses.top} ${safeSheetClasses.bottom}`,
+  right: `${safeSheetClasses.right} ${safeSheetClasses.top} ${safeSheetClasses.bottom}`,
+  top: `${safeSheetClasses.top} ${safeSheetClasses.left} ${safeSheetClasses.right}`,
+  bottom: `${safeSheetClasses.bottom} ${safeSheetClasses.left} ${safeSheetClasses.right}`
+};
+
 /** Which end of the viewport the panel is pushed to, and along which axis. */
 const viewportClasses: Record<PlassSide, string> = {
   left: 'flex-row justify-start',
@@ -402,7 +412,11 @@ export function PlDrawer({
     along
       ? `h-full max-w-full ${extent === undefined ? extentClasses[size] : ''}`
       : `w-full ${extent === undefined ? 'max-h-[85%]' : ''}`,
-    dividers ? '' : `${insetY} ${sheetSectionGapClasses[size]}`,
+    dividers
+      ? ''
+      : `${insetY} ${sheetInsetYClasses[density][size]} ${sheetSectionGapClasses[size]}`,
+    // An inline drawer is in the page, and clearing the edges is the page's.
+    overlay ? safeEdgeClasses[side] : '',
     className
   );
 

@@ -491,6 +491,24 @@ export const safeInlineClasses: Record<'Start' | 'End', string> = {
   End: '[--p-safe-inline:env(safe-area-inset-right,0px)] rtl:[--p-safe-inline:env(safe-area-inset-left,0px)]'
 };
 
+/** `sheetPaddingYClasses`, as the slot `safeSheetClasses` adds to. */
+export const sheetInsetYClasses: Record<PlassDensity, Record<PlassSize, string>> = {
+  default: {
+    xs: '[--p-inset-y:--spacing(2.5)]',
+    sm: '[--p-inset-y:--spacing(3.5)]',
+    md: '[--p-inset-y:--spacing(5)]',
+    lg: '[--p-inset-y:--spacing(6)]',
+    xl: '[--p-inset-y:--spacing(7)]'
+  },
+  compact: {
+    xs: '[--p-inset-y:--spacing(2)]',
+    sm: '[--p-inset-y:--spacing(2.5)]',
+    md: '[--p-inset-y:--spacing(3.5)]',
+    lg: '[--p-inset-y:--spacing(4)]',
+    xl: '[--p-inset-y:--spacing(5)]'
+  }
+};
+
 /**
  * The × that takes something off a chip.
  *

@@ -5,6 +5,7 @@ import { useDefaults } from '../../internal/defaults.js';
 import { useLabels } from '../../internal/labels.js';
 import { Toast as BaseUIToast } from '@base-ui/react/toast';
 import { CloseIcon, severityIcon } from '../../internal/icons.js';
+import { safeViewportPaddingClasses } from '../../internal/safe-area.js';
 import {
   controlSlots,
   focusRingClasses,
@@ -389,7 +390,8 @@ function ToastViewport(
           // Full width and `pointer-events-none`, so the strip across the top or
           // the bottom of the page is not a wall the rest of the app is behind.
           // The toasts themselves take their events back.
-          'plass-portal pointer-events-none fixed inset-x-0 z-(--plass-z-portal) flex flex-col gap-2 p-4',
+          'plass-portal pointer-events-none fixed inset-x-0 z-(--plass-z-portal) flex flex-col gap-2',
+          safeViewportPaddingClasses,
           viewportClasses[position]
         ].join(' ')}
       >

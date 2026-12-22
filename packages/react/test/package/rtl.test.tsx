@@ -292,6 +292,8 @@ const PHYSICAL = /\b(?:rounded-[lr]-|border-[lr]-|text-left|text-right|[pm][lr]-
  * actually break the direction.
  */
 const deliberate: Record<string, string> = {
+  'src/internal/safe-area.ts':
+    'a camera cutout is on a side of the phone and not at an end of the line, so `env()` names it by its edge and the padding that clears it has to as well',
   'src/components/tabs/PlTabs.tsx':
     'the moving indicator is placed from `offsetLeft`, which is a distance from the left edge in both directions',
   'src/components/segmented-button/PlSegmentedButton.tsx':

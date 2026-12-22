@@ -96,6 +96,14 @@ Physical rather than logical, the way `PlassSide` is everywhere: a drawer along 
 
 The panel is **square against the window and rounded on the free side**: the corners that face the page take the house fillet, and the two against the edge do not. The hairline follows the same rule and is drawn on the free edge only.
 
+On a screen with a camera cutout or a home indicator an `overlay` panel still reaches the edge, and what is on it stands clear of the three edges it is against. An `inline` one is part of the page, which clears its own edges.
+
+::: fw react
+
+That space is `env(safe-area-inset-*)`, and a browser gives a page those insets only when its viewport meta tag has `viewport-fit=cover`. Without it, nothing is added.
+
+:::
+
 A `left` or `right` panel takes the width its `size` implies; a `top` or `bottom` one is as tall as what is in it, up to 85% of the window. A bottom sheet holding three rows should be three rows tall. `extent` overrides either.
 
 <Demo src="drawer/sides" :min-height="140">

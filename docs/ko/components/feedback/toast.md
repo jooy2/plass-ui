@@ -98,6 +98,14 @@ provider는 앱을 감싸지 말고 앱 안에 두세요. 앱 바깥에는 아�
 
 `side`와 `align` 쌍이 아니라 한 단어인 이유는 둘이 독립적이지 않기 때문입니다. 토스트 스택은 언제나 위나 아래에 고정되지 옆에 붙지 않고, `left`/`right`를 "side"로 내주면 어떤 레이아웃도 살아남지 못하는 화면 한가운데 스택을 부르게 됩니다.
 
+스택은 화면 가장자리뿐 아니라 카메라 컷아웃과 홈 인디케이터에서도 떨어져 있습니다.
+
+::: fw react
+
+그 공간은 `env(safe-area-inset-*)`입니다. 브라우저는 viewport meta 태그에 `viewport-fit=cover`가 있는 페이지에만 그 inset 값을 줍니다. 없으면 아무것도 더해지지 않습니다.
+
+:::
+
 <Demo src="toast/positions" :min-height="200">
 
 ::: fw react

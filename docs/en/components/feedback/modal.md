@@ -96,6 +96,14 @@ What the shared axes (`size` `color` `density`) mean across the library is in [p
 
 The width and the type scale move together, and their steps are further apart than the control ladder's because they answer a different question: not how big is this thing, but how long a line of text is comfortable inside it. `width` is the escape hatch for the modal whose content decides, a wide table, a narrow confirmation.
 
+`fullScreen` fills the screen instead, and what is on the sheet stands clear of a camera cutout and a home indicator. A modal that is not full screen stays 16px off the edges and off those.
+
+::: fw react
+
+That space is `env(safe-area-inset-*)`, and a browser gives a page those insets only when its viewport meta tag has `viewport-fit=cover`. Without it, nothing is added.
+
+:::
+
 <Demo src="modal/sizes" :min-height="120">
 
 ::: fw react
