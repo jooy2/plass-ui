@@ -53,6 +53,7 @@
 - **An hour chosen first in an empty `PlTimePicker` is on the hour.** It took the minutes and the seconds of the moment the picker was mounted.
 - **Now follows the steps in `PlTimePicker` and `PlDateTimePicker`.** At 09:44 with a `minuteStep` of 15 it gives 09:30, where it gave a time no row stands for. It cannot be pressed when `shouldDisableTime` blocks its hour or its minute.
 - **A step of `0` on a clock is read as `1`.** It threw.
+- **A preset of a `PlDateRangePicker` respects its bounds.** One that starts or ends outside `minDate` and `maxDate`, or on a day `shouldDisableDate` blocks, cannot be pressed. It used to be taken as it was.
 
 ## 1.10.0 (2026-11-26)
 

@@ -105,7 +105,7 @@ They also draw **no outside days**, and that is not a matter of taste: with both
 
 ### presets
 
-A named range beside the calendars, for the ones people actually pick. Give `value` as a **function** when it depends on today, which is almost always: "the last 7 days" computed at module scope is a range that would be wrong for anyone who left the tab open overnight.
+A named range beside the calendars, for the ones people actually pick. Give `value` as a **function** when it depends on today, which is almost always: "the last 7 days" computed at module scope is a range that would be wrong for anyone who left the tab open overnight. A preset that starts or ends outside the bounds, or on a day `shouldDisableDate` blocks, cannot be pressed. A blocked day between its ends is allowed, as it is between two presses on the calendars.
 
 <Demo src="date-range-picker/presets" :min-height="200">
 

@@ -12,6 +12,7 @@ import {
   compareDay,
   displaySamples,
   formatDate,
+  isDayOutside,
   isSameMonth,
   isValidDate,
   localeWeekStart,
@@ -22,7 +23,7 @@ import {
   withPlaceholder
 } from '../../internal/date.js';
 import { cx, gapClasses, metaTextClasses } from '../../internal/styles.js';
-import type { PlassWeekday } from '../../types.js';
+import type { PlassColor, PlassSize, PlassWeekday } from '../../types.js';
 
 /**
  * Two ends, either of which may be missing.
@@ -50,6 +51,37 @@ export interface PlDateRangePreset {
 }
 
 const EMPTY: PlDateRange = { start: null, end: null };
+
+const rangeOf = (preset: PlDateRangePreset): PlDateRange =>
+  typeof preset.value === 'function' ? preset.value() : preset.value;
+
+interface PresetButtonProps {
+  preset: PlDateRangePreset;
+  size: PlassSize;
+  color: PlassColor;
+  isBlocked: (range: PlDateRange) => boolean;
+  onApply: (preset: PlDateRangePreset) => void;
+}
+
+/**
+ * One shortcut. A component of its own, so a `value` that is worked out is only
+ * asked for while the popup is up.
+ */
+function PresetButton({ preset, size, color, isBlocked, onApply }: PresetButtonProps) {
+  return (
+    <PlButton
+      variant="ghost"
+      size={size}
+      color={color}
+      density="compact"
+      className="justify-start whitespace-nowrap"
+      disabled={isBlocked(rangeOf(preset))}
+      onClick={() => onApply(preset)}
+    >
+      {preset.label}
+    </PlButton>
+  );
+}
 
 export interface PlDateRangePickerProps extends PlassPickerShellProps {
   /** The chosen range. Use with `onValueChange` for a controlled picker. */
@@ -186,6 +218,7 @@ export const PlDateRangePicker = /* @__PURE__ */ React.forwardRef<
 
       // The month already on screen is kept as the same object, so an ordinary
       // opening does not render the whole picker a second time.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMonth((current) => (isSameMonth(current, chosen) ? current : chosen));
     } else {
       // An abandoned half-selection does not survive the popup closing.
@@ -243,8 +276,20 @@ export const PlDateRangePicker = /* @__PURE__ */ React.forwardRef<
     }
   };
 
+  /**
+   * A preset that leaves the bounds, or ends on a day that cannot be chosen, is
+   * a range two presses on the calendars could not make either. A blocked day
+   * between its ends is no more of a problem than it is for them.
+   */
+  const isPresetBlocked = (range: PlDateRange) =>
+    [range.start, range.end].some(
+      (date) =>
+        isValidDate(date) &&
+        (isDayOutside(date, minDate, maxDate) || (shouldDisableDate?.(date) ?? false))
+    );
+
   const applyPreset = (preset: PlDateRangePreset) => {
-    const range = typeof preset.value === 'function' ? preset.value() : preset.value;
+    const range = rangeOf(preset);
 
     setAnchor(null);
     setPreview(null);
@@ -373,17 +418,14 @@ export const PlDateRangePicker = /* @__PURE__ */ React.forwardRef<
               )}
             >
               {presets.map((preset, index) => (
-                <PlButton
+                <PresetButton
                   key={index}
-                  variant="ghost"
+                  preset={preset}
                   size={size}
                   color={color}
-                  density="compact"
-                  className="justify-start whitespace-nowrap"
-                  onClick={() => applyPreset(preset)}
-                >
-                  {preset.label}
-                </PlButton>
+                  isBlocked={isPresetBlocked}
+                  onApply={applyPreset}
+                />
               ))}
             </div>
           ) : null}

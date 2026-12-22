@@ -337,6 +337,17 @@ class _PlDateRangePickerState extends State<PlDateRangePicker> {
     }
   }
 
+  /// A preset that leaves the bounds, or ends on a day that cannot be chosen, is
+  /// a range two presses on the calendars could not make either. A blocked day
+  /// between its ends is no more of a problem than it is for them.
+  bool _isPresetBlocked(PlDateRange range) {
+    return <DateTime?>[range.start, range.end].nonNulls.any(
+      (DateTime date) =>
+          isDayOutside(date, widget.minDate, widget.maxDate) ||
+          (widget.shouldDisableDate?.call(date) ?? false),
+    );
+  }
+
   void _applyPreset(PlDateRangePreset preset) {
     final range = preset.build();
 
@@ -527,6 +538,7 @@ class _PlDateRangePickerState extends State<PlDateRangePicker> {
                               size: _size,
                               color: _color,
                               density: PlassDensity.compact,
+                              disabled: _isPresetBlocked(preset.build()),
                               onPressed: () => _applyPreset(preset),
                               child: preset.label,
                             ),

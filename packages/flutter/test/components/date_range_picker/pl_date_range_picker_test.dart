@@ -316,5 +316,57 @@ void main() {
         expect(reported.single, equals(PlDateRange.empty));
       });
     });
+
+    group('a preset the calendars could not make', () {
+      PlDateRangePreset preset(String label, int start, int end) => PlDateRangePreset(
+        label: Text(label),
+        build: () => PlDateRange(start: DateTime(2026, 7, start), end: DateTime(2026, 7, end)),
+      );
+
+      bool disabled(WidgetTester tester, String label) =>
+          tester.widget<PlButton>(find.widgetWithText(PlButton, label)).disabled ?? false;
+
+      testWidgets('cannot be taken when it leaves the bounds', (WidgetTester tester) async {
+        await _pump(
+          tester,
+          PlDateRangePicker(
+            value: const PlDateRange(),
+            defaultMonth: DateTime(2026, 7),
+            minDate: DateTime(2026, 7, 10),
+            maxDate: DateTime(2026, 7, 20),
+            open: true,
+            onChanged: (PlDateRange _) {},
+            presets: <PlDateRangePreset>[
+              preset('Early', 1, 12),
+              preset('Middle', 12, 18),
+              preset('Late', 18, 30),
+            ],
+          ),
+        );
+
+        expect(disabled(tester, 'Early'), isTrue);
+        expect(disabled(tester, 'Middle'), isFalse);
+        expect(disabled(tester, 'Late'), isTrue);
+      });
+
+      testWidgets('cannot be taken when it ends on a blocked day, and can with one inside', (
+        WidgetTester tester,
+      ) async {
+        await _pump(
+          tester,
+          PlDateRangePicker(
+            value: const PlDateRange(),
+            defaultMonth: DateTime(2026, 7),
+            shouldDisableDate: (DateTime date) => date.day == 12,
+            open: true,
+            onChanged: (PlDateRange _) {},
+            presets: <PlDateRangePreset>[preset('Ends on it', 1, 12), preset('Spans it', 10, 18)],
+          ),
+        );
+
+        expect(disabled(tester, 'Ends on it'), isTrue);
+        expect(disabled(tester, 'Spans it'), isFalse);
+      });
+    });
   });
 }

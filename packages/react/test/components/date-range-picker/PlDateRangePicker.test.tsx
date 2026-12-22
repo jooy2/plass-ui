@@ -419,4 +419,48 @@ describe('PlDateRangePicker', () => {
       ]);
     });
   });
+
+  describe('a preset the calendars could not make', () => {
+    const offer = (props: Partial<React.ComponentProps<typeof PlDateRangePicker>>) =>
+      render(
+        <PlDateRangePicker
+          locale="en-GB"
+          defaultMonth={JULY.start!}
+          defaultOpen
+          presets={[
+            { label: 'Early', value: () => ({ start: day(1), end: day(12) }) },
+            { label: 'Middle', value: { start: day(12), end: day(18) } },
+            { label: 'Late', value: { start: day(18), end: day(30) } }
+          ]}
+          {...props}
+        />
+      );
+    const day = (date: number) => new Date(2026, 6, date);
+
+    it('cannot be taken when it leaves the bounds', async () => {
+      const screen = await offer({ minDate: day(10), maxDate: day(20) });
+
+      await expect.element(screen.getByRole('button', { name: 'Early' })).toBeDisabled();
+      await expect.element(screen.getByRole('button', { name: 'Middle' })).toBeEnabled();
+      await expect.element(screen.getByRole('button', { name: 'Late' })).toBeDisabled();
+    });
+
+    it('cannot be taken when it ends on a blocked day, and can when one is inside it', async () => {
+      const screen = await offer({ shouldDisableDate: (date) => date.getDate() === 12 });
+
+      await expect.element(screen.getByRole('button', { name: 'Early' })).toBeDisabled();
+      await expect.element(screen.getByRole('button', { name: 'Middle' })).toBeDisabled();
+
+      await screen.rerender(
+        <PlDateRangePicker
+          locale="en-GB"
+          defaultMonth={JULY.start!}
+          defaultOpen
+          shouldDisableDate={(date) => date.getDate() === 15}
+          presets={[{ label: 'Middle', value: { start: day(12), end: day(18) } }]}
+        />
+      );
+      await expect.element(screen.getByRole('button', { name: 'Middle' })).toBeEnabled();
+    });
+  });
 });
