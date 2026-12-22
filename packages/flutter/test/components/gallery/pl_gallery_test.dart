@@ -1143,5 +1143,116 @@ void main() {
         expect(find.text('1 of 1'), findsNothing);
       });
     });
+
+    group('a set that changes under the viewer', () {
+      testWidgets('goes to the last picture left when the open one is gone', (
+        WidgetTester tester,
+      ) async {
+        await _pump(tester, PlGallery(items: items, preview: true));
+        await tester.tap(find.bySemanticsLabel('A market — 4 of 4'));
+        await _settle(tester);
+        expect(find.text('4 of 4'), findsOneWidget);
+
+        await _pump(tester, PlGallery(items: items.sublist(0, 2), preview: true));
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('2 of 2'), findsOneWidget);
+      });
+
+      testWidgets('closes when there is no picture left, and stays closed', (
+        WidgetTester tester,
+      ) async {
+        await _pump(tester, PlGallery(items: items, preview: true));
+        await tester.tap(find.bySemanticsLabel('A market — 4 of 4'));
+        await _settle(tester);
+
+        await _pump(tester, const PlGallery(items: <PlGalleryItem>[], preview: true));
+        expect(tester.takeException(), isNull);
+
+        await _pump(tester, PlGallery(items: items, preview: true));
+        expect(find.text('4 of 4'), findsNothing);
+      });
+
+      testWidgets('does not build the tiles again for a step through the viewer', (
+        WidgetTester tester,
+      ) async {
+        PlImage tile() => tester.widget<PlImage>(
+          find.byWidgetPredicate((Widget one) => one is PlImage && one.semanticLabel == 'A market'),
+        );
+
+        await _pump(tester, PlGallery(items: items, preview: true));
+        await tester.tap(find.bySemanticsLabel('A harbour — 1 of 4'));
+        await _settle(tester);
+
+        final PlImage before = tile();
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await _settle(tester);
+
+        expect(find.text('2 of 4'), findsOneWidget);
+        expect(tile(), same(before));
+      });
+    });
+
+    testWidgets('names a tile whose picture has no words by its place alone', (
+      WidgetTester tester,
+    ) async {
+      await _pump(
+        tester,
+        PlGallery(
+          items: <PlGalleryItem>[
+            PlGalleryItem(id: 'a', image: _picture(1), semanticLabel: ''),
+            items[1],
+          ],
+          preview: true,
+        ),
+      );
+
+      expect(find.bySemanticsLabel('1 of 2'), findsOneWidget);
+    });
+
+    testWidgets('holds a frame open for a picture that has not arrived', (
+      WidgetTester tester,
+    ) async {
+      await _pump(
+        tester,
+        MediaQuery(
+          data: const MediaQueryData(size: Size(600, 900)),
+          child: PlGallery(
+            items: <PlGalleryItem>[
+              PlGalleryItem(id: 'a', image: _picture(1), semanticLabel: 'A coast', ratio: 2),
+            ],
+            preview: true,
+          ),
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('A coast — 1 of 1'));
+      await _settle(tester);
+
+      expect(
+        tester.getSize(find.descendant(of: find.byType(PlOverlay), matching: find.byType(Image))),
+        const Size(540, 270),
+      );
+    });
+
+    testWidgets('keeps the wash at one darkness behind every line of a caption', (
+      WidgetTester tester,
+    ) async {
+      await _pump(
+        tester,
+        PlGallery(items: <PlGalleryItem>[items[0]], caption: PlGalleryCaption.overlay),
+      );
+
+      final Finder wash = find
+          .ancestor(of: find.text('Harbour'), matching: find.byType(CustomPaint))
+          .first;
+
+      // It fades out over the 24 pixels above the first line.
+      expect(
+        tester.getTopLeft(find.text('Harbour')).dy - tester.getTopLeft(wash).dy,
+        greaterThanOrEqualTo(24),
+      );
+      expect(tester.renderObject(wash), paints..rect(rect: Offset.zero & tester.getSize(wash)));
+    });
   });
 }

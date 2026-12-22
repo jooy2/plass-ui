@@ -679,4 +679,66 @@ describe('PlGallery', () => {
       expect(screen.getByRole('button', { name: 'Next' }).query()).toBeNull();
     });
   });
+
+  describe('a set that changes under the viewer', () => {
+    it('goes to the last picture left when the open one is gone', async () => {
+      const screen = await render(<PlGallery items={items} preview />);
+
+      await screen.getByRole('button', { name: /A market/ }).click();
+      await expect.element(screen.getByText('4 of 4')).toBeInTheDocument();
+
+      await screen.rerender(<PlGallery items={items.slice(0, 2)} preview />);
+
+      await expect.element(screen.getByText('2 of 2')).toBeInTheDocument();
+      expect(document.querySelector('[role="dialog"] img')?.getAttribute('alt')).toBe('A bridge');
+    });
+
+    it('closes when there is no picture left, and stays closed', async () => {
+      const screen = await render(<PlGallery items={items} preview />);
+
+      await screen.getByRole('button', { name: /A market/ }).click();
+      await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+
+      await screen.rerender(<PlGallery items={[]} preview />);
+      await expect.poll(() => document.querySelector('[role="dialog"]')).toBeNull();
+
+      await screen.rerender(<PlGallery items={items} preview />);
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+    });
+
+    it('does not render the tiles again for a step through the viewer', async () => {
+      let reads = 0;
+      const counted: PlGalleryItem = {
+        src: '/z.jpg',
+        get alt() {
+          reads += 1;
+
+          return 'A lighthouse';
+        }
+      };
+      const screen = await render(<PlGallery items={[...items, counted]} preview />);
+
+      await screen.getByRole('button', { name: /A harbour/ }).click();
+      await expect.element(screen.getByText('1 of 5')).toBeInTheDocument();
+
+      reads = 0;
+      document
+        .querySelector('[role="dialog"]')!
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })
+        );
+      await expect.element(screen.getByText('2 of 5')).toBeInTheDocument();
+      expect(reads).toBe(0);
+    });
+  });
+
+  it('names a tile whose picture has no words by its place alone', async () => {
+    const screen = await render(
+      <PlGallery items={[{ src: '/a.jpg', alt: '' }, items[1]]} preview />
+    );
+
+    await expect
+      .element(screen.getByRole('button', { name: '1 of 2', exact: true }))
+      .toBeInTheDocument();
+  });
 });

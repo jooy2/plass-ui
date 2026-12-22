@@ -227,6 +227,8 @@ Tab 순서와 스크린 리더는 사진이 주어진 순서를 따릅니다. �
 { src: '/thumb/harbour.jpg', full: '/full/harbour.jpg', alt: 'A harbour at dusk' }
 ```
 
+열린 사진의 파일이 도착하기 전까지 viewer는 항목의 `ratio` 모양으로, 없으면 정사각형으로 자리를 잡아 둡니다. 열려 있던 사진이 `items`에서 빠지면 남은 것 중 마지막 사진으로 옮기고, 남은 사진이 없으면 닫힙니다.
+
 ::: fw react
 
 viewer는 `React.lazy` 뒤에 있으므로, 아무도 열지 않은 라이트박스에 썸네일 벽이 비용을 치르지 않습니다. 읽는 사람이 처음 타일을 가리키거나 focus하거나 터치할 때 받아 옵니다. [`PlImage`](image)가 같은 prop으로 하는 것과 같은 거래입니다. 한 번 더 시도해도 받아 오지 못하면 viewer는 열리지 않고 throw도 하지 않으며, 다음에 타일을 누를 때 다시 받아 옵니다.
@@ -242,7 +244,7 @@ viewer는 `React.lazy` 뒤에 있으므로, 아무도 열지 않은 라이트박
 ## Accessibility
 
 - 이름이 붙은 진짜 `role="list"`이고, 사진 하나당 `role="listitem"` 하나입니다.
-- 타일은 눌렀을 때 무슨 일이 일어날 때만 button입니다. 이름은 **사진 자신의 말에 세트 안의 위치를 더한 것**으로, "A harbour at dusk — 1 of 6"과 같은 형태입니다. 그래서 썸네일 벽을 tab으로 지나가는 사람은 전체 몇 중 몇 번째에 있는지 듣습니다.
+- 타일은 눌렀을 때 무슨 일이 일어날 때만 button입니다. 이름은 **사진 자신의 말에 세트 안의 위치를 더한 것**으로, "A harbour at dusk — 1 of 6"과 같은 형태입니다. 그래서 썸네일 벽을 tab으로 지나가는 사람은 전체 몇 중 몇 번째에 있는지 듣습니다. <Fw react="alt" flutter="semanticLabel" code />이 빈 사진은 위치만으로 이름이 붙습니다.
 - 누를 수 있는 타일이 캡션을 그리면 그 `title`과 `description`이 <Fw react="aria-describedby" flutter="hint" code />로 button을 설명하고, 이름은 그대로입니다. `hover` 캡션은 포인터가 보여 주기 전에도 읽히고, 캡션이 `none`인 타일에는 읽을 것이 없습니다.
 - 위치를 말하는 부분은 라벨 묶음의 `galleryItem`에서 오므로 번역된 페이지에서는 그 언어로 읽힙니다. 갤러리 하나만 다르게 하려면 `itemLabel`을 주면 됩니다. 언어마다 어순이 다르기 때문에 둘 다 슬롯이 든 문자열이 아니라 콜백입니다.
 - viewer의 화살표 키는 버튼이 아니라 시트에 묶여 있습니다. focus는 읽는 사람이 마지막으로 둔 자리에 있고, 한 곳에서만 동작하는 키는 나머지 모든 곳에서 고장 난 키로 보입니다.

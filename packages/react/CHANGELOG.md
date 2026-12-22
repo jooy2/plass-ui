@@ -41,6 +41,12 @@
 - **`PlColorPicker` shows a colour that comes back after it was cleared.** The value field stayed empty when the same colour was set again.
 - **The × of a `PlColorPicker` takes its word from the label pack.** It said "Clear" in every language. `labels.clear` still replaces it.
 - **The `id` and the `aria-describedby` of a `PlColorPicker` go to its trigger, as on every other picker.** The `id` was on the box round it, where a `<label htmlFor>` of the page found nothing to name. Beside an `inline` panel, an `aria-describedby` no longer takes the place of the `description` and the `error`.
+- **A `PlGallery` tile fills its cell.** A pressable `quilted` tile took the height of its picture, and a caption below the picture ran out of a `quilted` tile and out of a pressable `justified` one.
+- **The viewer of a `PlGallery` keeps its place while a picture loads.** With no size yet, the picture took none, and the two arrows met in the middle. It holds a frame in the shape of the item's `ratio`, or a square one.
+- **The viewer of a `PlGallery` follows a set that gets shorter.** It stayed open on nothing when the open picture was taken out of `items`. It goes to the last picture left, and closes when there is none.
+- **A `PlGallery` caption over a pale picture can be read.** The wash faded out from the bottom of the caption up, so there was little of it behind the title. It is one darkness behind the words and fades out above them.
+- **A `PlGallery` tile with an empty `alt` is named by its place alone.** Its name started with a dash.
+- **A step through the viewer of a `PlGallery` no longer renders every tile behind it.**
 
 ## 1.10.0 (2026-11-26)
 

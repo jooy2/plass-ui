@@ -166,3 +166,120 @@ describe('a masonry a server rendered', () => {
     expect(lanes()).toBe(3);
   });
 });
+
+/** A white picture of the size it is asked for, with nothing to fetch. */
+const blank = (width: number, height: number) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#fff"/></svg>`
+  )}`;
+
+describe('a tile in a layout that decides its height', () => {
+  for (const layout of ['quilted', 'justified'] as const) {
+    for (const pressable of [false, true]) {
+      it(`gives the picture what the caption leaves of a ${pressable ? 'pressable ' : ''}${layout} tile`, async () => {
+        await render(
+          <div style={{ width: '600px' }}>
+            <PlGallery
+              items={[
+                { src: blank(100, 400), alt: 'A tower', ratio: 0.5, title: 'Tower' },
+                { src: blank(400, 100), alt: 'A coast', ratio: 2, title: 'Coast' }
+              ]}
+              layout={layout}
+              rowHeight={160}
+              columns={3}
+              caption="below"
+              loading="eager"
+              onItemSelect={pressable ? () => {} : undefined}
+            />
+          </div>
+        );
+
+        for (const tile of document.querySelectorAll('.plass-gallery > li')) {
+          const cell = tile.getBoundingClientRect();
+          const image = tile.querySelector('img')!.getBoundingClientRect();
+          const title = Array.from(tile.querySelectorAll('span')).find((node) => node.id !== '')!;
+          const caption = title.parentElement!.getBoundingClientRect();
+
+          expect(image.width).toBeCloseTo(cell.width, 0);
+          expect(image.top).toBeCloseTo(cell.top, 0);
+          expect(image.bottom).toBeCloseTo(caption.top, 0);
+          expect(caption.bottom).toBeCloseTo(cell.bottom, 0);
+        }
+      });
+    }
+  }
+});
+
+describe('a caption over the picture', () => {
+  it('keeps the wash at one darkness behind every line of it', async () => {
+    await render(
+      <div style={{ width: '300px' }}>
+        <PlGallery
+          items={[{ src: blank(300, 300), alt: 'Snow', title: 'Snow', description: 'January' }]}
+          columns={1}
+          caption="overlay"
+        />
+      </div>
+    );
+
+    const title = Array.from(document.querySelectorAll<HTMLElement>('.plass-gallery span')).find(
+      (node) => node.textContent === 'Snow' && node.id !== ''
+    )!;
+    const caption = title.parentElement!;
+    const fade = 24;
+
+    // The wash reaches its full darkness this far below the caption's own top,
+    // and the first line starts no higher than that.
+    expect(getComputedStyle(caption).backgroundImage).toMatch(
+      /calc\((100% - 24px|-24px \+ 100%)\)/
+    );
+    expect(
+      title.getBoundingClientRect().top - caption.getBoundingClientRect().top
+    ).toBeGreaterThanOrEqual(fade);
+  });
+});
+
+describe('the viewer', () => {
+  it('holds a frame open for a picture that has not arrived', async () => {
+    const initial = [window.innerWidth, window.innerHeight] as const;
+
+    await page.viewport(1000, 800);
+
+    // The picture's box the moment it is in the document, before its file is.
+    let first: DOMRect | undefined;
+    const watch = new MutationObserver(() => {
+      first ??= document
+        .querySelector('[role="dialog"] img')
+        ?.parentElement?.getBoundingClientRect();
+    });
+
+    watch.observe(document.body, { childList: true, subtree: true });
+
+    try {
+      const screen = await render(
+        <PlGallery
+          items={[{ src: blank(20, 10), full: blank(300, 150), alt: 'A coast', ratio: 2 }]}
+          preview
+        />
+      );
+
+      await screen.getByRole('button', { name: /A coast/ }).click();
+      // No larger than the picture itself once it is there. The frame is asked and
+      // not the picture, which has its size a moment before it says it has loaded.
+      await expect
+        .poll(
+          () =>
+            document.querySelector('[role="dialog"] img')?.parentElement?.getBoundingClientRect()
+              .width
+        )
+        .toBe(300);
+
+      // As wide as 90% of the window, in the shape the item says it is.
+      expect(first!.width).toBeCloseTo(900, 0);
+      expect(first!.height).toBeCloseTo(450, 0);
+    } finally {
+      watch.disconnect();
+      await page.viewport(...initial);
+    }
+  });
+});

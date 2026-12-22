@@ -25,27 +25,63 @@ export interface PlGalleryViewerProps {
 }
 
 /**
- * The frame a picture on its side is opened in.
- *
- * A turned picture is laid out at its frame's height by its width and turned
- * into place, out of the flow, so it holds nothing open: without a frame of its
- * own the centred viewer would shrink it to nothing. The frame is the turned
- * shape where the item's ratio says what that is, capped at the width and the
- * height an upright picture is allowed, and a square under the same caps where
- * it does not, which `contain` fills whatever arrives.
+ * The frame a picture is opened in: the shape it is shown at where the item's
+ * ratio says what that is, and a square where it does not, as large as the
+ * width and the height a picture is allowed.
  */
-function turnedFrame(item: PlGalleryItem): React.CSSProperties {
+function frameOf(item: PlGalleryItem): React.CSSProperties {
   if (item.ratio === undefined) {
-    return { aspectRatio: '1', width: 'min(90vw, 80vh)', containerType: 'size' };
+    return { aspectRatio: '1', width: 'min(90vw, 80vh)' };
   }
 
   const shown = shownRatio(ratioOf(item.ratio, 1), item.rotate);
 
-  return {
-    aspectRatio: String(shown),
-    width: `min(90vw, calc(80vh * ${shown}))`,
-    containerType: 'size'
-  };
+  return { aspectRatio: String(shown), width: `min(90vw, calc(80vh * ${shown}))` };
+}
+
+/**
+ * The picture the viewer is open on.
+ *
+ * An upright picture sizes its own box, and until its file has arrived it has
+ * no size: the viewer closed in on nothing, with one arrow on top of the other,
+ * at every step to a picture the browser did not have yet. So it is given the
+ * frame it is likely to fill, and gives it up once it has a size of its own.
+ *
+ * A turned picture keeps the frame. It is laid out at the frame's height by its
+ * width and turned into place, out of the flow, so it never holds a box open.
+ */
+function OpenPicture({ item }: { item: PlGalleryItem }) {
+  const [settled, setSettled] = React.useState(false);
+  const picture = React.useRef<HTMLImageElement>(null);
+  const turned = isTurned(item.rotate);
+  const framed = turned || !settled;
+
+  // A file the browser already holds is complete as it mounts, so the frame is
+  // gone again before it was painted.
+  React.useLayoutEffect(() => {
+    if (picture.current?.complete) {
+      setSettled(true);
+    }
+  }, []);
+
+  return (
+    <span
+      className={cx('relative', framed ? 'flex items-center justify-center' : 'block')}
+      style={framed ? { ...frameOf(item), containerType: turned ? 'size' : undefined } : undefined}
+    >
+      <img
+        ref={picture}
+        src={item.full ?? item.src}
+        alt={item.alt}
+        className={cx('block object-contain', turned ? '' : 'max-h-[80vh] max-w-[90vw] shrink-0')}
+        // Turned and mirrored the way its tile is, so the picture opens the way
+        // it was shown.
+        style={poseStyle(quartersOf(item.rotate ?? 0), item.flip ?? 'none') ?? undefined}
+        onLoad={() => setSettled(true)}
+        onError={() => setSettled(true)}
+      />
+    </span>
+  );
 }
 
 /**
@@ -148,27 +184,9 @@ export function PlGalleryViewer({
       <div className="flex max-w-[90vw] flex-col gap-3">
         <div className="relative flex items-center justify-center">
           {current ? (
-            <span
-              // Keyed on the picture, so moving to the next one starts its own
-              // load rather than showing the previous file under a new caption.
-              key={current.id ?? current.src}
-              className="relative block"
-              style={isTurned(current.rotate) ? turnedFrame(current) : undefined}
-            >
-              <img
-                src={current.full ?? current.src}
-                alt={current.alt}
-                className={cx(
-                  'block object-contain',
-                  isTurned(current.rotate) ? '' : 'max-h-[80vh] max-w-[90vw]'
-                )}
-                // Turned and mirrored the way its tile is, so the picture opens
-                // the way it was shown.
-                style={
-                  poseStyle(quartersOf(current.rotate ?? 0), current.flip ?? 'none') ?? undefined
-                }
-              />
-            </span>
+            // Keyed on the picture, so moving to the next one starts its own
+            // load rather than showing the previous file under a new caption.
+            <OpenPicture key={current.id ?? current.src} item={current} />
           ) : null}
 
           {items.length > 1 ? (

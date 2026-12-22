@@ -225,6 +225,73 @@ const PlGalleryViewer = /* @__PURE__ */ lazyPart(() =>
   import('./PlGalleryViewer.js').then((module) => module.PlGalleryViewer)
 );
 
+/** What the gallery asks its viewer for. */
+interface GalleryViewerHandle {
+  open: (index: number) => void;
+}
+
+interface GalleryViewerHostProps {
+  items: readonly PlGalleryItem[];
+  size: PlassSize;
+  color: PlassColor;
+  label: string;
+  itemLabel: (index: number, total: number) => string;
+}
+
+/**
+ * Which picture is open.
+ *
+ * Held here rather than in the gallery, so a step through the viewer renders
+ * the viewer and not every tile on the wall behind it.
+ */
+const GalleryViewerHost = /* @__PURE__ */ React.forwardRef<
+  GalleryViewerHandle,
+  GalleryViewerHostProps
+>(function GalleryViewerHost({ items, ...props }, ref) {
+  const [openAt, setOpenAt] = React.useState<number | null>(null);
+  // Whether the viewer has been opened yet. It stays mounted once it has, so
+  // closing it still runs the overlay's exit.
+  const [viewed, setViewed] = React.useState(false);
+
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      open: (index) => {
+        setViewed(true);
+        setOpenAt(index);
+      }
+    }),
+    []
+  );
+
+  // A set can lose pictures while one of them is open. The viewer goes to the
+  // last one left, and closes when there is none.
+  if (openAt !== null && openAt >= items.length) {
+    setOpenAt(items.length === 0 ? null : items.length - 1);
+  }
+
+  // Nothing until the first open, so a server's markup has no boundary to give
+  // up on and the page does not fetch a viewer nobody asked for.
+  if (!viewed) {
+    return null;
+  }
+
+  return (
+    <React.Suspense fallback={null}>
+      <PlGalleryViewer
+        items={items}
+        index={openAt}
+        onIndexChange={setOpenAt}
+        onUnavailable={() => {
+          setOpenAt(null);
+          setViewed(false);
+        }}
+        {...props}
+      />
+    </React.Suspense>
+  );
+});
+
 /** The default, which is also the shape most photograph grids end up. */
 const defaultColumns: PlassResponsive<number> = { xs: 2, sm: 3, lg: 4 };
 
@@ -269,9 +336,14 @@ const pictureHoverClasses: Record<PlGalleryHover, string> = {
   zoom: 'group-hover/tile:[&_img]:[transform:scale(1.06)] group-focus-visible/tile:[&_img]:[transform:scale(1.06)]'
 };
 
-/** The wash a caption is written on, so the words survive a pale photograph. */
+/**
+ * The wash a caption is written on, so the words survive a pale photograph.
+ *
+ * It is one darkness behind the words and fades out above them. Faded across
+ * the whole caption, it had little left by the first line, which is the title.
+ */
 const captionScrimClasses =
-  '[background:linear-gradient(to_top,color-mix(in_oklab,#000_72%,transparent),transparent)]';
+  'pt-6 [background:linear-gradient(to_top,color-mix(in_oklab,#000_72%,transparent)_calc(100%-1.5rem),transparent)]';
 
 /**
  * A set of pictures, arranged.
@@ -325,10 +397,7 @@ export const PlGallery = /* @__PURE__ */ React.forwardRef<HTMLUListElement, PlGa
     const where = itemLabel ?? labels.galleryItem;
     const baseId = React.useId();
 
-    const [openAt, setOpenAt] = React.useState<number | null>(null);
-    // Whether the viewer has been opened yet. It stays mounted once it has, so
-    // closing it still runs the overlay's exit.
-    const [viewed, setViewed] = React.useState(false);
+    const viewer = React.useRef<GalleryViewerHandle>(null);
 
     const lanes = withBaseline(columns ?? defaultColumns, 2);
 
@@ -338,14 +407,14 @@ export const PlGallery = /* @__PURE__ */ React.forwardRef<HTMLUListElement, PlGa
         : (toLength(gap as number | string) ?? gapValues.md);
     const radius = rounded ? radiusClasses[size] : '';
     const fallbackRatio = ratioOf(ratio, 1);
+    // The layouts that decide how tall a tile is. The tile and its button are
+    // columns, so the picture takes what a caption below it leaves of the cell.
+    const celled = layout === 'quilted' || layout === 'justified';
 
     const choose = (index: number) => {
       onItemSelect?.(items[index], index);
 
-      if (preview) {
-        setViewed(true);
-        setOpenAt(index);
-      }
+      viewer.current?.open(index);
     };
 
     // `laned` is a masonry tile, which spans `--p-lane-span` row tracks at
@@ -415,7 +484,7 @@ export const PlGallery = /* @__PURE__ */ React.forwardRef<HTMLUListElement, PlGa
             'min-w-0',
             over
               ? cx(
-                  'pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-2.5 text-white',
+                  'pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 px-2.5 pb-2.5 text-white',
                   captionScrimClasses,
                   caption === 'hover'
                     ? cx(
@@ -479,7 +548,7 @@ export const PlGallery = /* @__PURE__ */ React.forwardRef<HTMLUListElement, PlGa
           className={cx(
             'relative block overflow-hidden',
             radius,
-            layout === 'quilted' || layout === 'justified' ? 'size-full' : '',
+            celled ? 'size-full' : '',
             '[transition:box-shadow_var(--plass-duration)_var(--plass-ease)]',
             frameHoverClasses[hover],
             pictureHoverClasses[hover],
@@ -507,7 +576,7 @@ export const PlGallery = /* @__PURE__ */ React.forwardRef<HTMLUListElement, PlGa
           key={item.id ?? item.src}
           className={cx(
             'group/tile relative m-0 min-w-0 list-none',
-            layout === 'justified' ? 'flex flex-col' : laned ? 'grid' : '',
+            celled ? 'flex flex-col' : laned ? 'grid' : '',
             classNames?.item
           )}
           style={tileStyle}
@@ -516,17 +585,17 @@ export const PlGallery = /* @__PURE__ */ React.forwardRef<HTMLUListElement, PlGa
             <button
               type="button"
               // The picture's own words, plus where it sits: a reader tabbing a
-              // wall of thumbnails is told which one of how many they are on.
-              aria-label={`${item.alt} — ${where(index + 1, items.length)}`}
+              // wall of thumbnails is told which one of how many they are on. A
+              // picture with no words of its own is named by its place alone.
+              aria-label={[item.alt, where(index + 1, items.length)].filter(Boolean).join(' — ')}
               aria-describedby={describedBy}
               className={cx(
-                laned ? 'grid' : 'block',
-                'w-full bg-transparent p-0 text-start',
+                laned ? 'grid' : celled ? 'flex flex-1 flex-col' : 'block',
+                'min-h-0 w-full bg-transparent p-0 text-start',
                 preview ? 'cursor-zoom-in' : 'cursor-pointer',
                 focusRingClasses,
                 transitionClasses,
-                radius,
-                layout === 'justified' ? 'flex-1' : ''
+                radius
               )}
               style={
                 laned
@@ -641,25 +710,15 @@ export const PlGallery = /* @__PURE__ */ React.forwardRef<HTMLUListElement, PlGa
           {children}
         </ul>
 
-        {/* Nothing until the first open, so a server's markup has no boundary
-            to give up on and the page does not fetch a viewer nobody asked
-            for. */}
-        {preview && viewed ? (
-          <React.Suspense fallback={null}>
-            <PlGalleryViewer
-              items={items}
-              index={openAt}
-              onIndexChange={setOpenAt}
-              onUnavailable={() => {
-                setOpenAt(null);
-                setViewed(false);
-              }}
-              size={size}
-              color={color}
-              label={name}
-              itemLabel={where}
-            />
-          </React.Suspense>
+        {preview ? (
+          <GalleryViewerHost
+            ref={viewer}
+            items={items}
+            size={size}
+            color={color}
+            label={name}
+            itemLabel={where}
+          />
         ) : null}
       </>
     );

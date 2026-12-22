@@ -2,6 +2,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -165,7 +166,10 @@ const Map<PlassSize, double> _gapValues = <PlassSize, double>{
 };
 
 /// The wash a caption is written on, so the words survive a pale photograph.
-const List<Color> _scrim = <Color>[Color(0xB8000000), Color(0x00000000)];
+const Color _scrim = Color(0xB8000000);
+
+/// How far above the words the wash fades out.
+const double _scrimFade = 24;
 
 /// A set of pictures, arranged.
 ///
@@ -285,7 +289,28 @@ class PlGallery extends StatefulWidget {
 }
 
 class _PlGalleryState extends State<PlGallery> {
-  int? _openAt;
+  /// Which picture is open. A notifier rather than a field, so a step through
+  /// the viewer builds the viewer and not every tile on the wall behind it.
+  final ValueNotifier<int?> _openAt = ValueNotifier<int?>(null);
+
+  @override
+  void didUpdateWidget(PlGallery old) {
+    super.didUpdateWidget(old);
+
+    final int? open = _openAt.value;
+
+    // A set can lose pictures while one of them is open. The viewer goes to
+    // the last one left, and closes when there is none.
+    if (open != null && open >= widget.items.length) {
+      _openAt.value = widget.items.isEmpty ? null : widget.items.length - 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _openAt.dispose();
+    super.dispose();
+  }
 
   PlassSize get _size => widget.size ?? PlassTheme.sizeOf(context) ?? PlassSize.md;
   PlassColor get _color => widget.color ?? PlassTheme.colorOf(context) ?? PlassColor.primary;
@@ -306,7 +331,7 @@ class _PlGalleryState extends State<PlGallery> {
     widget.onItemSelected?.call(widget.items[index], index);
 
     if (widget.preview) {
-      setState(() => _openAt = index);
+      _openAt.value = index;
     }
   }
 
@@ -353,16 +378,19 @@ class _PlGalleryState extends State<PlGallery> {
         children: <Widget>[
           board,
           if (widget.preview)
-            _Viewer(
-              items: widget.items,
-              index: _openAt,
-              onIndexChanged: (int? next) => setState(() => _openAt = next),
-              size: size,
-              color: _color,
-              label: widget.semanticLabel ?? labels.gallery,
-              previousLabel: labels.previous,
-              nextLabel: labels.next,
-              itemLabel: _where,
+            ValueListenableBuilder<int?>(
+              valueListenable: _openAt,
+              builder: (BuildContext context, int? open, Widget? _) => _Viewer(
+                items: widget.items,
+                index: open,
+                onIndexChanged: (int? next) => _openAt.value = next,
+                size: size,
+                color: _color,
+                label: widget.semanticLabel ?? labels.gallery,
+                previousLabel: labels.previous,
+                nextLabel: labels.next,
+                itemLabel: _where,
+              ),
             ),
         ],
       ),
@@ -672,7 +700,11 @@ class _PlGalleryState extends State<PlGallery> {
 
     return Semantics(
       button: true,
-      label: '${item.semanticLabel} — ${_where(index + 1, widget.items.length)}',
+      // A picture with no words of its own is named by its place alone.
+      label: <String>[
+        if (item.semanticLabel.isNotEmpty) item.semanticLabel,
+        _where(index + 1, widget.items.length),
+      ].join(' — '),
       // The caption is drawn inside the tile, whose own semantics are left
       // out below, so the words it shows are said here instead.
       hint: shown ? <String?>[item.title, item.description].nonNulls.join('\n') : null,
@@ -745,17 +777,33 @@ class _PlGalleryState extends State<PlGallery> {
       return Padding(padding: const EdgeInsets.only(top: 6), child: words);
     }
 
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          colors: _scrim,
-        ),
-      ),
-      child: Padding(padding: const EdgeInsets.all(10), child: words),
+    return CustomPaint(
+      painter: const _ScrimPainter(),
+      child: Padding(padding: const EdgeInsets.fromLTRB(10, _scrimFade, 10, 10), child: words),
     );
   }
+}
+
+/// The wash behind a caption: one darkness behind the words, faded out above
+/// them. Faded across the whole caption, it had little left by the first line,
+/// which is the title.
+class _ScrimPainter extends CustomPainter {
+  const _ScrimPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = ui.Gradient.linear(Offset.zero, const Offset(0, _scrimFade), <Color>[
+          _scrim.withValues(alpha: 0),
+          _scrim,
+        ]),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ScrimPainter oldDelegate) => false;
 }
 
 /* ---------------------------------------------------------------------------
@@ -1069,7 +1117,14 @@ class _Viewer extends StatelessWidget {
     return true;
   }
 
-  /// [child] turned and mirrored the way [item] asks, as its tile is.
+  /// The shape held open for [item] until its file arrives: its own, or a
+  /// square where it has none.
+  double _shapeOf(PlGalleryItem item) {
+    final double? own = item.ratio;
+
+    return own != null && own > 0 ? own : 1;
+  }
+
   /// The picture [item] opens as, decoded to fit the viewer's caps.
   ImageProvider<Object> _sized(BuildContext context, PlGalleryItem item) {
     final Size screen = MediaQuery.sizeOf(context);
@@ -1086,6 +1141,7 @@ class _Viewer extends StatelessWidget {
     );
   }
 
+  /// [child] turned and mirrored the way [item] asks, as its tile is.
   Widget _pose(PlGalleryItem item, Widget child) {
     return posed(
       child,
@@ -1163,6 +1219,14 @@ class _Viewer extends StatelessWidget {
                                 image: _sized(context, current),
                                 semanticLabel: current.semanticLabel,
                                 fit: BoxFit.contain,
+                                // A picture with no file yet has no size, and
+                                // the viewer closed in on nothing at every step
+                                // to one, with one arrow on top of the other.
+                                frameBuilder:
+                                    (BuildContext context, Widget child, int? frame, bool _) =>
+                                        frame == null
+                                        ? AspectRatio(aspectRatio: _shapeOf(current), child: child)
+                                        : child,
                               ),
                             ),
                           ),

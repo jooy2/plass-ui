@@ -227,6 +227,8 @@ Opens the picture full size, with the rest of the set an arrow key away. It is n
 { src: '/thumb/harbour.jpg', full: '/full/harbour.jpg', alt: 'A harbour at dusk' }
 ```
 
+Until the open picture's file has arrived, the viewer holds a frame in the shape of the item's `ratio`, or a square one without it. If `items` loses the picture that is open, the viewer goes to the last one left, and it closes when there is none.
+
 ::: fw react
 
 The viewer is behind a `React.lazy`, so a wall of thumbnails costs nothing for a lightbox nobody opened. It is fetched the first time a reader points at, focuses or touches a tile. The same bargain [`PlImage`](image) makes with the same prop. If the viewer cannot be fetched, even on a second try, it does not open and nothing is thrown, and the next press on a tile asks for it again.
@@ -242,7 +244,7 @@ Each tile decodes its picture at the size of the tile, as [`PlImage`](image) doe
 ## Accessibility
 
 - A real `role="list"` with a name, and one `role="listitem"` per picture.
-- A tile is only a button when something happens when it is pressed. Its name is **the picture's own words plus where it sits**: "A harbour at dusk — 1 of 6", so a reader tabbing a wall of thumbnails is told which one of how many they are on.
+- A tile is only a button when something happens when it is pressed. Its name is **the picture's own words plus where it sits**: "A harbour at dusk — 1 of 6", so a reader tabbing a wall of thumbnails is told which one of how many they are on. A picture with an empty <Fw react="alt" flutter="semanticLabel" code /> is named by its place alone.
 - When a pressable tile draws a caption, its `title` and `description` describe the button through <Fw react="aria-describedby" flutter="hint" code />, and the name stays as it is. A `hover` caption is read before the pointer has shown it, and a tile whose caption is `none` has nothing to read.
 - The part that says where the tile sits comes from the label pack's `galleryItem`, so a translated page reads it in its own language, and `itemLabel` changes it for one gallery. Both are callbacks rather than strings with slots, because the word order differs between languages.
 - The viewer's arrow keys are bound on the sheet rather than on its buttons: the focus is wherever the reader last put it, and a key that only worked from one place is a key that looks broken everywhere else.

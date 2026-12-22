@@ -43,6 +43,11 @@
 - **A popup opens above its field when a soft keyboard leaves no room under it.** The list of a `PlCombobox` in the lower half of a phone opened behind the keyboard its own field had brought up. Every popup now counts the keyboard as the edge of the screen: a select, the pickers, a menu, a popover, a tooltip and a hover card.
 - **A `PlCommandPalette` stands above a soft keyboard.** Its field takes the focus as it opens, so on a phone the keyboard came up over the list. The list now ends where the keyboard starts and scrolls in what is left.
 - **`PlAnchor`, `PlBreadcrumb`, `PlPagination`, `PlBottomNavigation` and `PlFloatingBottomNavigation` are navigation landmarks.** They were named groups, which a screen reader's list of landmarks leaves out. `PlNavigationMenu` was one already, and the React build draws a `<nav>` for all of them.
+- **The viewer of a `PlGallery` keeps its place while a picture loads.** With no size yet, the picture took none, and the two arrows met in the middle. It holds a frame in the shape of the item's `ratio`, or a square one.
+- **The viewer of a `PlGallery` follows a set that gets shorter.** It threw a `RangeError` when the open picture was taken out of `items`. It goes to the last picture left, and closes when there is none.
+- **A `PlGallery` caption over a pale picture can be read.** The wash faded out from the bottom of the caption up, so there was little of it behind the title. It is one darkness behind the words and fades out above them.
+- **A `PlGallery` tile with an empty `semanticLabel` is named by its place alone.** Its name started with a dash.
+- **A step through the viewer of a `PlGallery` no longer builds every tile behind it.**
 
 ## 1.10.1 (2026-11-26)
 
