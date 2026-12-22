@@ -387,4 +387,32 @@ describe('PlCalendar', () => {
       expect(document.querySelector<HTMLElement>('.cal')!.style.width).toBe('300px');
     });
   });
+
+  describe('a value set from outside', () => {
+    it('takes the grid to its month', async () => {
+      const screen = await render(
+        <PlCalendar locale="en-GB" value={JULY_27} onValueChange={() => {}} />
+      );
+
+      await expect.element(screen.getByRole('grid', { name: /July/ })).toBeInTheDocument();
+
+      await screen.rerender(
+        <PlCalendar locale="en-GB" value={new Date(2026, 10, 3)} onValueChange={() => {}} />
+      );
+      await expect.element(screen.getByRole('grid', { name: /November/ })).toBeInTheDocument();
+    });
+
+    it('leaves the month alone when the day is the one it had', async () => {
+      const calendar = () => (
+        <PlCalendar locale="en-GB" value={new Date(2026, 6, 27)} onValueChange={() => {}} />
+      );
+      const screen = await render(calendar());
+
+      await screen.getByRole('button', { name: 'Next month' }).click();
+      await expect.element(screen.getByRole('grid', { name: /August/ })).toBeInTheDocument();
+
+      await screen.rerender(calendar());
+      await expect.element(screen.getByRole('grid', { name: /August/ })).toBeInTheDocument();
+    });
+  });
 });

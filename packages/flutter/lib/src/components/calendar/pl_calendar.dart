@@ -180,6 +180,19 @@ class _PlCalendarState extends State<PlCalendar> {
   PlassWeekday get _weekStart =>
       widget.weekStartsOn ?? PlassTheme.defaultsOf(context).weekStartsOn ?? _names.firstDayOfWeek;
 
+  @override
+  void didUpdateWidget(PlCalendar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    final DateTime? value = widget.value;
+
+    // A value set from outside takes the grid to its month, as a press does: a
+    // day chosen in a month that is not on screen is one nobody can see.
+    if (value != null && !isSameDay(value, oldWidget.value)) {
+      _ownMonth = startOfMonth(value);
+    }
+  }
+
   void _setMonth(DateTime next) {
     if (widget.month == null) {
       setState(() => _ownMonth = next);

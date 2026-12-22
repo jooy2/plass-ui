@@ -216,6 +216,19 @@ export const PlCalendar = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCal
       setUncontrolledMonth((current) => (isSameMonth(current, local) ? current : local));
     }, [timeZone]);
 
+    // A value set from outside takes the grid to its month, as a press does: a
+    // day chosen in a month that is not on screen is one nobody can see.
+    const chosenDay = isValidDate(value) ? startOfDay(value).getTime() : null;
+    const [shownDay, setShownDay] = React.useState(chosenDay);
+
+    if (chosenDay !== shownDay) {
+      setShownDay(chosenDay);
+
+      if (chosenDay !== null) {
+        setUncontrolledMonth(startOfMonth(new Date(chosenDay)));
+      }
+    }
+
     const setMonth = (next: Date) => {
       if (monthProp === undefined) {
         setUncontrolledMonth(next);

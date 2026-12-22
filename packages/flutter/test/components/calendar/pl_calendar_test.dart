@@ -751,5 +751,29 @@ void main() {
         handle.dispose();
       });
     });
+
+    group('a value set from outside', () {
+      testWidgets('takes the grid to its month', (WidgetTester tester) async {
+        await _pump(tester, PlCalendar(value: july27, onChanged: (DateTime? _) {}));
+        expect(find.text('July'), findsOneWidget);
+
+        await _pump(tester, PlCalendar(value: DateTime(2026, 11, 3), onChanged: (DateTime? _) {}));
+        expect(find.text('November'), findsOneWidget);
+      });
+
+      testWidgets('leaves the month alone when the day is the one it had', (
+        WidgetTester tester,
+      ) async {
+        await _pump(tester, PlCalendar(value: july27, onChanged: (DateTime? _) {}));
+        await tester.tap(find.bySemanticsLabel('Next month'));
+        await tester.pumpAndSettle();
+
+        await _pump(
+          tester,
+          PlCalendar(value: DateTime(2026, 7, 27, 8), onChanged: (DateTime? _) {}),
+        );
+        expect(find.text('August'), findsOneWidget);
+      });
+    });
   });
 }

@@ -132,7 +132,7 @@ const [month, setMonth] = useState(startOfMonth(new Date()));
 <PlCalendar month={month} onMonthChange={setMonth} value={day} onValueChange={setDay} />;
 ```
 
-Uncontrolled, the month follows the value: choosing a day out of a trailing week moves the grid to that day's month, because a selection in a month that is no longer on screen is one nobody can see.
+Uncontrolled, the month follows the value: choosing a day out of a trailing week moves the grid to that day's month, because a selection in a month that is no longer on screen is one nobody can see. A `value` set from outside moves it the same way.
 
 ### In a form
 

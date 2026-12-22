@@ -132,7 +132,7 @@ const [month, setMonth] = useState(startOfMonth(new Date()));
 <PlCalendar month={month} onMonthChange={setMonth} value={day} onValueChange={setDay} />;
 ```
 
-제어하지 않으면 달은 값을 따라갑니다. 뒤 주의 날을 고르면 grid가 그 날의 달로 옮겨 갑니다. 화면에 없는 달에서의 선택은 아무도 볼 수 없는 선택이기 때문입니다.
+제어하지 않으면 달은 값을 따라갑니다. 뒤 주의 날을 고르면 grid가 그 날의 달로 옮겨 갑니다. 화면에 없는 달에서의 선택은 아무도 볼 수 없는 선택이기 때문입니다. 밖에서 바꾼 `value`도 똑같이 달을 옮깁니다.
 
 ### 폼 안에서
 
