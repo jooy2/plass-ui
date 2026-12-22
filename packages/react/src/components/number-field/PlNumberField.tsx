@@ -299,6 +299,7 @@ export function PlNumberField({
   style,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
   ...props
 }: PlNumberFieldProps) {
   const defaults = useDefaults();
@@ -473,6 +474,8 @@ export function PlNumberField({
               // names it in a visible label's place, and a caller's
               // `aria-labelledby` outranks both.
               {...controlNaming(ariaLabel, ariaLabelledBy)}
+              // Base UI adds the ids of the field's own messages to it.
+              aria-describedby={ariaDescribedBy}
               // On the input rather than on the stack `...props` lands on: a chord
               // is answered by the thing that has the focus.
               onKeyDown={hotKeyHandler(hotKeys, undefined)}

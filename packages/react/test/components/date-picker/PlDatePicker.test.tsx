@@ -700,4 +700,27 @@ describe('PlDatePicker', () => {
       expect(legend?.querySelector('label')?.getAttribute('for')).toBe(trigger.id);
     });
   });
+
+  it('names its popup by its label, or by an `aria-label`', async () => {
+    const screen = await render(<PlDatePicker label="Departure" defaultOpen />);
+
+    await expect.element(screen.getByRole('dialog', { name: 'Departure' })).toBeInTheDocument();
+
+    await screen.rerender(<PlDatePicker key="named" aria-label="Return" defaultOpen />);
+
+    await expect.element(screen.getByRole('dialog', { name: 'Return' })).toBeInTheDocument();
+  });
+
+  it('is described by what a caller points at as well as by its own words', async () => {
+    const screen = await render(
+      <>
+        <p id="note">Trains stop at midnight</p>
+        <PlDatePicker label="Departure" description="Local time" aria-describedby="note" />
+      </>
+    );
+
+    await expect
+      .element(screen.getByRole('button', { name: /Departure/ }))
+      .toHaveAccessibleDescription('Trains stop at midnight Local time');
+  });
 });

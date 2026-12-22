@@ -44,7 +44,7 @@ PlFilePicker(
 
 ::: fw react
 
-Every native `<div>` attribute passes straight through to the wrapper, except `aria-label` and `aria-labelledby`, which name the browse button. `color`, `defaultValue`, `title` and `children` are excluded because all four are Plass props here.
+Every native `<div>` attribute passes straight through to the wrapper, except `aria-label`, `aria-labelledby` and `aria-describedby`, which go to the browse button. `color`, `defaultValue`, `title` and `children` are excluded because all four are Plass props here.
 
 The wrapper is also the drop area: a file let go anywhere over the field, its label and its messages included, lands in the picker, and a drag event dispatched on the element a `data-testid` finds reaches it. `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop` still reach the caller, after the picker has handled the event.
 

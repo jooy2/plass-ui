@@ -53,7 +53,7 @@ PlSelect<String>(
 
 ::: fw react
 
-네이티브 `<div>` 속성은 field wrapper로 그대로 전달되지만, `id`, `aria-label`, `aria-labelledby`는 trigger에 붙습니다. `color`는 위 표의 `color`와 충돌해서, `defaultValue`는 DOM 속성이 아니라 값으로 쓰기 때문에, `children`은 옵션이 `items`이기 때문에 제외됩니다.
+네이티브 `<div>` 속성은 field wrapper로 그대로 전달되지만, `id`, `aria-label`, `aria-labelledby`, `aria-describedby`는 trigger에 붙습니다. `color`는 위 표의 `color`와 충돌해서, `defaultValue`는 DOM 속성이 아니라 값으로 쓰기 때문에, `children`은 옵션이 `items`이기 때문에 제외됩니다.
 
 `className`은 label과 control, 그 아래 두 줄을 함께 담는 stack에 붙습니다. 그 안쪽 네 부분에 닿는 것이 `classNames`입니다: `label`, `control`(트리거), `description`, `error`.
 

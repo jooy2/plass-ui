@@ -473,6 +473,7 @@ export const PlSelect = /* @__PURE__ */ React.forwardRef(function PlSelect(
     style,
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
+    'aria-describedby': ariaDescribedBy,
     ...props
   }: PlSelectProps<boolean | undefined>,
   ref: React.ForwardedRef<HTMLButtonElement>
@@ -720,6 +721,8 @@ export const PlSelect = /* @__PURE__ */ React.forwardRef(function PlSelect(
             // names it in a visible label's place, and a caller's
             // `aria-labelledby` outranks both.
             {...controlNaming(ariaLabel, ariaLabelledBy)}
+            // Base UI adds the ids of the field's own messages to it.
+            aria-describedby={ariaDescribedBy}
             // On the trigger rather than on the stack `...props` lands on: a chord
             // is answered by the thing that has the focus, and a wrapper would
             // fire for a key pressed on the label beside it.

@@ -49,7 +49,7 @@ PlNumberField(
 
 ::: fw react
 
-Every native `<div>` attribute passes straight through, onto the field's wrapper, except `id`, `aria-label` and `aria-labelledby`, which go to the input. `color`, `defaultValue` and `children` are excluded from the pass-through because all three are Plass props here.
+Every native `<div>` attribute passes straight through, onto the field's wrapper, except `id`, `aria-label`, `aria-labelledby` and `aria-describedby`, which go to the input. `color`, `defaultValue` and `children` are excluded from the pass-through because all three are Plass props here.
 
 A `className` lands on the stack that holds the label, the control and the two lines under it. `classNames` reaches the four parts inside it: `label`, `control` (the shell, steppers included) `description` and `error`.
 

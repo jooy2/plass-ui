@@ -530,4 +530,15 @@ describe('PlTreeSelect', () => {
       }
     });
   });
+
+  it('names its popup and the tree in it as the field is named', async () => {
+    const screen = await render(
+      <>
+        <PlTreeSelect items={items} label="Region" defaultOpen />
+      </>
+    );
+
+    await expect.element(screen.getByRole('dialog', { name: 'Region' })).toBeInTheDocument();
+    await expect.element(screen.getByRole('tree', { name: 'Region' })).toBeInTheDocument();
+  });
 });

@@ -426,6 +426,7 @@ export const PlFilePicker = /* @__PURE__ */ React.forwardRef<HTMLInputElement, P
       onDrop,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
       ...props
     },
     ref
@@ -829,6 +830,7 @@ export const PlFilePicker = /* @__PURE__ */ React.forwardRef<HTMLInputElement, P
               const message = !hasError && failed && !disabled && invalid !== true;
               const describedBy =
                 [
+                  ariaDescribedBy,
                   hasContent(description) || hasError ? descriptionId : null,
                   message ? errorId : null
                 ]

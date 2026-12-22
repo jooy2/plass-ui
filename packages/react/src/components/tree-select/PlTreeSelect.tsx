@@ -6,6 +6,7 @@ import { useLabels } from '../../internal/labels.js';
 import { PickerShell, type PlassPickerShellProps } from '../../internal/picker.js';
 import { cachedSearchText, searchText } from '../../internal/search.js';
 import { cx, metaTextClasses } from '../../internal/styles.js';
+import { textOf } from '../../internal/text.js';
 import { PlTextField } from '../text-field/PlTextField.js';
 import { PlTree, type PlTreeNode } from '../tree/PlTree.js';
 
@@ -369,6 +370,10 @@ export const PlTreeSelect = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, 
               </p>
             ) : (
               <PlTree
+                // The tree is a part of its own inside the popup, and it is named
+                // as the field is.
+                aria-label={shell['aria-label'] ?? (textOf(shell.label) || undefined)}
+                aria-labelledby={shell['aria-labelledby']}
                 items={shown}
                 size={size}
                 color={color}

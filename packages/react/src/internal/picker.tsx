@@ -319,6 +319,7 @@ export function PickerShell({
   triggerRef,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
   ...props
 }: InternalShellProps) {
   const generatedId = React.useId();
@@ -437,7 +438,7 @@ export function PickerShell({
                 // a failure the caller did not force with `invalid`.
                 const message = hasError || (failed && !disabled && invalid !== true);
                 const describedBy =
-                  [description ? descriptionId : null, message ? errorId : null]
+                  [ariaDescribedBy, description ? descriptionId : null, message ? errorId : null]
                     .filter(Boolean)
                     .join(' ') || undefined;
 
@@ -543,6 +544,8 @@ export function PickerShell({
             align="start"
           >
             <Popover.Popup
+              // A dialog has to have a name, and this one is the field's own.
+              aria-labelledby={nameFrom}
               // Base UI is told to leave the focus alone so the calendar can take
               // it into the grid itself. Its own move would land on the popup
               // element and run *after* the grid's, undoing it.

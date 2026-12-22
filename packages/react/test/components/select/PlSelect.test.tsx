@@ -1132,4 +1132,17 @@ describe('PlSelect', () => {
         .toBeInTheDocument();
     });
   });
+
+  it('is described by what a caller points at as well as by its own words', async () => {
+    const screen = await render(
+      <>
+        <p id="note">Sent to the courier</p>
+        <PlSelect items={items} label="City" description="Nearest one" aria-describedby="note" />
+      </>
+    );
+
+    await expect
+      .element(screen.getByRole('combobox', { name: 'City' }))
+      .toHaveAccessibleDescription('Sent to the courier Nearest one');
+  });
 });

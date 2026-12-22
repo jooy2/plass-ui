@@ -254,4 +254,17 @@ describe('PlNumberField', () => {
       );
     });
   });
+
+  it('is described by what a caller points at as well as by its own words', async () => {
+    const screen = await render(
+      <>
+        <p id="note">Sent to the courier</p>
+        <PlNumberField label="City" description="Nearest one" aria-describedby="note" />
+      </>
+    );
+
+    await expect
+      .element(screen.getByRole('textbox', { name: 'City' }))
+      .toHaveAccessibleDescription('Sent to the courier Nearest one');
+  });
 });

@@ -864,4 +864,17 @@ describe('PlFilePicker', () => {
       }
     });
   });
+
+  it('is described by what a caller points at as well as by its own words', async () => {
+    const screen = await render(
+      <>
+        <p id="note">Sent to the courier</p>
+        <PlFilePicker label="City" description="Nearest one" aria-describedby="note" />
+      </>
+    );
+
+    await expect
+      .element(screen.getByRole('button', { name: /City/ }))
+      .toHaveAccessibleDescription('Sent to the courier Nearest one');
+  });
 });
