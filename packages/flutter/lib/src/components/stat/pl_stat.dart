@@ -144,8 +144,12 @@ class PlStat extends StatelessWidget {
     final family = tokens.family(color);
     final space = density == PlassDensity.compact ? 2.0 : stackGap[size]!;
 
+    // Growth from nothing is a division by zero. That is no percentage at all,
+    // so it is read as no change given rather than as `NaN%` or `+Infinity%`.
+    final change = this.change != null && this.change!.isFinite ? this.change : null;
+
     // Read at the decimal it is written at, so `0%` never carries an arrow.
-    final rounded = change == null ? null : _roundChange(change!);
+    final rounded = change == null ? null : _roundChange(change);
     final moved = rounded != null && rounded != 0;
     final up = (rounded ?? 0) > 0;
     // Good news rather than a positive number. The two are the same thing for

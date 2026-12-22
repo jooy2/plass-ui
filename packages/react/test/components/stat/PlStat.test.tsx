@@ -155,6 +155,27 @@ describe('PlStat', () => {
     });
   });
 
+  describe('a change that is no number', () => {
+    it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+      'reads %s as no change given',
+      async (amount) => {
+        await render(<PlStat value="12" change={amount} className="stat-under-test" />);
+
+        expect(change()).toBeNull();
+        expect(box('stat-under-test').textContent).toBe('12');
+      }
+    );
+
+    it('still writes the words a caller gave for it, without an arrow', async () => {
+      const screen = await render(
+        <PlStat value="12" change={5 / 0} changeLabel="New" className="stat-under-test" />
+      );
+
+      await expect.element(screen.getByText('New')).toBeInTheDocument();
+      expect(box('stat-under-test').querySelector('svg')).toBeNull();
+    });
+  });
+
   describe('caller styling', () => {
     it('keeps a caller-supplied class alongside its own', async () => {
       await render(<PlStat value="12" className="my-own-class" />);

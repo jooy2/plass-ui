@@ -128,7 +128,7 @@ export const PlStat = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlStatPro
     value,
     description,
     icon,
-    change,
+    change: changeProp,
     changeLabel,
     improvesWhen = 'up',
     loading = false,
@@ -146,6 +146,10 @@ export const PlStat = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlStatPro
   const size = sizeProp ?? defaults.size ?? 'md';
   const color = colorProp ?? defaults.color ?? 'primary';
   const density = densityProp ?? defaults.density ?? 'default';
+
+  // Growth from nothing is a division by zero. That is no percentage at all, so
+  // it is read as no change given rather than as "NaN%" or "+Infinity%".
+  const change = Number.isFinite(changeProp) ? changeProp : undefined;
 
   // Read at the decimal it is written at, so `0%` never carries an arrow.
   const rounded = change === undefined ? undefined : roundChange(change);

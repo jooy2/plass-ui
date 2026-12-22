@@ -156,5 +156,15 @@ void main() {
         expect(find.byType(DecoratedBox), findsNothing);
       });
     });
+
+    testWidgets('reads a change that is no number as no change given', (WidgetTester tester) async {
+      for (final double change in <double>[double.nan, double.infinity, double.negativeInfinity]) {
+        await _pump(tester, PlStat(value: const Text('12'), change: change));
+
+        expect(tester.widgetList<Text>(find.byType(Text)).map((Text text) => text.data), <String>[
+          '12',
+        ]);
+      }
+    });
   });
 }
