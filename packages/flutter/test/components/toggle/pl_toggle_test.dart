@@ -415,10 +415,55 @@ void main() {
 
         expect(tester.getSize(find.byType(PlToggle)).height, 48);
       });
+
+      testWidgets('opts out of a disabled PlButtonGroup', (WidgetTester tester) async {
+        final List<bool> seen = <bool>[];
+
+        await tester.pumpWidget(
+          host(
+            PlButtonGroup(
+              disabled: true,
+              children: <Widget>[
+                PlToggle(disabled: false, onPressedChanged: seen.add, child: const Text('Bold')),
+              ],
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Bold'));
+        await tester.pumpAndSettle();
+
+        expect(seen, <bool>[true]);
+      });
     });
   });
 
   group('PlToggleGroup', () {
+    testWidgets('turns every member off, one that says otherwise included', (
+      WidgetTester tester,
+    ) async {
+      final List<List<String>> seen = <List<String>>[];
+
+      await tester.pumpWidget(
+        host(
+          PlToggleGroup(
+            disabled: true,
+            onValueChanged: seen.add,
+            children: const <Widget>[
+              PlToggle(value: 'left', child: Text('Left')),
+              PlToggle(value: 'center', disabled: false, child: Text('Center')),
+            ],
+          ),
+          width: 400,
+        ),
+      );
+
+      await tester.tap(find.text('Center'));
+      await tester.pumpAndSettle();
+
+      expect(seen, isEmpty);
+    });
+
     testWidgets('turns the last one off when a second goes on', (WidgetTester tester) async {
       final List<List<String>> seen = <List<String>>[];
 

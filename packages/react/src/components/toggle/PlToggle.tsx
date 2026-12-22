@@ -234,7 +234,9 @@ export const PlToggle = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, PlTo
     ref
   ) {
     // A `PlToggleGroup` and a `PlButtonGroup` publish the same context, so a
-    // toggle picks up the set it is in either way. Its own prop still wins.
+    // toggle picks up the set it is in either way. Its own prop still wins,
+    // except over the `disabled` of a `PlToggleGroup`, which Base UI applies to
+    // every member: a toggle that opted out would look live and not answer.
     const defaults = useDefaults();
     const group = React.useContext(ButtonGroupContext);
     const variant = variantProp ?? group?.variant ?? 'glass';
@@ -242,7 +244,9 @@ export const PlToggle = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, PlTo
     const color = colorProp ?? group?.color ?? defaults.color ?? 'primary';
     const density = densityProp ?? group?.density ?? defaults.density ?? 'default';
     const elevation = elevationProp ?? group?.elevation ?? 0;
-    const disabled = useDisabled(disabledProp ?? group?.disabled);
+    const disabled = useDisabled(
+      group?.set ? disabledProp || group.disabled : (disabledProp ?? group?.disabled)
+    );
 
     const iconOnly = !hasContent(children);
 

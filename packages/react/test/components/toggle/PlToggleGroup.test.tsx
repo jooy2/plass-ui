@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { PlToggle, PlToggleGroup } from 'plass-ui';
+import { PlButtonGroup, PlToggle, PlToggleGroup } from 'plass-ui';
 
 describe('PlToggleGroup', () => {
   describe('the set', () => {
@@ -80,6 +80,33 @@ describe('PlToggleGroup', () => {
       for (const toggle of screen.getByRole('button').elements()) {
         expect(toggle).toBeDisabled();
       }
+    });
+  });
+
+  describe('a toggle that opts out of `disabled`', () => {
+    it('is off with the rest of a disabled set, and looks it', async () => {
+      const screen = await render(
+        <PlToggleGroup disabled>
+          <PlToggle value="bold">Bold</PlToggle>
+          <PlToggle value="italic" disabled={false}>
+            Italic
+          </PlToggle>
+        </PlToggleGroup>
+      );
+      const [bold, italic] = screen.getByRole('button').elements();
+
+      expect(italic).toBeDisabled();
+      expect(italic.className).toBe(bold.className);
+    });
+
+    it('still answers in a disabled PlButtonGroup', async () => {
+      const screen = await render(
+        <PlButtonGroup disabled>
+          <PlToggle disabled={false}>Bold</PlToggle>
+        </PlButtonGroup>
+      );
+
+      await expect.element(screen.getByRole('button')).toBeEnabled();
     });
   });
 

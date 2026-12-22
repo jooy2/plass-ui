@@ -151,8 +151,12 @@ class _PlToggleState extends State<PlToggle> {
     final PlassDensity density =
         widget.density ?? group?.density ?? PlassTheme.densityOf(context) ?? PlassDensity.standard;
     final PlassElevation elevation = widget.elevation ?? group?.elevation ?? 0;
+    // A disabled [PlToggleGroup] is off as a whole, whatever a member says. In a
+    // [PlButtonGroup] a member's own `disabled` still wins.
     final bool disabled =
-        (widget.disabled ?? group?.disabled ?? false) || PlassFieldsetScope.disabledOf(context);
+        (widget.disabled ?? group?.disabled ?? false) ||
+        (set != null && (group?.disabled ?? false)) ||
+        PlassFieldsetScope.disabledOf(context);
 
     final String? value = widget.value;
     final bool inSet = set != null && value != null;

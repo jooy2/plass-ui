@@ -37,6 +37,12 @@ export interface PlassButtonGroupContextValue {
   density?: PlassDensity;
   elevation?: PlassElevation;
   disabled?: boolean;
+  /**
+   * Whether the run is a `PlToggleGroup`. Base UI turns off every member of a
+   * disabled one whatever the member says, so a toggle in it cannot opt out of
+   * `disabled` the way a button in a `PlButtonGroup` can.
+   */
+  set?: boolean;
 }
 
 export const ButtonGroupContext =

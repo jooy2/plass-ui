@@ -19,6 +19,7 @@
 
 - **A `PlCarousel` goes back to its slide when the owner turns a swipe down.** A controlled carousel whose `value` stayed the same after a swipe was left on the slide the reader had swiped to, under the dot of another one, and the next change of `value` moved nothing. The strip now returns once the swipe is over, and the next `value` is followed.
 - **A `PlRadio` with `readOnly={false}` in a read-only `PlRadioGroup` looks locked, as it is.** It was drawn as an option that could be chosen, with the pointer of one, and a press did nothing. Either of the two locks the option.
+- **A `PlToggle` with `disabled={false}` in a disabled `PlToggleGroup` looks disabled, as it is.** It was drawn as a live toggle that did not answer. A toggle in a `PlButtonGroup` can still opt out.
 
 ## 1.10.0 (2026-11-26)
 

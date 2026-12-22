@@ -92,7 +92,7 @@ export const PlToggleGroup = /* @__PURE__ */ React.forwardRef<HTMLDivElement, Pl
     // reads the group only as a fallback, so "not set here" keeps meaning "use
     // the toggle's own default" rather than turning into one.
     const context = React.useMemo<PlassButtonGroupContextValue>(
-      () => ({ variant, size, color, density, elevation, disabled }),
+      () => ({ variant, size, color, density, elevation, disabled, set: true }),
       [variant, size, color, density, elevation, disabled]
     );
 
