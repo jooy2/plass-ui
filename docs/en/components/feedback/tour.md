@@ -171,6 +171,8 @@ The light is measured when the step changes and when the window changes size. Fo
 
 `open` and `step` are each controllable on their own. A tour that runs once on a first visit is `defaultOpen` and nothing else; a tour whose progress is saved somewhere passes `step` and `onStepChange`.
 
+Left to itself, a tour that was finished starts from the beginning the next time it is opened, and one that was skipped goes on from the step it was left on. A `step` of your own is yours to put back.
+
 `onFinish` is called when the last step's button is pressed, **before** the tour closes, which is where "remember that this reader has seen it" goes.
 
 ## Accessibility

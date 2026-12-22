@@ -556,5 +556,87 @@ void main() {
         expect(find.text('Show me'), findsOneWidget);
       });
     });
+
+    testWidgets(
+      'starts from the beginning when it is opened again after Done, and goes on after Skip',
+      (WidgetTester tester) async {
+        Future<void> show({required bool open}) async {
+          await tester.pumpWidget(host(Page(open: open), overlay: true, width: 600, height: 500));
+          await tester.pumpAndSettle();
+        }
+
+        await show(open: true);
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
+        await show(open: false);
+        await show(open: true);
+
+        expect(find.text('Narrow the list'), findsOneWidget);
+
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Skip'));
+        await tester.pumpAndSettle();
+        await show(open: false);
+        await show(open: true);
+
+        expect(find.text('Take it with you'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'lights the target where it is drawn, inside a scale and in a layer off the corner',
+      (WidgetTester tester) async {
+        final GlobalKey target = GlobalKey();
+
+        await tester.pumpWidget(
+          host(
+            Padding(
+              padding: const EdgeInsets.only(left: 100, top: 40),
+              child: Overlay(
+                initialEntries: <OverlayEntry>[
+                  OverlayEntry(
+                    builder: (BuildContext context) => Stack(
+                      children: <Widget>[
+                        Transform.scale(
+                          scale: 0.5,
+                          alignment: Alignment.topLeft,
+                          child: SizedBox(key: target, width: 120, height: 60),
+                        ),
+                        PlTour(
+                          open: true,
+                          scrollIntoView: false,
+                          onOpenChanged: (bool _) {},
+                          steps: <PlTourStep>[
+                            PlTourStep(target: target, padding: 0, title: const Text('Here')),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            width: 600,
+            height: 500,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final ClipPath dimming = tester.widget<ClipPath>(
+          find.ancestor(of: find.byType(GestureDetector), matching: find.byType(ClipPath)).last,
+        );
+        final Path lit = dimming.clipper!.getClip(const Size(500, 460));
+
+        // The target is drawn at 60 by 30, in the corner of its own layer.
+        expect(lit.contains(const Offset(30, 15)), isFalse);
+        expect(lit.contains(const Offset(80, 15)), isTrue);
+        expect(lit.contains(const Offset(130, 55)), isTrue);
+      },
+    );
   });
 }

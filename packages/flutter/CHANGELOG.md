@@ -26,6 +26,8 @@
 - **`PlGaugeChart` says there is nothing to draw when `max` is below `min`.** It filled the arc by a share of a range that runs backwards. `PlMeter` leaves its bar at nothing there, and the two are meant to read the same.
 - **`PlMeter` hands `formatValue` the value it draws.** A value past the end of the range was drawn at the end and written as it came, so a full bar could read "140 of 100". `formatValue` now gets the value held inside the range, as on the progress indicators.
 - **A `PlSlider` with several thumbs draws values past the end of its range.** A saved price filter whose `max` had since come down threw in the build. The thumbs sit at the end until they are moved.
+- **A `PlTour` opened again after Done starts from the beginning.** It opened on its last step, with nothing left but Done. One that was skipped still goes on from where it was left, and a `step` of the caller's own is left alone.
+- **A `PlTour` lights its target where it is drawn.** Inside something scaled, or in a navigator that does not start at the corner of the screen, the light and the card were in the wrong place.
 
 ## 1.10.1 (2026-11-26)
 

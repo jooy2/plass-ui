@@ -31,6 +31,7 @@
 - **`PlGaugeChart` reads a `value` that is not a number as `null`.** It wrote "NaN" in the middle of the dial and in its name.
 - **`PlGaugeChart` says there is nothing to draw when `max` is below `min`.** It filled the arc by a share of a range that runs backwards. `PlMeter` leaves its bar at nothing there, and the two are meant to read the same.
 - **`PlMeter` leaves its bar at nothing when `max` is at or below `min`.** That is what it is documented to do, and a value above the range filled the whole bar.
+- **A `PlTour` opened again after Done starts from the beginning.** It opened on its last step, with nothing left but Done. One that was skipped still goes on from where it was left, and a `step` of the caller's own is left alone.
 
 ## 1.10.0 (2026-11-26)
 

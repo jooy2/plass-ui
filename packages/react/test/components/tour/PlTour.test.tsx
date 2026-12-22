@@ -67,6 +67,38 @@ describe('PlTour', () => {
       expect(mask()).toBeNull();
       expect(screen.getByRole('dialog').elements()).toHaveLength(0);
     });
+
+    it('starts from the beginning when it is opened again after Done, and goes on after Skip', async () => {
+      function Owner() {
+        const [open, setOpen] = React.useState(true);
+
+        return (
+          <>
+            <button type="button" onClick={() => setOpen(true)}>
+              Show me again
+            </button>
+            <Page open={open} onOpenChange={setOpen} mask={false} />
+          </>
+        );
+      }
+
+      const screen = await render(<Owner />);
+
+      await screen.getByRole('button', { name: 'Next' }).click();
+      await screen.getByRole('button', { name: 'Next' }).click();
+      await screen.getByRole('button', { name: 'Done' }).click();
+      await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
+
+      await screen.getByRole('button', { name: 'Show me again' }).click();
+      await expect.element(screen.getByText('Narrow the list')).toBeInTheDocument();
+
+      await screen.getByRole('button', { name: 'Next' }).click();
+      await screen.getByRole('button', { name: 'Skip' }).click();
+      await expect.poll(() => screen.getByRole('dialog').elements()).toHaveLength(0);
+
+      await screen.getByRole('button', { name: 'Show me again' }).click();
+      await expect.element(screen.getByText('Take it with you')).toBeInTheDocument();
+    });
   });
 
   describe('stepping', () => {

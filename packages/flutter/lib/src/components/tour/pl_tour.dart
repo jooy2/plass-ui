@@ -266,6 +266,11 @@ class _PlTourState extends State<PlTour> with WidgetsBindingObserver {
 
   int _step = 0;
 
+  /// Raised once the tour has been taken to its end. It starts from the
+  /// beginning the next time it opens, where one that was skipped goes on from
+  /// the step it was left on.
+  bool _finished = false;
+
   /// Where the light is, tagged with the step it was measured for.
   ///
   /// Tagged rather than bare, because the step changes a frame before the
@@ -341,6 +346,11 @@ class _PlTourState extends State<PlTour> with WidgetsBindingObserver {
         _reveal();
 
         return;
+      }
+
+      if (_finished) {
+        _finished = false;
+        _step = widget.initialStep;
       }
 
       _returnTo ??= FocusManager.instance.primaryFocus;
@@ -424,8 +434,9 @@ class _PlTourState extends State<PlTour> with WidgetsBindingObserver {
 
     final target = _current?.target;
     final box = target?.currentContext?.findRenderObject();
+    final room = Overlay.maybeOf(context)?.context.findRenderObject();
 
-    if (box is! RenderBox || !box.hasSize) {
+    if (box is! RenderBox || !box.hasSize || room is! RenderBox) {
       if (_spot != null || _spotAt != _index) {
         setState(() {
           _spot = null;
@@ -436,7 +447,14 @@ class _PlTourState extends State<PlTour> with WidgetsBindingObserver {
       return;
     }
 
-    final next = inflate(box.localToGlobal(Offset.zero) & box.size, _current?.padding ?? 6);
+    // Where the target is drawn in the layer the dimming fills. That layer need
+    // not start at the corner of the screen, in a navigator beside a sidebar,
+    // and a target inside something scaled is not drawn at the size it was laid
+    // out at.
+    final next = inflate(
+      MatrixUtils.transformRect(box.getTransformTo(room), Offset.zero & box.size),
+      _current?.padding ?? 6,
+    );
 
     if (_spot != next || _spotAt != _index) {
       setState(() {
@@ -463,12 +481,14 @@ class _PlTourState extends State<PlTour> with WidgetsBindingObserver {
       setState(() => _step = next);
     }
 
+    _finished = false;
     widget.onStepChanged?.call(next);
     _afterFrame(_reveal);
   }
 
   void _finish() {
     widget.onFinish?.call();
+    _finished = true;
     _setOpen(next: false);
   }
 

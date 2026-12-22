@@ -278,6 +278,20 @@ export function PlTour({
   const [uncontrolledStep, setUncontrolledStep] = React.useState(defaultStep);
 
   const running = open ?? uncontrolledOpen;
+
+  // A finished tour starts from the beginning the next time it is opened, and
+  // one that was skipped goes on from where it was left. The step goes back as
+  // the tour opens rather than as it closes, so the card that is fading out
+  // does not turn into the first one on the way.
+  const [finished, setFinished] = React.useState<'asked' | 'closed' | null>(null);
+
+  if (finished === 'asked' && !running) {
+    setFinished('closed');
+  } else if (finished === 'closed' && running) {
+    setFinished(null);
+    setUncontrolledStep(defaultStep);
+  }
+
   const index = Math.min(step ?? uncontrolledStep, Math.max(0, steps.length - 1));
   const current: PlTourStep | undefined = steps[index];
 
@@ -304,6 +318,7 @@ export function PlTour({
       setUncontrolledStep(next);
     }
 
+    setFinished(null);
     onStepChange?.(next);
   };
 
@@ -418,6 +433,7 @@ export function PlTour({
 
   const finish = () => {
     onFinish?.();
+    setFinished('asked');
     setOpen(false);
   };
 
