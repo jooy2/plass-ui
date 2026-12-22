@@ -347,7 +347,7 @@ export function rankCategories(
       if (folded.length > 0) {
         /* A fold of nothing but gaps stays a gap: summing them to zero would
            invent a reading for every country that reported nothing. */
-        const found = folded.filter((index) => row[index]?.value !== null);
+        const found = folded.filter((index) => (row[index]?.value ?? null) !== null);
         const total = found.reduce((sum, index) => sum + (row[index]?.value ?? 0), 0);
 
         data.push(found.length === 0 ? { y: null, x: other } : { y: total, x: other });

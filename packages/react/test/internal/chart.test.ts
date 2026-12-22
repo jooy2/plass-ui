@@ -713,3 +713,15 @@ describe('rampStep', () => {
     expect(rampStep(-2, -8, 8, 'diverging')).toBe(1);
   });
 });
+
+describe('a folded tail', () => {
+  it('stays a gap for a series that is shorter than the others', () => {
+    const { series } = rankCategories([{ data: [9, 8, 1, 2] }, { data: [5, 4] }], undefined, {
+      max: 2,
+      other: 'Other'
+    });
+
+    expect(series[0].data[2]).toEqual({ y: 3, x: 'Other' });
+    expect(series[1].data[2]).toEqual({ y: null, x: 'Other' });
+  });
+});

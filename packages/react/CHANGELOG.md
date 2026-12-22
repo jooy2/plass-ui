@@ -64,6 +64,7 @@
 - **An `aria-label` or an `aria-labelledby` on a `PlStack` is announced.** It was on a `<div>` with no role, which has no name to give. The pile is a `group` when it has one.
 - **The link card of a `solid` `PlChatBubble` can be read.** Its site and its description were drawn at 70% and 80% of the ink, over a wash of the same ink, which came to as little as 2.6:1 on the fill. The words take all of the ink now, and the line round the card marks it in place of the wash. A card with `newTab` also tells a screen reader that it opens one.
 - **`PlHeatmapChart` colours +x and −x on mirrored steps of its diverging scale.** A value exactly between two steps went up on both sides, so +1 was tinted and −1 was left on the neutral.
+- **The "Other" bar of a `PlBarChart` leaves a gap for a series with nothing in it.** A series shorter than the others was given a zero there.
 
 ## 1.10.0 (2026-11-26)
 
