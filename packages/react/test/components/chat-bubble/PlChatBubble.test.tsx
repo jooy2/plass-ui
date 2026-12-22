@@ -160,6 +160,27 @@ describe('PlChatBubble', () => {
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });
 
+    it('says a new-tab card opens one, and nothing about a card that does not', async () => {
+      const screen = await render(
+        <PlChatBubble preview={{ url: 'https://example.com', title: 'Elsewhere', newTab: true }}>
+          Look
+        </PlChatBubble>
+      );
+
+      await expect
+        .element(screen.getByRole('link', { name: 'Elsewhere (opens in a new tab)' }))
+        .toBeInTheDocument();
+
+      await screen.rerender(
+        <PlChatBubble preview={{ url: 'https://example.com', title: 'Elsewhere' }}>
+          Look
+        </PlChatBubble>
+      );
+      await expect
+        .element(screen.getByRole('link', { name: 'Elsewhere', exact: true }))
+        .toBeInTheDocument();
+    });
+
     it('draws the card without a link when the address is not one it follows', async () => {
       const screen = await render(
         <PlChatBubble

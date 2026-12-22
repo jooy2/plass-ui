@@ -147,7 +147,7 @@ What <Fw react="children" flutter="child" code /> holds is left alone, so the sa
 
 `media` is drawn edge to edge above the text, so the bubble's own corners crop it, which is why a bubble's padding lives on its sections rather than on the sheet.
 
-The link card's surface is mixed out of <Fw react="`currentColor`" flutter="the bubble's own ink" /> rather than out of a token, because it is the one part of a bubble that has to work on both a filled surface and a bare one: on `solid` the text is white and the card is a white wash, on `glass` the text is the page's ink and the card is a grey one. A fixed token would be invisible against one of the two.
+The link card's surface is mixed out of <Fw react="`currentColor`" flutter="the bubble's own ink" /> rather than out of a token, because it is the one part of a bubble that has to work on both a filled surface and a bare one: on `solid` the text is white and so is the line round the card, on `glass` the text is the page's ink and the card is a grey one. A fixed token would be invisible against one of the two.
 
 ::: fw react
 
@@ -231,7 +231,7 @@ The handle sits beside the message and **stays there**. The React build fades it
 
 - The delivery mark is the whole of what is drawn, and the word behind it is in a visually hidden box, for the readers a double tick says nothing to. `statusLabel` is what changes that word.
 - The typing dots are a `role="status"`, so a message being written is announced once rather than on every frame.
-- The link card is a real `<a>` whenever `preview.url` is an address the bubble will follow, and `newTab` brings the `rel` that stops the new page reaching back through `window.opener`. Given any other address the card is drawn without a link, so nothing announces a destination that is not one.
+- The link card is a real `<a>` whenever `preview.url` is an address the bubble will follow, and `newTab` brings the `rel` that stops the new page reaching back through `window.opener`, and says after the card's words that it opens a new tab. Given any other address the card is drawn without a link, so nothing announces a destination that is not one.
 - `media` should carry its own `alt`. The component does not know what the picture is of.
 - The bubble adds no role of its own. A thread is a list, and the list belongs to the page, which is what lets a virtualised one still be one.
 

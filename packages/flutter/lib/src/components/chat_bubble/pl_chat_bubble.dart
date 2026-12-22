@@ -349,7 +349,8 @@ class PlChatBubble extends StatelessWidget {
                         )
                       else
                         ?child,
-                      if (preview != null) _Preview(preview: preview!, ring: family.ring),
+                      if (preview != null)
+                        _Preview(preview: preview!, ring: family.ring, solid: solid),
                     ],
                   ),
                 ),
@@ -556,24 +557,43 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
 ///
 /// Its surface is mixed out of the ink rather than out of a token, because it is
 /// the one part of a bubble that has to work on both a filled surface and a bare
-/// one: on `solid` the text is white and the card is a white wash, on `glass`
-/// the text is the page's ink and the card is a grey one. A fixed token would be
-/// invisible against one of the two.
+/// one: on `solid` the text is white and so is the line round the card, on
+/// `glass` the text is the page's ink and the card is a grey wash. A fixed token
+/// would be invisible against one of the two.
 ///
 /// The ink is the one the words around it are drawn in, read here rather than
 /// handed down, so the card eases with them when the bubble changes its variant.
 class _Preview extends StatelessWidget {
-  const _Preview({required this.preview, required this.ring});
+  const _Preview({required this.preview, required this.ring, required this.solid});
 
   final PlChatBubbleLinkPreview preview;
   final Color ring;
 
+  /// Whether the bubble is a fill. Its ink clears 4.5:1 there with little to
+  /// spare, so none of it goes into a wash behind the words or is held back
+  /// from them, and the line round the card is what says it is one.
+  final bool solid;
+
   @override
   Widget build(BuildContext context) {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+    // Eased with the ink when the bubble becomes a fill or stops being one, so
+    // the wash goes as the words change colour and not a frame before them.
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: solid ? 1 : 0),
+      duration: still ? Duration.zero : PlassTheme.of(context).motionDuration,
+      curve: PlassTheme.of(context).motionEase,
+      builder: (BuildContext context, double filled, _) => _card(context, filled, still: still),
+    );
+  }
+
+  /// The card, [filled] of the way from the one on a sheet to the one on a fill.
+  Widget _card(BuildContext context, double filled, {required bool still}) {
     final tokens = PlassTheme.of(context);
     final radius = BorderRadius.circular(tokens.radii[PlassSize.sm]!);
     final ink = DefaultTextStyle.of(context).style.color!;
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final site = ink.withValues(alpha: ink.a * (0.7 + 0.3 * filled));
     final pressable = preview.onPressed != null;
 
     // A card with nothing to open is the React build's plain `<div>`: no focus
@@ -591,15 +611,19 @@ class _Preview extends StatelessWidget {
         // The wash eases as the pointer arrives and leaves, as the React card's
         // `background-color` does, and at once under reduced motion. Only how
         // much of the ink it takes is eased here: the ink itself is read on
-        // every frame, so the card still follows the bubble's own change.
+        // every frame, so the card still follows the bubble's own change. On a
+        // fill it is the line that takes more of the ink.
         Widget card = TweenAnimationBuilder<double>(
-          tween: Tween<double>(end: state.hovered ? 12 : 7),
+          tween: Tween<double>(end: state.hovered ? 1 : 0),
           duration: still ? Duration.zero : tokens.motionDuration,
           curve: tokens.motionEase,
-          builder: (BuildContext context, double wash, Widget? child) => DecoratedBox(
+          builder: (BuildContext context, double lit, Widget? child) => DecoratedBox(
             decoration: BoxDecoration(
-              color: colorMix(ink, wash),
-              border: Border.all(color: colorMix(ink, 18), width: hairline),
+              color: colorMix(ink, (7 + 5 * lit) * (1 - filled)),
+              border: Border.all(
+                color: colorMix(ink, 18 + (17 + 35 * lit) * filled),
+                width: hairline,
+              ),
               borderRadius: radius,
             ),
             child: child,
@@ -628,18 +652,14 @@ class _Preview extends StatelessWidget {
                       children: <Widget>[
                         if (preview.site != null)
                           DefaultTextStyle.merge(
-                            style: TextStyle(color: ink.withValues(alpha: ink.a * 0.7)),
+                            style: TextStyle(color: site),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               spacing: 4,
                               children: <Widget>[
-                                PlassGlyph(
-                                  PlassGlyphShape.link,
-                                  size: 12,
-                                  color: ink.withValues(alpha: ink.a * 0.7),
-                                ),
+                                PlassGlyph(PlassGlyphShape.link, size: 12, color: site),
                                 Flexible(child: preview.site!),
                               ],
                             ),
@@ -653,7 +673,9 @@ class _Preview extends StatelessWidget {
                           ),
                         if (preview.description != null)
                           DefaultTextStyle.merge(
-                            style: TextStyle(color: ink.withValues(alpha: ink.a * 0.8)),
+                            style: TextStyle(
+                              color: ink.withValues(alpha: ink.a * (0.8 + 0.2 * filled)),
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             child: preview.description!,

@@ -7,6 +7,7 @@ import { CheckIcon, ClockIcon, LinkIcon, severityIcon } from '../../internal/ico
 import { safeHref } from '../../internal/link.js';
 import {
   controlSlots,
+  cx,
   focusRingClasses,
   forcedFieldEdgeClasses,
   glassClasses,
@@ -287,21 +288,39 @@ const statusToneClasses: Record<PlChatBubbleStatus, string> = {
  *
  * Its surface is mixed out of `currentColor` rather than out of a token, because
  * it is the one part of a bubble that has to work on both a filled surface and a
- * bare one: on `solid` the text is white and the card is a white wash, on
- * `glass` the text is the page's ink and the card is a grey one. A fixed token
+ * bare one: on `solid` the text is white and so is the line round the card, on
+ * `glass` the text is the page's ink and the card is a grey wash. A fixed token
  * would be invisible against one of the two.
  */
 const previewSurfaceClasses = /* @__PURE__ */ [
   'block overflow-hidden rounded-(--plass-radius-sm) border no-underline',
-  '[border-color:color-mix(in_oklab,currentColor_18%,transparent)]',
-  '[background-color:color-mix(in_oklab,currentColor_7%,transparent)]'
+  '[border-color:color-mix(in_oklab,currentColor_var(--p-line),transparent)]',
+  '[background-color:color-mix(in_oklab,currentColor_var(--p-wash),transparent)]'
 ].join(' ');
+
+/**
+ * How much of the ink the card's line and its wash take, at rest and under the
+ * pointer.
+ *
+ * None of it goes into the wash on `solid`. The ink there clears 4.5:1 on the
+ * fill with little to spare, and a wash of the same ink behind the words takes
+ * the fill towards them. So the line carries the card, and says it is pointed
+ * at, on its own.
+ */
+const previewToneClasses = {
+  solid: '[--p-line:35%] [--p-wash:0%]',
+  bare: '[--p-line:18%] [--p-wash:7%]'
+};
+
+const previewHoverClasses = {
+  solid: 'hover:[--p-line:70%]',
+  bare: 'hover:[--p-wash:12%]'
+};
 
 /** The same card once it is something to click: it answers the pointer and takes focus. */
 const previewLinkClasses = /* @__PURE__ */ [
   previewSurfaceClasses,
-  'hover:[background-color:color-mix(in_oklab,currentColor_12%,transparent)]',
-  '[transition-property:background-color] [transition-duration:var(--plass-duration)]',
+  '[transition-property:background-color,border-color] [transition-duration:var(--plass-duration)]',
   '[transition-timing-function:var(--plass-ease)]',
   'motion-reduce:[transition-duration:0ms]',
   focusRingClasses
@@ -441,7 +460,13 @@ export const PlChatBubble = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlC
                     <div className="min-w-0 break-words whitespace-pre-line">{children}</div>
                   ) : null}
 
-                  {preview ? <LinkPreview preview={preview} /> : null}
+                  {preview ? (
+                    <LinkPreview
+                      preview={preview}
+                      solid={variant === 'solid'}
+                      newTabLabel={labels.newTab}
+                    />
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -503,9 +528,18 @@ function TypingDots({ label }: { label: string }) {
  * arrives as data rather than as something the page's author wrote, so anything
  * else is drawn as the same card with nothing to click.
  */
-function LinkPreview({ preview }: { preview: PlChatBubbleLinkPreview }) {
+function LinkPreview({
+  preview,
+  solid,
+  newTabLabel
+}: {
+  preview: PlChatBubbleLinkPreview;
+  solid: boolean;
+  newTabLabel: string;
+}) {
   const { url, title, description, image, site, newTab = false } = preview;
   const href = safeHref(url);
+  const tone = solid ? 'solid' : 'bare';
 
   const card = (
     <>
@@ -523,21 +557,30 @@ function LinkPreview({ preview }: { preview: PlChatBubbleLinkPreview }) {
       ) : null}
       <div className="flex flex-col gap-0.5 p-2">
         {hasContent(site) ? (
-          <span className="flex items-center gap-1 text-[0.85em] opacity-70 [&_svg]:size-[1em] [&_svg]:shrink-0">
+          <span
+            className={cx(
+              'flex items-center gap-1 text-[0.85em] [&_svg]:size-[1em] [&_svg]:shrink-0',
+              // On a fill the ink has nothing to spare, so the size alone says
+              // which line is which.
+              solid ? '' : 'opacity-70'
+            )}
+          >
             <LinkIcon />
             <span className="truncate">{site}</span>
           </span>
         ) : null}
         {hasContent(title) ? <span className="font-semibold">{title}</span> : null}
         {hasContent(description) ? (
-          <span className="line-clamp-2 text-[0.9em] opacity-80">{description}</span>
+          <span className={cx('line-clamp-2 text-[0.9em]', solid ? '' : 'opacity-80')}>
+            {description}
+          </span>
         ) : null}
       </div>
     </>
   );
 
   if (href === undefined) {
-    return <div className={previewSurfaceClasses}>{card}</div>;
+    return <div className={cx(previewSurfaceClasses, previewToneClasses[tone])}>{card}</div>;
   }
 
   return (
@@ -545,9 +588,10 @@ function LinkPreview({ preview }: { preview: PlChatBubbleLinkPreview }) {
       href={href}
       target={newTab ? '_blank' : undefined}
       rel={newTab ? 'noopener noreferrer' : undefined}
-      className={previewLinkClasses}
+      className={cx(previewLinkClasses, previewToneClasses[tone], previewHoverClasses[tone])}
     >
       {card}
+      {newTab ? <span className={srOnlyClasses}>{newTabLabel}</span> : null}
     </a>
   );
 }

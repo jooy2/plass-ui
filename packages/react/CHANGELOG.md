@@ -62,6 +62,7 @@
 - **`PlForm` hears from `PlRating`, `PlSlider` and `PlSegmentedButton`.** They submitted in a plain form and were missing from the values `onSubmit` is given. A `required` `PlRating` with no score blocks the submit now, and takes the focus.
 - **A `PlDrawer`, a `PlModal` and the toasts stand clear of a camera cutout and a home indicator.** On a page with `viewport-fit=cover`, the actions of a drawer at the bottom or of a `fullScreen` modal were drawn under the home indicator. The surface still reaches the edge, and what is on it is moved in by `env(safe-area-inset-*)`.
 - **An `aria-label` or an `aria-labelledby` on a `PlStack` is announced.** It was on a `<div>` with no role, which has no name to give. The pile is a `group` when it has one.
+- **The link card of a `solid` `PlChatBubble` can be read.** Its site and its description were drawn at 70% and 80% of the ink, over a wash of the same ink, which came to as little as 2.6:1 on the fill. The words take all of the ink now, and the line round the card marks it in place of the wash. A card with `newTab` also tells a screen reader that it opens one.
 
 ## 1.10.0 (2026-11-26)
 

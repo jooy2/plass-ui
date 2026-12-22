@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -272,6 +273,73 @@ void main() {
 
         await tester.tap(find.text('Prop conventions'));
         expect(opened, 1);
+      });
+
+      testWidgets('can be read on the fill of a solid bubble, under the pointer as well', (
+        WidgetTester tester,
+      ) async {
+        double contrast(Color one, Color two) {
+          final List<double> ends = <double>[one.computeLuminance(), two.computeLuminance()]
+            ..sort((double a, double b) => b.compareTo(a));
+
+          return (ends[0] + 0.05) / (ends[1] + 0.05);
+        }
+
+        final TestGesture mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        addTearDown(mouse.removePointer);
+
+        for (final PlassColor color in PlassColor.values) {
+          await mouse.moveTo(Offset.zero);
+          await tester.pumpWidget(
+            host(
+              PlChatBubble(
+                key: ValueKey<PlassColor>(color),
+                variant: PlassVariant.solid,
+                color: color,
+                preview: PlChatBubbleLinkPreview(
+                  onPressed: () {},
+                  site: const Text('example.com'),
+                  title: const Text('Notes'),
+                  description: const Text('A summary.'),
+                ),
+                child: const Text('Look'),
+              ),
+              width: 400,
+            ),
+          );
+          await mouse.moveTo(tester.getCenter(find.text('Notes')));
+          await tester.pumpAndSettle();
+
+          final PlassColorFamily family = PlassTheme.of(
+            tester.element(find.text('Notes')),
+          ).family(color);
+          final Finder card = find.ancestor(
+            of: find.text('Notes'),
+            matching: find.byWidgetPredicate(
+              (Widget widget) =>
+                  widget is DecoratedBox &&
+                  widget.decoration is BoxDecoration &&
+                  (widget.decoration as BoxDecoration).border != null,
+            ),
+          );
+          final Color? wash =
+              (tester.widget<DecoratedBox>(card.first).decoration as BoxDecoration).color;
+
+          for (final Color fill in <Color>[family.solid, family.solidTo]) {
+            final Color ground = wash == null ? fill : Color.alphaBlend(wash, fill);
+
+            for (final String words in <String>['example.com', 'Notes', 'A summary.']) {
+              final Color ink = DefaultTextStyle.of(tester.element(find.text(words))).style.color!;
+
+              expect(
+                contrast(Color.alphaBlend(ink, ground), ground),
+                greaterThanOrEqualTo(4.5),
+                reason: '$words on ${color.name}',
+              );
+            }
+          }
+        }
       });
 
       testWidgets('with nothing to open, is no focus stop in either navigation mode', (
