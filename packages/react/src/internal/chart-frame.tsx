@@ -241,7 +241,7 @@ export interface ChartBaseProps extends Omit<PlBoxProps, 'children' | 'title'> {
   /**
    * How the numbers are written, everywhere they appear — the axis, the
    * tooltip, the labels on the marks. `Intl.NumberFormat` options, the same
-   * prop Statistic and the progress indicators take.
+   * prop `PlStat` and the progress indicators take.
    *
    * Without it an axis tick is compacted past ten thousand (`12.4K`), because
    * four labels of seven digits is a chart with a column of numbers beside it.
