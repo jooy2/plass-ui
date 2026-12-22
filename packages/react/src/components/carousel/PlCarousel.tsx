@@ -127,6 +127,22 @@ const dotClasses: Record<PlassSize, { rest: string; current: string }> = {
 const SETTLE_MS = 700;
 
 /**
+ * How long the strip rests on a slide the reader scrolled to before it is taken
+ * back to the one the owner holds. Longer than the gap between two scroll
+ * events of one swipe, and long enough for an owner that answers in a promise.
+ */
+const ANSWER_MS = 200;
+
+/**
+ * The slide the track is nearest to. Every slide is exactly the width of the
+ * frame, so the offset divided by that width *is* the index. `Math.abs` is what
+ * makes it hold under RTL, where a scroll position counts backwards from zero.
+ */
+function nearestSlide(track: HTMLElement) {
+  return Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+}
+
+/**
  * Scrolls the track, and nothing else, so that `slide` is the one in view.
  *
  * `scrollIntoView` would move every scrollable ancestor up to the window, so a
@@ -231,6 +247,7 @@ export const PlCarousel = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCar
     // the scroll events thrown on the way from slide 0 to slide 2 would each be
     // read as the reader landing on slide 1.
     const settling = React.useRef(false);
+    const settled = React.useRef<number | undefined>(undefined);
     // Raised while the track has no width, inside a hidden tab or a closed
     // disclosure, until the placement below has put the strip on the current
     // slide. A browser showing the track again puts back the offset it had when
@@ -265,6 +282,8 @@ export const PlCarousel = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCar
     // when it lifts.
     const touches = React.useRef(new Set<number>());
     const [touched, setTouched] = React.useState(false);
+    // Waits for the owner's answer to a slide the reader scrolled to.
+    const answering = React.useRef<number | undefined>(undefined);
     // The reader's own answer to "should this be moving?", `true` for stopped.
     // `null` until they have given one, and until then it is the platform's
     // answer: a reader who asked for reduced motion starts stopped, and the
@@ -372,6 +391,19 @@ export const PlCarousel = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCar
       // The mount only: every later change of slide is the effect below's.
     }, []);
 
+    /** Sends the strip to a slide, and stops listening to it until it arrives. */
+    const travelTo = React.useCallback((slide: HTMLElement | null | undefined) => {
+      if (trackRef.current && slide) {
+        scrollTrackTo(trackRef.current, slide);
+      }
+
+      window.clearTimeout(settled.current);
+      settling.current = true;
+      settled.current = window.setTimeout(() => {
+        settling.current = false;
+      }, SETTLE_MS);
+    }, []);
+
     React.useEffect(() => {
       if (fromScroll.current) {
         fromScroll.current = false;
@@ -387,30 +419,65 @@ export const PlCarousel = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCar
         return;
       }
 
-      const track = trackRef.current;
-      const slide = slideRefs.current[index];
+      travelTo(slideRefs.current[index]);
+    }, [index, travelTo]);
 
-      if (track && slide) {
-        scrollTrackTo(track, slide);
+    /**
+     * Goes back to the current slide once a scroll is over, if the strip is
+     * still on another one.
+     *
+     * The slide the reader scrolls to is the owner's to take or turn down. One
+     * who turns it down leaves `index` where it was, so no effect runs, and the
+     * strip stayed on a slide the dots did not name. `fromScroll` stayed raised
+     * with it, and the owner's next change of slide moved nothing. Every scroll
+     * event puts the check off, and so does a finger that is still down, so it
+     * is only made once the strip has come to rest.
+     */
+    const awaitAnswer = () => {
+      window.clearTimeout(answering.current);
+
+      if (value === undefined) {
+        return;
       }
 
-      settling.current = true;
+      answering.current = window.setTimeout(() => {
+        const track = trackRef.current;
+        const slide = slideRefs.current[indexRef.current];
 
-      const timer = window.setTimeout(() => {
-        settling.current = false;
-      }, SETTLE_MS);
+        if (touches.current.size > 0) {
+          awaitAnswer();
 
-      return () => window.clearTimeout(timer);
-    }, [index]);
+          return;
+        }
+
+        if (settling.current || hidden.current || !track || !slide || track.clientWidth === 0) {
+          return;
+        }
+
+        fromScroll.current = false;
+
+        if (nearestSlide(track) !== indexRef.current) {
+          travelTo(slide);
+        }
+      }, ANSWER_MS);
+    };
+
+    React.useEffect(
+      () => () => {
+        window.clearTimeout(answering.current);
+        window.clearTimeout(settled.current);
+      },
+      []
+    );
 
     /**
      * Where the strip has settled, read off the scroll offset rather than
-     * measured per slide: every slide is exactly the width of the frame, so the
-     * offset divided by that width *is* the index. `Math.abs` is what makes it
-     * hold under RTL, where a scroll position counts backwards from zero.
+     * measured per slide.
      */
     const handleScroll = () => {
       const track = trackRef.current;
+
+      awaitAnswer();
 
       // `settling` is tested before anything is measured, and that order is the
       // point: a smooth scroll of our own throws events for most of a second,
@@ -420,7 +487,7 @@ export const PlCarousel = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlCar
         return;
       }
 
-      const nearest = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+      const nearest = nearestSlide(track);
 
       if (nearest !== index && nearest >= 0 && nearest < count) {
         go(nearest, true);

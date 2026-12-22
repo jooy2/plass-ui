@@ -393,8 +393,16 @@ class _PlCarouselState extends State<PlCarousel> {
   /// every slide a travel passes as well, and which keeps its own record of the
   /// last one it reported: a travel it was not allowed to speak for would leave
   /// that record on a slide nobody heard about.
-  bool _scrolled(ScrollUpdateNotification notification) {
+  bool _scrolled(ScrollNotification notification) {
     if (notification.depth != 0 || _target != null) {
+      return false;
+    }
+
+    if (notification is ScrollEndNotification) {
+      _takeAnswer();
+    }
+
+    if (notification is! ScrollUpdateNotification) {
       return false;
     }
 
@@ -406,6 +414,30 @@ class _PlCarouselState extends State<PlCarousel> {
     }
 
     return false;
+  }
+
+  /// Goes back to the slide the parent holds once a swipe is over, if the strip
+  /// is still on another one.
+  ///
+  /// The slide a swipe reports is the parent's to take or turn down, and a
+  /// parent that turns it down may not rebuild at all, so nothing else would
+  /// bring the strip back to the slide the dots name.
+  void _takeAnswer() {
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (!mounted ||
+          _pressed.isNotEmpty ||
+          _target != null ||
+          !_pages.hasClients ||
+          _pages.position.isScrollingNotifier.value) {
+        return;
+      }
+
+      if (_pages.page?.round() != _index) {
+        _reported = _index;
+        _travelTo(_index);
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _restart() {
@@ -528,6 +560,7 @@ class _PlCarouselState extends State<PlCarousel> {
   void _release(PointerEvent event) {
     if (_pressed.remove(event.pointer) && _pressed.isEmpty) {
       _restart();
+      _takeAnswer();
     }
   }
 
@@ -598,7 +631,7 @@ class _PlCarouselState extends State<PlCarousel> {
     final radius = BorderRadius.circular(tokens.radii[_size]!);
     final dot = _dot[_size]!;
 
-    Widget strip = NotificationListener<ScrollUpdateNotification>(
+    Widget strip = NotificationListener<ScrollNotification>(
       // Reported rather than acted on, like every other control in the package:
       // a swipe says where the reader went, and the value comes back down.
       onNotification: _scrolled,
@@ -610,6 +643,9 @@ class _PlCarouselState extends State<PlCarousel> {
         onPointerCancel: _release,
         child: PageView.builder(
           controller: _pages,
+          // Frozen where it is with nothing to report a swipe to. A new
+          // [PlCarousel.value] still moves it.
+          physics: widget.onChanged == null ? const NeverScrollableScrollPhysics() : null,
           itemCount: _count,
           itemBuilder: (BuildContext context, int index) {
             return Semantics(

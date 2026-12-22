@@ -15,6 +15,8 @@
 ### Fixed
 
 - **A `PlSelect` made read-only while its list is open closes the list.** Turning on `readOnly` left the list up, and a row pressed in it still changed the value. The list now closes, stays closed when the lock lifts, and `onOpenChanged` hears that it went, as it does when `disabled` closes it.
+- **A `PlCarousel` goes back to its slide when the parent turns a swipe down.** A parent that did not take the slide `onChanged` reported left the strip on it, under the dot of another one. The strip now returns once the finger is up and the swipe is over.
+- **A `PlCarousel` with no `onChanged` cannot be swiped.** It is documented as frozen, and a swipe still moved it. A new `value` still does.
 
 ## 1.10.1 (2026-11-26)
 

@@ -15,6 +15,10 @@
 
 - **`plass-ui` depends on `@base-ui/react` `^1.10.0`.** The fixes in Base UI 1.10.0 reach these components: a `PlNumberField` with `currencySign: 'accounting'` reads a negative typed in brackets, such as `($1,234.00)`, where it was emptied, a `PlOtpField` whose value is cleared from outside moves the focus back to the first empty slot, Tab into a `PlRadioGroup` skips a chosen radio that is disabled, Tab closes an open `PlContextMenu`, and a `PlToastProvider` gives the focus back to where it was once a toast is closed. Base UI 1.10.0 also builds the filtering it adds to its select into every select, so a page with a `PlSelect` alone grows by about 9 kB gzipped whether or not anything filters, and one with a `PlButton` alone by about 0.9 kB, while a `PlTooltip` alone shrinks by about 3.5 kB and a `PlToastProvider` alone by about 5.5 kB.
 
+### Fixed
+
+- **A `PlCarousel` goes back to its slide when the owner turns a swipe down.** A controlled carousel whose `value` stayed the same after a swipe was left on the slide the reader had swiped to, under the dot of another one, and the next change of `value` moved nothing. The strip now returns once the swipe is over, and the next `value` is followed.
+
 ## 1.10.0 (2026-11-26)
 
 ### Added

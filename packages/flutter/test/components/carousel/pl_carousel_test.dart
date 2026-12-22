@@ -148,6 +148,20 @@ void main() {
         expect(find.text('Charlie'), findsNothing);
       });
 
+      testWidgets('opens on the slide its value names, in the first frame', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(
+          host(
+            PlCarousel(value: 2, onChanged: (int _) {}, aspectRatio: 2, children: _slides),
+            width: 360,
+          ),
+        );
+
+        expect(_pageOf(tester), 2);
+        expect(find.text('Charlie').hitTestable(), findsOneWidget);
+      });
+
       testWidgets('takes a name of its own for a slide', (WidgetTester tester) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
@@ -257,6 +271,73 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.state<_HarnessState>(find.byType(_Harness)).value, 1);
+      });
+
+      testWidgets('goes back to the slide the parent holds when it turns a swipe down', (
+        WidgetTester tester,
+      ) async {
+        final List<int> reported = <int>[];
+
+        // Never rebuilt, which is how a parent usually says no.
+        await tester.pumpWidget(
+          host(
+            PlCarousel(value: 0, onChanged: reported.add, aspectRatio: 2, children: _slides),
+            width: 360,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.drag(find.byType(PageView), const Offset(-300, 0));
+        await tester.pumpAndSettle();
+
+        expect(reported, <int>[1]);
+        expect(_pageOf(tester), 0);
+
+        // And the next one is heard as well.
+        await tester.drag(find.byType(PageView), const Offset(-300, 0));
+        await tester.pumpAndSettle();
+
+        expect(reported, <int>[1, 1]);
+        expect(_pageOf(tester), 0);
+      });
+
+      testWidgets('waits for the finger to lift before it goes back', (WidgetTester tester) async {
+        await tester.pumpWidget(
+          host(
+            PlCarousel(value: 0, onChanged: (int _) {}, aspectRatio: 2, children: _slides),
+            width: 360,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final TestGesture drag = await tester.startGesture(tester.getCenter(find.byType(PageView)));
+        await drag.moveBy(const Offset(-150, 0));
+        await drag.moveBy(const Offset(-150, 0));
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(_pageOf(tester), greaterThan(0.5));
+
+        await drag.up();
+        await tester.pumpAndSettle();
+
+        expect(_pageOf(tester), 0);
+      });
+
+      testWidgets('cannot be swiped while it is frozen, and still follows its value', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(host(const _Harness(frozen: true), width: 360));
+        await tester.pumpAndSettle();
+
+        await tester.drag(find.byType(PageView), const Offset(-300, 0));
+        await tester.pumpAndSettle();
+
+        expect(_pageOf(tester), 0);
+
+        _harness(tester).choose(2);
+        await tester.pumpAndSettle();
+
+        expect(_pageOf(tester), 2);
       });
 
       testWidgets('reports only the slide a dot sends it to, not the ones on the way', (

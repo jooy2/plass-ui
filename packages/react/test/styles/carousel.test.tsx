@@ -230,6 +230,52 @@ describe('a PlCarousel whose slide changes while it is hidden', () => {
   });
 });
 
+describe('a PlCarousel whose owner turns a swipe down', () => {
+  // Reduced motion makes the track's own scrolling instant, so what is left to
+  // wait for is the carousel's answer rather than the travel.
+  beforeAll(async () => {
+    await emulateMedia({ reducedMotion: 'reduce' });
+  });
+
+  afterAll(async () => {
+    await emulateMedia({ reducedMotion: 'no-preference' });
+  });
+
+  /** Scrolls the strip to a slide, as a swipe that lands on it does. */
+  function swipeTo(index: number) {
+    const track = document.querySelector('[role="group"][aria-label="Carousel"]')!;
+
+    track.scrollTo({ left: track.clientWidth * index, behavior: 'instant' });
+  }
+
+  it('goes back to the slide the owner holds, and reports the swipe once', async () => {
+    const onValueChange = vi.fn();
+
+    await render(<Strip value={0} onValueChange={onValueChange} />);
+
+    swipeTo(1);
+
+    await expect.poll(() => onValueChange.mock.calls).toEqual([[1]]);
+    await expect.poll(() => offsetOf('Slide 1 of 3')).toBeLessThan(1);
+    // Past the time a scroll of its own is given, after which a scroll event is
+    // the reader's again: the way back was not reported as another swipe.
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('still follows the owner afterwards', async () => {
+    const onValueChange = vi.fn();
+    const screen = await render(<Strip value={0} onValueChange={onValueChange} />);
+
+    swipeTo(1);
+    await expect.poll(() => onValueChange.mock.calls.length).toBe(1);
+    await expect.poll(() => offsetOf('Slide 1 of 3')).toBeLessThan(1);
+
+    await screen.rerender(<Strip value={2} onValueChange={onValueChange} />);
+    await expect.poll(() => offsetOf('Slide 3 of 3')).toBeLessThan(1);
+  });
+});
+
 describe('a PlCarousel inside a scaled ancestor', () => {
   // Reduced motion makes the track's own scrolling instant, so the strip is
   // where it is going as soon as it is sent there rather than on its way.
