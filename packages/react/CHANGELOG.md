@@ -25,6 +25,7 @@
 - **`PlRating` drops its preview once it is made `readOnly` or `disabled`.** The score under the pointer went on showing in place of the one the rating holds.
 - **`PlSkeleton` takes a `lines` that is not a whole number.** `2.5` drew two full lines with no short one, and `Infinity` threw. A fraction is taken down to a whole number, and anything that is not finite draws one line.
 - **`PlProgressBox` draws one plate for a `count` that is not a finite number.** `NaN` drew none and `Infinity` threw.
+- **`PlPagination` takes a `count` that is not a whole number.** `45 / 10` drew pages 3.5 and 4.5. What is left over is now a page of its own, and a count that is not a finite number draws nothing.
 
 ## 1.10.0 (2026-11-26)
 

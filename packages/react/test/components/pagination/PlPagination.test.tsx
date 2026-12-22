@@ -394,6 +394,23 @@ describe('PlPagination', () => {
     });
   });
 
+  it('gives what is left over from a division a page of its own', async () => {
+    const screen = await render(<PlPagination count={45 / 10} defaultPage={5} />);
+
+    await expect.element(screen.getByRole('button', { name: 'Page 5' })).toBeInTheDocument();
+    expect(screen.container.textContent).not.toContain('.');
+    await expect.element(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  });
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+    'draws nothing for a count of %s',
+    async (count) => {
+      const screen = await render(<PlPagination count={count} />);
+
+      expect(screen.container.querySelector('nav')).toBeNull();
+    }
+  );
+
   it('goes onto a second line rather than running out of a narrow box', async () => {
     const screen = await render(<PlPagination count={40} defaultPage={20} showEdges />);
 

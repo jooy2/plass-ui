@@ -237,7 +237,7 @@ export const PlPagination = /* @__PURE__ */ React.forwardRef<HTMLElement, PlPagi
       color: colorProp,
       density: densityProp,
       elevation = 0,
-      count,
+      count: countProp,
       page: pageProp,
       defaultPage = 1,
       onPageChange,
@@ -274,6 +274,10 @@ export const PlPagination = /* @__PURE__ */ React.forwardRef<HTMLElement, PlPagi
     const size = sizeProp ?? defaults.size ?? 'md';
     const color = colorProp ?? defaults.color ?? 'primary';
     const density = densityProp ?? defaults.density ?? 'compact';
+
+    // `total / perPage` is how a count is usually worked out, and what is left
+    // over is a page of its own. A division by nothing is no pages.
+    const count = Number.isFinite(countProp) ? Math.ceil(countProp) : 0;
 
     const [uncontrolled, setUncontrolled] = React.useState(defaultPage);
     const current = Math.min(Math.max(pageProp ?? uncontrolled, 1), Math.max(count, 1));
