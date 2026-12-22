@@ -796,8 +796,9 @@ class _PiePainter extends CustomPainter {
     for (final _Arc arc in arcs) {
       // The pad is taken off both ends and never off a slice narrower than two
       // of it, or a one-degree sliver inverts and draws the whole circle
-      // instead of nothing.
-      final double room = arc.end - arc.start > pad * 2 ? pad / 2 : 0;
+      // instead of nothing. A slice on its own has no neighbour to be parted
+      // from, and gets no gap either.
+      final double room = arcs.length > 1 && arc.end - arc.start > pad * 2 ? pad / 2 : 0;
       final Color color = own[arc.index].color ?? colors[arc.index];
 
       canvas.drawPath(

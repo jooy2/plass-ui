@@ -66,6 +66,7 @@
 - **`PlHeatmapChart` colours +x and −x on mirrored steps of its diverging scale.** A value exactly between two steps went up on both sides, so +1 was tinted and −1 was left on the neutral.
 - **The "Other" bar of a `PlBarChart` leaves a gap for a series with nothing in it.** A series shorter than the others was given a zero there.
 - **A category that is an invalid `Date` no longer throws.** One bad row took the page down with the chart. It is written as nothing.
+- **A `PlPieChart` of one slice is a whole circle.** The gap that parts two slices was cut into it, with nothing on the other side.
 
 ## 1.10.0 (2026-11-26)
 

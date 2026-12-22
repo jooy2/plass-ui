@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { PlBarChart } from 'plass-ui';
+import { PlBarChart, PlPieChart } from 'plass-ui';
 
 /** The chart's picture, once it has been measured and drawn. */
 async function picture(container: Element): Promise<SVGSVGElement> {
@@ -34,5 +34,18 @@ describe('a category that is no date', () => {
     const rows = [...screen.container.querySelectorAll('tbody th')].map((th) => th.textContent);
 
     expect(rows).toEqual(['Jan 5', '']);
+  });
+});
+
+describe('a pie of one slice', () => {
+  it('is a whole circle with no gap in it', async () => {
+    const screen = await render(
+      <PlPieChart data={[10]} categories={['All']} label="Share" padAngle={8} />
+    );
+    const svg = await picture(screen.container);
+    const path = svg.querySelector('path') as SVGPathElement;
+
+    // A whole turn is two half circles, where one arc of a turn is a slit short.
+    expect(path.getAttribute('d')?.match(/A/g)).toHaveLength(2);
   });
 });
