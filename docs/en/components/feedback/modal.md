@@ -188,6 +188,7 @@ Off, <kbd>Esc</kbd> and a click outside both stop closing the modal. Pair it wit
 ::: fw flutter
 
 - Focus goes in and stays in: the sheet is its own focus scope, and traversal is bounded by the nearest scope, so <kbd>Tab</kbd> cannot land on the page under it. When the modal closes, focus goes back to whatever had it, the button that opened it.
+- A body too tall for the sheet is a focus stop of its own, and the arrows, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> scroll it, so a long text with nothing to press in it can be read from a keyboard.
 - The layer is a route of its own, which is how a screen reader knows the screen changed, and `title` is announced as a heading rather than read as the first line of the body.
 - `label` is the name the route is announced with. `title` is a widget and has no text to hand over, so a modal with no `label` opens with no name; give it the same words as the title.
 - <kbd>Escape</kbd> closes it unless `dismissible` is off; `modal: false` keeps the page behind clickable while still holding focus inside.

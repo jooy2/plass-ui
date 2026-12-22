@@ -188,6 +188,7 @@ modal은 자기를 트리 밖으로 들어 올리므로 위쪽에 `Overlay`가 �
 ::: fw flutter
 
 - focus는 들어가서 머뭅니다. 시트는 자기 focus scope이고 traversal은 가장 가까운 scope에서 끊기므로 <kbd>Tab</kbd>이 아래 페이지에 내려앉을 수 없습니다. 닫히면 focus는 원래 쥐고 있던 것(modal을 연 버튼) 에게 돌아갑니다.
+- 시트보다 긴 본문은 그 자체로 focus가 멈추는 자리이고, 화살표와 <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>로 스크롤됩니다. 누를 것이 없는 긴 글도 키보드로 끝까지 읽을 수 있습니다.
 - 레이어는 그 자체로 하나의 route이고, 그것이 스크린리더가 화면이 바뀌었음을 아는 방법입니다. `title`은 본문의 첫 줄이 아니라 제목으로 읽힙니다.
 - `label`은 route를 안내할 때 쓰는 이름입니다. `title`은 위젯이라 넘겨줄 글자가 없으므로, `label`이 없는 modal은 이름 없이 열립니다. 제목과 같은 말을 주세요.
 - `dismissible`이 꺼져 있지 않으면 <kbd>Escape</kbd>로 닫힙니다. `modal: false`는 뒤 페이지를 누를 수 있게 두면서 focus만 가둡니다.
