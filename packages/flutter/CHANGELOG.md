@@ -8,6 +8,7 @@
 
 - **A chart stacked to full counts a negative value as no share.** It was drawn below the axis, over the category names, and its size was counted in the total, so the other shares came out too small. The readout and the chart's text keep its number. Use `PlBarStacking.stacked` or `PlAreaStacking.total` where the negative side has to be seen.
 - **The `label` of a chart's value axis is read after the name of each series.** It is usually the unit, and a screen reader was given the numbers without it. The text of a chart that began "Revenue: Jan 12" now begins "Revenue (USD): Jan 12", so a test that compares it has to be updated. A chart stacked to full leaves it out, because its axis measures shares and its text does not.
+- **A `PlNavigationMenu` with no `semanticLabel` needs one on a screen that also has a `PlAnchor`, a `PlBreadcrumb`, a `PlPagination` or a named bottom bar.** Those are navigation landmarks now, and in a debug build Flutter throws on a landmark with no name beside another one. Pass a name such as `semanticLabel: 'Main'`.
 
 ### Added
 
@@ -47,7 +48,7 @@
 - **The × of a `PlColorPicker` takes its word from the label pack.** It said "Clear" in every language. `PlColorPickerLabels.clear` still replaces it.
 - **A popup opens above its field when a soft keyboard leaves no room under it.** The list of a `PlCombobox` in the lower half of a phone opened behind the keyboard its own field had brought up. Every popup now counts the keyboard as the edge of the screen: a select, the pickers, a menu, a popover, a tooltip and a hover card.
 - **A `PlCommandPalette` stands above a soft keyboard.** Its field takes the focus as it opens, so on a phone the keyboard came up over the list. The list now ends where the keyboard starts and scrolls in what is left.
-- **`PlAnchor`, `PlBreadcrumb`, `PlPagination`, `PlBottomNavigation` and `PlFloatingBottomNavigation` are navigation landmarks.** They were named groups, which a screen reader's list of landmarks leaves out. `PlNavigationMenu` was one already, and the React build draws a `<nav>` for all of them.
+- **`PlAnchor`, `PlBreadcrumb`, `PlPagination`, `PlBottomNavigation` and `PlFloatingBottomNavigation` are navigation landmarks.** They were named groups, which a screen reader's list of landmarks leaves out. `PlNavigationMenu` was one already, and the React build draws a `<nav>` for all of them. A bottom bar is one once its `label` names it.
 - **The viewer of a `PlGallery` keeps its place while a picture loads.** With no size yet, the picture took none, and the two arrows met in the middle. It holds a frame in the shape of the item's `ratio`, or a square one.
 - **The viewer of a `PlGallery` follows a set that gets shorter.** It threw a `RangeError` when the open picture was taken out of `items`. It goes to the last picture left, and closes when there is none.
 - **A `PlGallery` caption over a pale picture can be read.** The wash faded out from the bottom of the caption up, so there was little of it behind the title. It is one darkness behind the words and fades out above them.

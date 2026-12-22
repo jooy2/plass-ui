@@ -4080,8 +4080,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
       name: 'semanticLabel',
       type: 'String?',
       description: {
-        ko: '내비게이션 영역이 불리는 이름. 화면에 둘 이상 있을 때 반드시 써야 합니다',
-        en: 'The name the navigation region is announced by. Required when a screen has more than one'
+        ko: '내비게이션 영역이 불리는 이름. 화면에 내비게이션 랜드마크가 둘 이상 있을 때 반드시 써야 하고, breadcrumb이나 pagination도 하나로 셉니다',
+        en: 'The name the navigation region is announced by. Required when a screen has more than one navigation landmark, and a breadcrumb or a pagination counts as one'
       }
     }
   ],

@@ -229,7 +229,7 @@ import NextLink from 'next/link';
 
 ## Accessibility
 
-- The bar is <Fw react="a &lt;nav&gt; landmark" flutter="a navigation landmark" />, and it has no name until `label` gives it one. Pass one, such as "Main".
+- The bar is <Fw react="a &lt;nav&gt; landmark" flutter="a navigation landmark once it is named" />, and it has no name until `label` gives it one. Pass one, such as "Main".
 - Every disc is its own focus stop, in order.
 - Every disc is named by the item's <Fw react="children" flutter="label" code />, and the name is never drawn.
 - The focus ring on a disc is offset rather than flush, which is the exception the rest of the library does not make: a flush ring on a circle is the circle's own edge thickening, which reads as a border rather than as focus.

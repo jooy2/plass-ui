@@ -193,7 +193,8 @@ class PlNavigationMenu extends StatefulWidget {
 
   /// The name the navigation region is announced by.
   ///
-  /// Worth writing when a screen has more than one, because a landmark list
+  /// Worth writing when a screen has more than one, and a [PlBreadcrumb], a
+  /// [PlPagination] or a [PlAnchor] is one as well, because a landmark list
   /// that says "navigation" twice has told the reader which is which not at
   /// all — and Flutter refuses a duplicated landmark with no label outright.
   final String? semanticLabel;

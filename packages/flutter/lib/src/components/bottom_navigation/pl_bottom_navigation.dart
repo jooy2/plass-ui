@@ -200,6 +200,10 @@ class PlBottomNavigation<T> extends StatelessWidget {
   final bool disabled;
 
   /// The name the bar is announced by — "Main", "Sections".
+  ///
+  /// It is also what makes the bar a navigation landmark. Flutter turns down one
+  /// with no name as soon as the screen has another, which a breadcrumb is
+  /// enough for, so a bar with no name stays a plain group.
   final String? label;
 
   @override
@@ -266,7 +270,7 @@ class PlBottomNavigation<T> extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      role: SemanticsRole.navigation,
+      role: (label ?? '').isEmpty ? null : SemanticsRole.navigation,
       label: label,
       child: bar,
     );

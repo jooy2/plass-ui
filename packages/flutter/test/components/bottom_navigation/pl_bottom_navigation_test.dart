@@ -370,5 +370,33 @@ void main() {
 
       handle.dispose();
     });
+
+    // Flutter throws on a landmark with no name as soon as there is a second one.
+    testWidgets('is a plain group without a name, so it can stand beside a landmark', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        host(
+          const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              PlBreadcrumb(items: <PlBreadcrumbItem>[PlBreadcrumbItem(label: Text('Here'))]),
+              PlBottomNavigation<String>(items: _items, value: 'home'),
+            ],
+          ),
+          width: 640,
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        semanticsOf(tester, find.byType(PlBottomNavigation<String>)).getSemanticsData().role,
+        SemanticsRole.none,
+      );
+
+      handle.dispose();
+    });
   });
 }

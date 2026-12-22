@@ -225,7 +225,7 @@ import NextLink from 'next/link';
 
 ## Accessibility
 
-- A named group a screen reader can skip to and skip past, <Fw react="a &lt;nav&gt; landmark" flutter="a navigation landmark" />.
+- A named group a screen reader can skip to and skip past, <Fw react="a &lt;nav&gt; landmark" flutter="a navigation landmark once `label` names it" />.
 - Every item has an accessible name whatever `labels` is set to. **Undrawn is not unsaid.**
 - Items are in document order, each its own focus stop, which is what a set of destinations should be, and what a roving tab index would take away.
 
