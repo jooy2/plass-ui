@@ -71,5 +71,5 @@ return still ? <>{total}</> : <CountUp to={total} />;
 
 ## Notes
 
-- 서버의 답은 `false`입니다(서버에는 독자가 없고 따라서 선호도 없습니다). 그리고 브라우저의 첫 답도 그렇습니다. 안전한 방향입니다. 선호는 hydration 다음 렌더에 도착하고, 그것은 이 움직임들이 한 프레임도 돌기 전입니다. [`usePlMediaQuery`](./use-media-query)가 설명하는 그 규칙입니다.
+- 서버의 답은 `false`입니다(서버에는 독자가 없고 따라서 선호도 없습니다). 그리고 서버가 렌더링한 페이지에서는 브라우저의 첫 답도 그렇습니다. 안전한 방향입니다. 선호는 hydration 다음 렌더에 도착하고, 그것은 이 움직임들이 한 프레임도 돌기 전입니다. [`usePlMediaQuery`](./use-media-query)가 설명하는 그 규칙입니다.
 - `usePlMediaQuery('(prefers-reduced-motion: reduce)')`에 이름을 붙인 것이며, 그 이름이 핵심입니다. query는 오타 내기 쉽고 그 실수는 조용합니다.

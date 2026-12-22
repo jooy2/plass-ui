@@ -192,7 +192,7 @@ drawer는 별도 청크이고, 창이 `collapseBelow`보다 좁아지면 받아 
 ::: fw react
 
 - 열은 진짜 `<aside>`이고, 그것이 `complementary` landmark입니다.
-- `label`은 사실상 필수이고 기본값은 `Sidebar`입니다. sidebar가 둘인 페이지는 각각에 이름을 **반드시** 줘야 합니다. 그러지 않으면 스크린 리더가 "complementary"라는 영역을 둘 내놓습니다.
+- `label`은 사실상 필수이고 기본값은 `Sidebar`입니다. sidebar가 둘인 페이지는 각각에 이름을 **반드시** 줘야 합니다. 그러지 않으면 스크린 리더가 "Sidebar"라는 영역을 둘 내놓습니다.
 - 접힌 상태에서는 dialog입니다. focus가 갇히고, <kbd>Esc</kbd>가 닫고, 뒤의 페이지는 inert가 되고, focus는 열었던 것으로 돌아갑니다. 전부 [`PlDrawer`](../feedback/drawer)의 것이고, 그건 Base UI의 것입니다.
 - trigger는 `aria-expanded`를 지니므로, 누르기 전에 패널이 열려 있는지 스크린 리더가 먼저 알려 줍니다.
 - 크기 조절 손잡이는 `aria-orientation="vertical"`인 `role="separator"`이고, `resizable`인 동안 tab stop이며 <kbd>←</kbd> <kbd>→</kbd>로 움직입니다. 키 누름은 그 자체로 하나의 완결된 제스처이므로 `onResize`와 함께 `onResizeEnd`도 발생시킵니다.
@@ -203,7 +203,7 @@ drawer는 별도 청크이고, 창이 `collapseBelow`보다 좁아지면 받아 
 ::: fw flutter
 
 - 열은 `SemanticsRole.complementary`를 선언합니다. 반대쪽의 `<aside>` 태그가 지니는 것과 같은 landmark입니다.
-- `semanticLabel`이 이름이고 기본값은 `Sidebar`입니다. sidebar가 둘인 화면은 각각에 이름을 **반드시** 줘야 합니다. Flutter는 라벨 없이 중복된 landmark를 대놓고 거부합니다.
+- `semanticLabel`이 이름이고 기본값은 `Sidebar`입니다. sidebar가 둘인 화면은 각각에 이름을 **반드시** 줘야 합니다. 그러지 않으면 스크린 리더가 둘 다 "Sidebar"인 landmark를 내놓습니다.
 - 접힌 상태에서는 `PlDrawer`입니다. focus가 갇히고, barrier가 닫고, focus는 열었던 것으로 돌아갑니다.
 - 크기 조절 손잡이는 너비를 값으로 갖는 `Semantics(slider: true)`이고, `onIncrease` / `onDecrease`가 화살표 키와 같은 단계에 연결되어 있습니다. 포인터 없이도 스크린 리더가 가장자리를 옮길 수 있습니다.
 - trigger는 누르면 무엇이 일어나는지 말해 주는 이름이 붙은 진짜 `PlIconButton`입니다.

@@ -192,7 +192,7 @@ On by default, and it costs nothing when it is not needed. With the page scrolli
 ::: fw react
 
 - The column is a real `<aside>`, which is the `complementary` landmark.
-- `label` is required in practice and defaults to `Sidebar`. A page with two sidebars **must** give each one a name, or a screen reader offers two regions called "complementary".
+- `label` is required in practice and defaults to `Sidebar`. A page with two sidebars **must** give each one a name, or a screen reader offers two regions both called "Sidebar".
 - Collapsed, it is a dialog: focus is trapped, <kbd>Esc</kbd> closes it, the page behind it is inert, and focus returns to whatever opened it. All of that is [`PlDrawer`](../feedback/drawer)'s, which is Base UI's.
 - The trigger carries `aria-expanded`, so a screen reader is told whether the panel is open before it is pressed.
 - The resize handle is a `role="separator"` with `aria-orientation="vertical"`, a tab stop while `resizable`, and moved by <kbd>←</kbd> <kbd>→</kbd>. A key press fires `onResizeEnd` as well as `onResize`, because it is a whole gesture on its own.
@@ -203,7 +203,7 @@ On by default, and it costs nothing when it is not needed. With the page scrolli
 ::: fw flutter
 
 - The column claims `SemanticsRole.complementary`, the same landmark the `<aside>` tag carries on the other side.
-- `semanticLabel` names it and defaults to `Sidebar`. A screen with two sidebars **must** name each one: Flutter refuses a duplicated landmark with no label outright.
+- `semanticLabel` names it and defaults to `Sidebar`. A screen with two sidebars **must** name each one, or a screen reader offers two landmarks both called "Sidebar".
 - Collapsed, it is a `PlDrawer`: focus is trapped, the barrier dismisses it, and focus returns to whatever opened it.
 - The resize handle is a `Semantics(slider: true)` with the width as its value and `onIncrease` / `onDecrease` wired to the same step the arrow keys use, so a screen reader can move the edge without a pointer.
 - The trigger is a real `PlIconButton` with a name that says what pressing it will do.

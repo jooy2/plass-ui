@@ -48,7 +48,7 @@ PlShow(until: PlassBreakpointFloor.md, child: PlList(children: rows));
 
 ::: fw react
 
-`useMediaQuery`와 삼항 연산자는 같은 것처럼 보이지만 같지 않습니다. **JavaScript에서 답한 미디어 쿼리는 서버에서, 그리고 브라우저가 그리는 첫 프레임에서 `false`입니다.** 그래서 JavaScript로 만든 게이트는 반응형 레이아웃의 틀린 쪽을 그렸다가 버립니다. 예외적인 경우가 아니라 페이지를 열 때마다 생기는 깜빡임입니다. 스타일시트는 React에게 아무것도 묻기 전에 이미 너비를 알고 있습니다.
+`useMediaQuery`와 삼항 연산자는 같은 것처럼 보이지만 같지 않습니다. **JavaScript에서 답한 미디어 쿼리는 서버에서, 그리고 그 HTML을 hydrate하는 동안 `false`입니다.** 그래서 JavaScript로 만든 게이트는 반응형 레이아웃의 틀린 쪽을 그렸다가 버립니다. 예외적인 경우가 아니라 서버가 렌더링한 페이지를 열 때마다 생기는 깜빡임입니다. 스타일시트는 React에게 아무것도 묻기 전에 이미 너비를 알고 있습니다.
 
 `plass-ui/styles.css`를 가져오고 자체 Tailwind가 없는 프로젝트에서는 이것이 유일한 방법이기도 합니다. 거기에는 쓸 수 있는 `md:hidden`이 없습니다.
 

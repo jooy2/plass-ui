@@ -71,5 +71,5 @@ return still ? <>{total}</> : <CountUp to={total} />;
 
 ## Notes
 
-- The server's answer is `false`, it has no reader and so no preference, and so is the first answer in a browser. That is the safe direction: the preference arrives in the render after hydration, before any of this has had a frame to run in. The same rule [`usePlMediaQuery`](./use-media-query) explains.
+- The server's answer is `false`, it has no reader and so no preference, and so is the first answer on a page a server rendered. That is the safe direction: the preference arrives in the render after hydration, before any of this has had a frame to run in. The same rule [`usePlMediaQuery`](./use-media-query) explains.
 - It is `usePlMediaQuery('(prefers-reduced-motion: reduce)')` with a name on it, and the name is the point. The query is easy to typo and the mistake is silent.

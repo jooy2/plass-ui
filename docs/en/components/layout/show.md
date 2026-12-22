@@ -48,7 +48,7 @@ There is no `xs`. Everything is at or above the bottom rung, so `from="xs"` woul
 
 ::: fw react
 
-A `useMediaQuery` and a ternary look like the same thing and are not. **A media query answered in JavaScript is `false` on a server and on the first frame a browser renders**, so a JavaScript gate draws the wrong half of a responsive layout and then throws it away. That is a flash on every page load, not an edge case. The stylesheet knows the width before React has been asked anything.
+A `useMediaQuery` and a ternary look like the same thing and are not. **A media query answered in JavaScript is `false` on a server and while its HTML is hydrated**, so a JavaScript gate draws the wrong half of a responsive layout and then throws it away. That is a flash on every load of a server-rendered page, not an edge case. The stylesheet knows the width before React has been asked anything.
 
 It is also the only way this works for a project that imports `plass-ui/styles.css` and has no Tailwind of its own. There is no `md:hidden` to use there.
 
