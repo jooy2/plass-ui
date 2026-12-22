@@ -119,6 +119,8 @@ Fires the moment every slot is filled, which is the moment to verify the code. T
 
 :::
 
+While an input method is still composing the last character, such as a Korean syllable, the next key can change it, so the code is not complete until the composition ends. Android is the exception in both packages: some of its keyboards leave everything they type composing, and a code that waited for them would not complete.
+
 ### groupSize and separator
 
 `groupSize={3}` on a six-character code gives the familiar two blocks of three. The separator is punctuation inside one value rather than a break between two things, so it is hidden from a screen reader entirely: a reader that announced it once per group would be reading out the shape of the box instead of the code in it.

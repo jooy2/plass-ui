@@ -1,6 +1,7 @@
 /// A row of one-character slots: a PIN, a texted verification code.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -170,6 +171,11 @@ class PlOtpField extends StatefulWidget {
   /// Fires whenever a change leaves every slot filled — the moment to verify
   /// the code. A key pressed in a full row changes the last slot, so this
   /// fires again with the new code.
+  ///
+  /// While an input method is still composing the last character, the next key
+  /// can change it, so this waits for the composition to end. On Android it
+  /// fires as the character is composed, as the React build's does, because
+  /// some Android keyboards leave everything they type composing.
   final ValueChanged<String>? onCompleted;
 
   /// Fires with the characters typed or pasted text held that [charset]
@@ -279,6 +285,10 @@ class _PlOtpFieldState extends State<PlOtpField> {
   bool _hovered = false;
   String _last = '';
 
+  /// Whether an input method has changed the text and is still composing it, so
+  /// the code has yet to be checked for being complete.
+  bool _unsettled = false;
+
   TextEditingController get _controller =>
       widget.controller ?? (_fallback ??= TextEditingController());
 
@@ -304,6 +314,7 @@ class _PlOtpFieldState extends State<PlOtpField> {
     if (old.controller != widget.controller) {
       old.controller?.removeListener(_onText);
       _controller.addListener(_onText);
+      _unsettled = false;
     }
 
     if (old.focusNode != widget.focusNode) {
@@ -327,24 +338,42 @@ class _PlOtpFieldState extends State<PlOtpField> {
     }
   }
 
+  /// Whether the next key can still change the last character, because an input
+  /// method is composing it.
+  ///
+  /// Never on Android, where Base UI does not wait either: some keyboards there
+  /// leave everything they type composing, and a code that waited for them
+  /// would not complete.
+  bool get _composing {
+    final TextRange composing = _controller.value.composing;
+
+    return defaultTargetPlatform != TargetPlatform.android &&
+        composing.isValid &&
+        !composing.isCollapsed;
+  }
+
   void _onText() {
     final String text = _controller.text;
-
-    if (text == _last) {
-      // A selection move is not a change, and reporting one would fire
-      // `onCompleted` again every time the caret was put back in the row.
-      setState(() {});
-      return;
-    }
+    // A selection move is not a change, and reporting one would fire
+    // `onCompleted` again every time the caret was put back in the row.
+    final bool changed = text != _last;
+    // A syllable often ends as exactly what was last composed, so the end of a
+    // composition is looked at even where the text is the same.
+    final bool pending = changed || _unsettled;
+    final bool settled = pending && !_composing;
 
     _last = text;
+    _unsettled = pending && !settled;
     setState(() {});
-    widget.onChanged?.call(text);
+
+    if (changed) {
+      widget.onChanged?.call(text);
+    }
 
     // Counted in characters, as the slots and the length limit count them. An
     // emoji is two UTF-16 code units, and an accented letter can be two code
     // points in one character.
-    if (text.characters.length == _slots) {
+    if (settled && text.characters.length == _slots) {
       widget.onCompleted?.call(text);
     }
   }

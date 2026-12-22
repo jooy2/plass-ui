@@ -507,6 +507,162 @@ void main() {
       }
     });
 
+    group('completing while an input method composes', () {
+      Future<TextEditingController> pumpRow(
+        WidgetTester tester, {
+        required PlOtpCharset charset,
+        required ValueChanged<String> onCompleted,
+      }) async {
+        final TextEditingController controller = TextEditingController();
+        addTearDown(controller.dispose);
+
+        await tester.pumpWidget(
+          host(
+            PlOtpField(
+              length: 2,
+              charset: charset,
+              controller: controller,
+              onCompleted: onCompleted,
+              autofocus: true,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        return controller;
+      }
+
+      for (final (TargetPlatform platform, String name) in <(TargetPlatform, String)>[
+        (TargetPlatform.windows, 'Windows'),
+        (TargetPlatform.macOS, 'macOS'),
+      ]) {
+        testWidgets('on $name, waits for the last syllable to be finished', (
+          WidgetTester tester,
+        ) async {
+          // Windows finishes 한 and starts ㄱ in one update; macOS finishes each
+          // syllable on its own first.
+          debugDefaultTargetPlatformOverride = platform;
+
+          try {
+            final bool windows = platform == TargetPlatform.windows;
+            final List<String> completed = <String>[];
+            final TextEditingController controller = await pumpRow(
+              tester,
+              charset: PlOtpCharset.any,
+              onCompleted: completed.add,
+            );
+
+            await compose(tester, controller, <TextEditingValue>[
+              if (windows) compositionStarts(''),
+              composing('ㅎ', 0, 1),
+              composing('하', 0, 1),
+              composing('한', 0, 1),
+              if (!windows) committed('한'),
+              composing('한ㄱ', 1, 2),
+              composing('한그', 1, 2),
+              composing('한글', 1, 2),
+            ]);
+
+            expect(completed, isEmpty);
+
+            await compose(tester, controller, <TextEditingValue>[committed('한글')]);
+
+            expect(completed, <String>['한글']);
+          } finally {
+            debugDefaultTargetPlatformOverride = null;
+          }
+        });
+      }
+
+      testWidgets('completes the code when the focus leaves the last syllable composing', (
+        WidgetTester tester,
+      ) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+
+        try {
+          final List<String> completed = <String>[];
+          final TextEditingController controller = await pumpRow(
+            tester,
+            charset: PlOtpCharset.any,
+            onCompleted: completed.add,
+          );
+
+          await compose(tester, controller, <TextEditingValue>[
+            composing('한', 0, 1),
+            committed('한'),
+            composing('한글', 1, 2),
+          ]);
+
+          expect(completed, isEmpty);
+
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pump();
+
+          expect(completed, <String>['한글']);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+
+      testWidgets('does not complete again for a composition that changed nothing', (
+        WidgetTester tester,
+      ) async {
+        // An input method can take a finished word back to convert it, and let
+        // it go as it was.
+        debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+
+        try {
+          final List<String> completed = <String>[];
+          final TextEditingController controller = await pumpRow(
+            tester,
+            charset: PlOtpCharset.any,
+            onCompleted: completed.add,
+          );
+
+          await compose(tester, controller, <TextEditingValue>[
+            composing('中国', 0, 2),
+            committed('中国'),
+            composing('中国', 0, 2),
+            committed('中国'),
+          ]);
+
+          expect(completed, <String>['中国']);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+
+      testWidgets('on Android, completes as it is composed, and only once', (
+        WidgetTester tester,
+      ) async {
+        // A keyboard that composes every word would otherwise hold the code
+        // back until the field loses the focus.
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+
+        try {
+          final List<String> completed = <String>[];
+          final TextEditingController controller = await pumpRow(
+            tester,
+            charset: PlOtpCharset.alpha,
+            onCompleted: completed.add,
+          );
+
+          await compose(tester, controller, <TextEditingValue>[
+            composing('a', 0, 1),
+            composing('ab', 0, 2),
+          ]);
+
+          expect(completed, <String>['ab']);
+
+          await compose(tester, controller, <TextEditingValue>[committed('ab')]);
+
+          expect(completed, <String>['ab']);
+        } finally {
+          debugDefaultTargetPlatformOverride = null;
+        }
+      });
+    });
+
     group('the separator', () {
       testWidgets('draws nothing unless a group size is given', (WidgetTester tester) async {
         await tester.pumpWidget(host(const PlOtpField(length: 6)));
