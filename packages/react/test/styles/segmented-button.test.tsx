@@ -352,6 +352,24 @@ describe('the segmented button stylesheet', () => {
         .toBe(true);
       expect(segments().some((segment) => segment.cut)).toBe(false);
     });
+
+    it('shares the row the same way when an ancestor draws it at another scale', async () => {
+      const labels = ['A', 'B', 'A longer label'];
+      const screen = await render(amounts(labels, 300));
+
+      await expect
+        .element(screen.getByRole('radio', { name: 'A longer label' }))
+        .toBeInTheDocument();
+
+      const flat = segments();
+
+      await screen.rerender(<div style={{ transform: 'scale(2)' }}>{amounts(labels, 300)}</div>);
+      await expect.poll(() => segments()[2].width).toBeGreaterThan(flat[2].width);
+
+      segments().forEach((segment, index) => {
+        expect(segment.width / 2).toBeCloseTo(flat[index].width, 0);
+      });
+    });
   });
 
   describe('the tile', () => {

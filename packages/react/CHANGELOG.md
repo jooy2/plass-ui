@@ -58,6 +58,7 @@
 - **`PlFilePicker` writes a size just under a unit in the next one.** 999,600 bytes were `1000 kB` and are `1.0 MB`, and 9,960,000 were `10.0 MB` and are `10 MB`.
 - **The `arrow` of a `PlPopover`, `PlHoverCard` and `PlTooltip` points out of the sheet.** It was drawn inside the edge, over the sheet, with its tip on the border.
 - **A link of a `PlBottomNavigation` or a `PlFloatingBottomNavigation` opened in another tab leaves the current item alone.** A press with a modifier key, or on a link with a `target` of its own, moved the bar to a page the reader had not gone to, and reported it to `onValueChange`.
+- **A `fullWidth` `PlSegmentedButton` shares its row the same way inside a scaled ancestor.** Under a `transform`, in a `PlMockup` for one, it measured its segments at the size they were drawn at and its row at the size it was laid out at, and cut labels short that fit.
 
 ## 1.10.0 (2026-11-26)
 

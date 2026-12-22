@@ -5,6 +5,7 @@ import { useCommitChange } from '../../internal/commit-change.js';
 import { controlNaming, useDisabled } from '../../internal/form.js';
 import { glowPointerMove } from '../../internal/glow.js';
 import { useDefaults } from '../../internal/defaults.js';
+import { layoutBox } from '../../internal/layout-box.js';
 import { Radio as BaseUIRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseUIRadioGroup } from '@base-ui/react/radio-group';
 import {
@@ -378,6 +379,9 @@ export const PlSegmentedButton = /* @__PURE__ */ React.forwardRef<
     }
 
     const style = getComputedStyle(root);
+    // The boxes are measured on the screen and the room in the set's own
+    // pixels, and the two differ under a `transform` on an ancestor.
+    const { perPixel } = layoutBox(root, true);
     const room = root.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     let need = 0;
 
@@ -385,7 +389,7 @@ export const PlSegmentedButton = /* @__PURE__ */ React.forwardRef<
       const label = segment.querySelector<HTMLElement>('[data-segment-label]');
 
       need +=
-        segment.getBoundingClientRect().width +
+        segment.getBoundingClientRect().width * perPixel +
         (label ? Math.max(0, label.scrollWidth - label.clientWidth) : 0);
     });
 
