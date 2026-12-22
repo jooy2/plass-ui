@@ -238,6 +238,7 @@ import NextLink from 'next/link';
 
 - A disc is a real link when it has an `href` or a `render`, and a button when it has neither.
 - The current destination carries `aria-current="page"`. Never `aria-pressed`.
+- A link opened somewhere else, with <kbd>Cmd</kbd>, <kbd>Ctrl</kbd> or <kbd>Shift</kbd> held or with a `target` of its own, leaves the current destination where it was and calls no `onValueChange`.
 - The name lives in a 1px clipped box: invisible to a sighted reader, present to every other kind. A disc with no `children` has no name at all.
 - The strip the capsule is centred in spans the window and takes **no pointer events**; only the capsule takes them back. A transparent band across the bottom of a page that swallowed presses would be a band nobody could scroll through.
 

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useDefaults } from '../../internal/defaults.js';
 import { useRender } from '@base-ui/react/use-render';
 import { useBottomBarHeight } from '../../internal/bottom-bar.js';
+import { opensElsewhere } from '../../internal/link.js';
 import { useCommitChange } from '../../internal/commit-change.js';
 import {
   controlHeightClasses,
@@ -600,7 +601,11 @@ export const PlFloatingBottomNavigationItem = /* @__PURE__ */ React.forwardRef<
       return;
     }
 
-    bar.change(value);
+    // A page opened in another tab is not the one this bar is on.
+    if (!opensElsewhere(event)) {
+      bar.change(value);
+    }
+
     onClick?.(event as React.MouseEvent<HTMLButtonElement>);
   };
 

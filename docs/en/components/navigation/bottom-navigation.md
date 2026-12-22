@@ -232,6 +232,7 @@ import NextLink from 'next/link';
 ::: fw react
 
 - The current destination carries `aria-current="page"`. Never `aria-pressed`, which would make it a toggle.
+- A link opened somewhere else, with <kbd>Cmd</kbd>, <kbd>Ctrl</kbd> or <kbd>Shift</kbd> held or with a `target` of its own, leaves the current destination where it was and calls no `onValueChange`.
 
 :::
 

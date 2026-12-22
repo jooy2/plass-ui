@@ -232,6 +232,7 @@ import NextLink from 'next/link';
 ::: fw react
 
 - 현재 목적지는 `aria-current="page"`를 답니다. `aria-pressed`는 절대 아닙니다. 그것은 토글로 만들어 버립니다.
+- <kbd>Cmd</kbd>, <kbd>Ctrl</kbd>, <kbd>Shift</kbd>를 누른 채 열거나 `target`이 따로 있어 다른 곳에서 열리는 링크는 현재 목적지를 옮기지 않고 `onValueChange`도 부르지 않습니다.
 
 :::
 

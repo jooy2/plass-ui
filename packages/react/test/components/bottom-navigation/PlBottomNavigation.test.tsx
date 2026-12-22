@@ -363,4 +363,50 @@ describe('PlBottomNavigation', () => {
       expect(screen.getByText('Home').element()).toHaveClass('absolute');
     });
   });
+
+  describe('a link opened somewhere else', () => {
+    const bar = (change: () => void, target?: string) => (
+      <PlBottomNavigation label="Main" defaultValue="home" onValueChange={change}>
+        <PlBottomNavigationItem value="home" href="#home">
+          Home
+        </PlBottomNavigationItem>
+        <PlBottomNavigationItem value="search" render={<a href="#search" target={target} />}>
+          Search
+        </PlBottomNavigationItem>
+      </PlBottomNavigation>
+    );
+
+    /** Clicks the second item, and keeps the browser from opening anything. */
+    const press = (keys: MouseEventInit) => {
+      const link = document.querySelector<HTMLAnchorElement>('a[href="#search"]')!;
+
+      document.addEventListener('click', (event) => event.preventDefault(), { once: true });
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...keys }));
+    };
+
+    it('leaves the current item where it was', async () => {
+      const change = vi.fn();
+      const screen = await render(bar(change));
+
+      press({ metaKey: true });
+      press({ ctrlKey: true });
+      press({ shiftKey: true });
+      await screen.rerender(bar(change, '_blank'));
+      press({});
+
+      expect(change).not.toHaveBeenCalled();
+      await expect
+        .element(screen.getByRole('link', { name: 'Home' }))
+        .toHaveAttribute('aria-current', 'page');
+    });
+
+    it('moves it for a link that stays in this tab', async () => {
+      const change = vi.fn();
+
+      await render(bar(change, '_self'));
+      press({});
+
+      expect(change).toHaveBeenCalledWith('search');
+    });
+  });
 });
