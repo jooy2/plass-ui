@@ -300,4 +300,23 @@ describe('PlStack', () => {
       expect(depths()[0].firstElementChild).toBe(screen.getByTestId('mine').element());
     });
   });
+
+  describe('a name', () => {
+    it('makes the pile a group, and without one it claims nothing', async () => {
+      const screen = await render(
+        <PlStack aria-label="Reviewers">
+          <span>A</span>
+        </PlStack>
+      );
+
+      await expect.element(screen.getByRole('group', { name: 'Reviewers' })).toBeInTheDocument();
+
+      await screen.rerender(
+        <PlStack className="stack-under-test">
+          <span>A</span>
+        </PlStack>
+      );
+      expect(document.querySelector('.stack-under-test')).not.toHaveAttribute('role');
+    });
+  });
 });

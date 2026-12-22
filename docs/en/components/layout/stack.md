@@ -180,7 +180,7 @@ What is gained is everything the group could not do: any child at all, three dir
 
 ::: fw react
 
-- The stack adds no role and no label. It is a `<div>` around content that already says what it is. Pass an `aria-label` when a row of faces is standing in for a set that nothing beside it names.
+- The stack adds no role and no label. It is a `<div>` around content that already says what it is. Pass an `aria-label` when a row of faces is standing in for a set that nothing beside it names, and it becomes a `group` of that name.
 - The items keep their own elements, their own semantics and their own focus order. Nothing is cloned and nothing is replaced.
 - The stacking order is `z-index`, so it changes what is painted on top and what a pointer lands on. It does not change the **reading** order, which stays the order you wrote, which is what you want: a screen reader should read a set in the order it was given, whichever face happens to be in front.
 

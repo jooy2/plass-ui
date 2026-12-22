@@ -224,6 +224,8 @@ export const PlStack = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlStackP
     return (
       <div
         ref={ref}
+        // A `<div>` takes no name, so a named pile is a group.
+        role={props['aria-label'] || props['aria-labelledby'] ? 'group' : undefined}
         className={cx(
           // `isolate` so the first item's ring is painted against the page
           // rather than against whatever is behind the stack.
