@@ -1323,34 +1323,76 @@ class _PlassTimeGridState extends State<PlassTimeGrid> {
       : _base.hour;
 
   List<int> get _hours {
-    final count = ((widget.hour12 ? 12 : 24) / widget.hourStep).ceil();
-    final raw = <int>[for (var i = 0; i < count; i += 1) i * widget.hourStep];
+    final List<int> raw = _rows(widget.hour12 ? 12 : 24, widget.hourStep);
 
     // 12, 1, 2 … 11 — the order a 12-hour dial is read in, not 0…11.
     return widget.hour12 ? <int>[for (final int hour in raw) hour == 0 ? 12 : hour] : raw;
   }
 
-  List<int> get _minutes => <int>[
-    for (var i = 0; i < (60 / widget.minuteStep).ceil(); i += 1) i * widget.minuteStep,
+  List<int> get _minutes => _rows(60, widget.minuteStep);
+
+  List<int> get _seconds => _rows(60, widget.secondStep);
+
+  /// The rows of a column that runs to [count], [step] apart.
+  List<int> _rows(int count, int step) => <int>[
+    for (int at = 0; at < count; at += clockStep(step)) at,
   ];
 
-  List<int> get _seconds => <int>[
-    for (var i = 0; i < (60 / widget.secondStep).ceil(); i += 1) i * widget.secondStep,
-  ];
+  /// The instant a row stands for, with the other columns where they are in
+  /// [from], which is what is on screen unless it says otherwise.
+  DateTime _candidate(PlassTimeUnit unit, int raw, [DateTime? from]) {
+    final DateTime base = from ?? _base;
 
-  /// The instant taking this row would produce.
-  DateTime _candidate(PlassTimeUnit unit, int raw) {
     switch (unit) {
       case PlassTimeUnit.hour:
-        return withTime(_base, hours: widget.hour12 ? raw % 12 + (_base.hour >= 12 ? 12 : 0) : raw);
+        return withTime(base, hours: widget.hour12 ? raw % 12 + (base.hour >= 12 ? 12 : 0) : raw);
       case PlassTimeUnit.minute:
-        return withTime(_base, minutes: raw);
+        return withTime(base, minutes: raw);
       case PlassTimeUnit.second:
-        return withTime(_base, seconds: raw);
+        return withTime(base, seconds: raw);
       case PlassTimeUnit.meridiem:
         // `raw` is 0 for the first half of the day and 1 for the second.
-        return withTime(_base, hours: _base.hour % 12 + raw * 12);
+        return withTime(base, hours: base.hour % 12 + raw * 12);
     }
+  }
+
+  bool _isBlocked(DateTime at, PlassTimeUnit unit) =>
+      widget.shouldDisableTime?.call(at, unit) ?? false;
+
+  /// The instant taking a row produces.
+  ///
+  /// A row can be taken when any of what it covers can be, so with a minimum of
+  /// 09:30 the 9 can, and 09:00 cannot. Each column under the one that was
+  /// pressed moves to its nearest row that can be taken, if it is not on one.
+  DateTime _choose(PlassTimeUnit unit, int raw) {
+    final List<PlassTimeUnit> under = clockUnits(showSeconds: widget.showSeconds);
+    DateTime next = _candidate(unit, raw);
+
+    for (final PlassTimeUnit one in under.skip(under.indexOf(unit) + 1)) {
+      if (!_isBlocked(next, one)) {
+        continue;
+      }
+
+      final DateTime from = next;
+      final List<int> rows = switch (one) {
+        PlassTimeUnit.hour => _hours,
+        PlassTimeUnit.minute => _minutes,
+        _ => _seconds,
+      };
+      Duration? nearest;
+
+      for (final int row in rows) {
+        final DateTime at = _candidate(one, row, from);
+        final Duration away = at.difference(from).abs();
+
+        if (!_isBlocked(at, one) && (nearest == null || away < nearest)) {
+          nearest = away;
+          next = at;
+        }
+      }
+    }
+
+    return next;
   }
 
   @override
@@ -1431,8 +1473,7 @@ class _PlassTimeGridState extends State<PlassTimeGrid> {
   ) {
     final side = cellSize[widget.size]!;
     final List<bool> blocked = <bool>[
-      for (final int raw in rows)
-        widget.shouldDisableTime?.call(_candidate(unit, raw), unit) ?? false,
+      for (final int raw in rows) _isBlocked(_candidate(unit, raw), unit),
     ];
     final int chosenAt = widget.value == null ? -1 : rows.indexWhere(isChosen);
     // One tab stop per column: the chosen row, or the first that can be chosen.
@@ -1471,7 +1512,7 @@ class _PlassTimeGridState extends State<PlassTimeGrid> {
       if (target >= 0 && target != from) {
         // Choosing follows the focus, as a set of radio buttons does: the column
         // holds one value, and a reader arrowing down it is choosing.
-        widget.onChanged(_candidate(unit, rows[target]));
+        widget.onChanged(_choose(unit, rows[target]));
         nodes[target].requestFocus();
         _revealRow(unit, target);
 
@@ -1502,7 +1543,6 @@ class _PlassTimeGridState extends State<PlassTimeGrid> {
                 Builder(
                   builder: (BuildContext context) {
                     final int raw = rows[index];
-                    final at = _candidate(unit, raw);
                     final chosen = widget.value != null && isChosen(raw);
 
                     return PlassCalendarCell(
@@ -1515,7 +1555,7 @@ class _PlassTimeGridState extends State<PlassTimeGrid> {
                       focused: index == stop,
                       focusNode: nodes[index],
                       onKey: (KeyEvent event) => onKey(index, event),
-                      onPressed: () => widget.onChanged(at),
+                      onPressed: () => widget.onChanged(_choose(unit, raw)),
                       child: Text(render(raw)),
                     );
                   },

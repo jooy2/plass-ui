@@ -411,4 +411,62 @@ describe('PlDateTimePicker', () => {
       expect(new FormData(form as HTMLFormElement).get('starts')).toBe('2026-07-27T09:30');
     });
   });
+
+  describe('the clock and the bounds', () => {
+    it('writes the time on the dial it was told to use', async () => {
+      const screen = await render(
+        <PlDateTimePicker
+          locale="en-US"
+          hour12={false}
+          defaultValue={new Date(2026, 6, 27, 21, 30)}
+        />
+      );
+
+      expect(screen.getByRole('button').element().textContent).toMatch(/21:30$/);
+    });
+
+    it('never commits an hour outside the bound that falls in it', async () => {
+      const onValueChange = vi.fn();
+      const screen = await render(
+        <PlDateTimePicker
+          locale="en-GB"
+          defaultValue={new Date(2026, 6, 27, 11, 0)}
+          defaultOpen
+          minDate={new Date(2026, 6, 27, 9, 30, 15)}
+          onValueChange={onValueChange}
+        />
+      );
+
+      await screen
+        .getByRole('listbox', { name: 'Hour' })
+        .getByRole('option', { name: '09', exact: true })
+        .click();
+
+      await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+      // The 30 is a row, and 09:30:00 is before the bound.
+      expect(onValueChange.mock.calls[0][0]).toEqual(new Date(2026, 6, 27, 9, 31));
+    });
+
+    it('takes now down to the rows the steps have', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 6, 27, 9, 44, 20) });
+
+      try {
+        const onValueChange = vi.fn();
+        const screen = await render(
+          <PlDateTimePicker
+            locale="en-GB"
+            defaultOpen
+            minuteStep={15}
+            onValueChange={onValueChange}
+          />
+        );
+
+        await screen.getByRole('button', { name: 'Now' }).click();
+        await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+        expect(onValueChange.mock.calls[0][0]).toEqual(MOMENT);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });

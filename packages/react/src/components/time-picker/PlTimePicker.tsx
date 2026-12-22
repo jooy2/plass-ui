@@ -12,15 +12,19 @@ import {
 import { ClockIcon } from '../../internal/icons.js';
 import { PickerFooter, PickerShell, type PlassPickerShellProps } from '../../internal/picker.js';
 import {
+  clockUnits,
+  dialOptions,
   displaySamples,
+  floorToSteps,
   formatDate,
   isHour12,
   isValidDate,
+  mergeDateAndTime,
   secondsOfDay,
+  startOfDay,
   timeUnitSpan,
   toISOTime,
-  withPlaceholder,
-  withTime
+  withPlaceholder
 } from '../../internal/date.js';
 import { cx } from '../../internal/styles.js';
 
@@ -166,7 +170,10 @@ export const PlTimePicker = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, 
     // Held still for as long as the picker is mounted, so a popup left open
     // across midnight does not quietly move the value it is writing onto a new
     // day.
-    const [fallbackDay] = React.useState(() => referenceDate ?? new Date());
+    const [fallbackDay] = React.useState(() => new Date());
+    // The day and none of its clock. An hour chosen first took the minutes and
+    // the seconds the picker was mounted at with it.
+    const day = startOfDay(referenceDate ?? fallbackDay);
 
     const setOpen = (next: boolean) => {
       if (next && (readOnly || disabled)) {
@@ -214,17 +221,22 @@ export const PlTimePicker = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, 
         format ?? {
           hour: 'numeric',
           minute: '2-digit',
-          ...(showSeconds ? { second: '2-digit' as const } : {})
+          ...(showSeconds ? { second: '2-digit' as const } : {}),
+          ...(hour12Prop === undefined ? {} : dialOptions(locale, hour12Prop))
         },
-      [format, showSeconds]
+      [format, showSeconds, hour12Prop, locale]
     );
 
     const now = new Date();
-    const nowValue = withTime(referenceDate ?? fallbackDay, {
-      hours: now.getHours(),
-      minutes: now.getMinutes(),
-      seconds: showSeconds ? now.getSeconds() : 0
-    });
+    const nowValue = floorToSteps(
+      mergeDateAndTime(day, now),
+      { hour: hourStep, minute: minuteStep, second: secondStep },
+      { hour12, showSeconds }
+    );
+    // A row of any column can be blocked, and `now` stands on one of each.
+    const nowBlocked =
+      isBlocked(nowValue, 'second') ||
+      clockUnits(showSeconds).some((unit) => isBlocked(nowValue, unit));
     const hasFooter = showNowButton || clearable || !closeOnSelect;
 
     // Holds the trigger open at the width of the longest time it could show.
@@ -262,7 +274,7 @@ export const PlTimePicker = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, 
             density={density}
             locale={locale}
             value={isValidDate(value) ? value : null}
-            referenceDate={referenceDate ?? fallbackDay}
+            referenceDate={day}
             onChange={(next) => {
               commit(next);
 
@@ -302,7 +314,7 @@ export const PlTimePicker = /* @__PURE__ */ React.forwardRef<HTMLButtonElement, 
                   size={size}
                   color={color}
                   density="compact"
-                  disabled={isBlocked(nowValue, 'second')}
+                  disabled={nowBlocked}
                   onClick={() => {
                     commit(nowValue);
                     setOpen(false);

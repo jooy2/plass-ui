@@ -503,4 +503,158 @@ describe('PlTimePicker', () => {
       expect(new FormData(form as HTMLFormElement).get('doors')).toBe('09:30:05');
     });
   });
+
+  describe('the dial and the words', () => {
+    const EVENING = new Date(2026, 6, 27, 21, 30);
+
+    it('writes the time on the dial it was told to use, in the trigger and to a screen reader', async () => {
+      const screen = await render(
+        <PlTimePicker locale="en-US" hour12={false} defaultValue={EVENING} defaultOpen />
+      );
+
+      await expect.element(screen.getByRole('listbox', { name: 'Hour' })).toBeInTheDocument();
+      expect(document.querySelector('[role="dialog"] [aria-live]')?.textContent).toBe('21:30');
+      expect(document.querySelector('[aria-haspopup="dialog"]')?.textContent).toContain('21:30');
+      expect(document.querySelector('[aria-haspopup="dialog"]')?.textContent).not.toContain('PM');
+    });
+
+    it('does the same the other way round', async () => {
+      await render(<PlTimePicker locale="en-GB" hour12 defaultValue={EVENING} defaultOpen />);
+
+      await expect
+        .poll(() => document.querySelector('[role="dialog"] [aria-live]')?.textContent)
+        .toMatch(/^0?9:30\s?pm$/i);
+    });
+
+    it('leaves a `format` as it was written', async () => {
+      const screen = await render(
+        <PlTimePicker
+          locale="en-US"
+          hour12={false}
+          format={{ timeStyle: 'short' }}
+          defaultValue={EVENING}
+        />
+      );
+
+      await expect.element(screen.getByRole('button')).toHaveTextContent('9:30 PM');
+    });
+  });
+
+  describe('a time the columns settle on', () => {
+    const pick = async (
+      props: React.ComponentProps<typeof PlTimePicker>,
+      column: string,
+      row: string
+    ) => {
+      const onValueChange = vi.fn<(value: Date | null) => void>();
+      const screen = await render(
+        <PlTimePicker locale="en-GB" defaultOpen onValueChange={onValueChange} {...props} />
+      );
+
+      await screen
+        .getByRole('listbox', { name: column })
+        .getByRole('option', { name: row, exact: true })
+        .click();
+      await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+
+      const chosen = onValueChange.mock.calls[0][0]!;
+
+      return [chosen.getHours(), chosen.getMinutes(), chosen.getSeconds()];
+    };
+
+    it('is on the hour when the hour is the first thing chosen', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 6, 27, 14, 37, 42) });
+
+      try {
+        expect(await pick({}, 'Hour', '09')).toEqual([9, 0, 0]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('moves the minutes inside a bound that falls in the chosen hour', async () => {
+      expect(
+        await pick(
+          { value: new Date(2026, 6, 27, 11, 0), minTime: NINE_THIRTY, minuteStep: 5 },
+          'Hour',
+          '09'
+        )
+      ).toEqual([9, 30, 0]);
+    });
+
+    it('moves the hour and the minutes when the other half of the day is out of bounds', async () => {
+      expect(
+        await pick(
+          {
+            locale: 'en-US',
+            value: new Date(2026, 6, 27, 9, 45),
+            maxTime: new Date(2026, 6, 27, 18, 30)
+          },
+          'AM/PM',
+          'PM'
+        )
+      ).toEqual([18, 30, 0]);
+    });
+
+    it('steps over a minute a rule blocks', async () => {
+      expect(
+        await pick(
+          {
+            value: new Date(2026, 6, 27, 11, 0),
+            shouldDisableTime: (at, unit) => unit === 'minute' && at.getMinutes() < 10,
+            minuteStep: 5
+          },
+          'Hour',
+          '09'
+        )
+      ).toEqual([9, 10, 0]);
+    });
+
+    it('draws a column for a step of nothing', async () => {
+      const screen = await render(<PlTimePicker locale="en-GB" defaultOpen minuteStep={0} />);
+
+      await expect
+        .poll(
+          () =>
+            screen.getByRole('listbox', { name: 'Minute' }).element().querySelectorAll('button')
+              .length
+        )
+        .toBe(60);
+    });
+  });
+
+  describe('now', () => {
+    it('is the last row the steps have, in every column', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 6, 27, 15, 37, 42) });
+
+      try {
+        const onValueChange = vi.fn<(value: Date | null) => void>();
+        const screen = await render(
+          <PlTimePicker
+            locale="en-US"
+            defaultOpen
+            showSeconds
+            hourStep={2}
+            minuteStep={15}
+            secondStep={30}
+            onValueChange={onValueChange}
+          />
+        );
+
+        await screen.getByRole('button', { name: 'Now' }).click();
+        await vi.waitFor(() => expect(onValueChange).toHaveBeenCalled());
+        expect(onValueChange.mock.calls[0][0]).toEqual(new Date(2026, 6, 27, 14, 30, 30));
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('cannot be chosen when a rule blocks its hour', async () => {
+      const screen = await render(
+        <PlTimePicker locale="en-GB" defaultOpen shouldDisableTime={(_, unit) => unit === 'hour'} />
+      );
+
+      await expect.element(screen.getByRole('button', { name: 'Now' })).toBeDisabled();
+    });
+  });
 });

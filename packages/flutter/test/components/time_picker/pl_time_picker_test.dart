@@ -533,5 +533,124 @@ void main() {
         expect(chosen, isNull);
       });
     });
+
+    group('a time the columns settle on', () {
+      Future<String> pick(
+        WidgetTester tester,
+        String row, {
+        DateTime? value,
+        DateTime? minTime,
+        DateTime? maxTime,
+        bool hour12 = false,
+        int minuteStep = 1,
+        bool Function(DateTime, PlassTimeUnit)? shouldDisableTime,
+      }) async {
+        DateTime? chosen;
+
+        await _pump(
+          tester,
+          PlTimePicker(
+            value: value,
+            minTime: minTime,
+            maxTime: maxTime,
+            hour12: hour12,
+            minuteStep: minuteStep,
+            shouldDisableTime: shouldDisableTime,
+            onChanged: (DateTime? next) => chosen = next,
+          ),
+        );
+        await _open(tester);
+        await _tapRow(tester, row);
+
+        return '${chosen!.hour}:${chosen!.minute}:${chosen!.second}';
+      }
+
+      testWidgets('is on the hour when the hour is the first thing chosen', (
+        WidgetTester tester,
+      ) async {
+        expect(await pick(tester, '09 Hour'), '9:0:0');
+      });
+
+      testWidgets('moves the minutes inside a bound that falls in the chosen hour', (
+        WidgetTester tester,
+      ) async {
+        expect(
+          await pick(
+            tester,
+            '09 Hour',
+            value: DateTime(2026, 7, 27, 11),
+            minTime: nineThirty,
+            minuteStep: 5,
+          ),
+          '9:30:0',
+        );
+      });
+
+      testWidgets('moves the hour and the minutes when the other half is out of bounds', (
+        WidgetTester tester,
+      ) async {
+        expect(
+          await pick(
+            tester,
+            'PM AM/PM',
+            value: DateTime(2026, 7, 27, 9, 45),
+            maxTime: DateTime(2026, 7, 27, 18, 30),
+            hour12: true,
+          ),
+          '18:30:0',
+        );
+      });
+
+      testWidgets('steps over a minute a rule blocks', (WidgetTester tester) async {
+        expect(
+          await pick(
+            tester,
+            '09 Hour',
+            value: DateTime(2026, 7, 27, 11),
+            minuteStep: 5,
+            shouldDisableTime: (DateTime at, PlassTimeUnit unit) =>
+                unit == PlassTimeUnit.minute && at.minute < 10,
+          ),
+          '9:10:0',
+        );
+      });
+    });
+
+    group('now', () {
+      testWidgets('is the last row the steps have, in every column', (WidgetTester tester) async {
+        DateTime? chosen;
+
+        // One row in each column, so the answer does not depend on the clock.
+        await _pump(
+          tester,
+          PlTimePicker(
+            value: null,
+            referenceDate: DateTime(2026, 7, 27),
+            hourStep: 24,
+            minuteStep: 60,
+            onChanged: (DateTime? next) => chosen = next,
+          ),
+        );
+        await _open(tester);
+        await tester.tap(find.text('Now'));
+        await tester.pumpAndSettle();
+
+        expect(chosen, DateTime(2026, 7, 27));
+      });
+
+      testWidgets('cannot be chosen when a rule blocks its hour', (WidgetTester tester) async {
+        await _pump(
+          tester,
+          PlTimePicker(
+            value: null,
+            onChanged: (DateTime? _) {},
+            shouldDisableTime: (DateTime _, PlassTimeUnit unit) => unit == PlassTimeUnit.hour,
+          ),
+        );
+        await _open(tester);
+
+        expect(tester.widget<PlButton>(find.widgetWithText(PlButton, 'Now')).disabled, isTrue);
+      });
+    });
   });
 }

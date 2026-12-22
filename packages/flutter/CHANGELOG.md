@@ -51,6 +51,10 @@
 - **The header box of a `PlDataTable` counts only the rows it can tick.** With a ticked row held by `isRowSelectable`, it could show every row as ticked while one stood empty, or never show it at all.
 - **The tick column of a single-selection `PlDataTable` has a name.** Its heading was empty to a screen reader. It reads `selectRowLabel`.
 - **A `PlDataTable` with many ticked rows builds faster.** Every row was looked up in the whole list of ticked keys.
+- **`PlTimePicker` and `PlDateTimePicker` never hand back a time outside the bounds.** With a minimum of 09:30, choosing the 9 gave 09:00. The minutes move to the nearest row that can be chosen, and so does every column under the one that was pressed, for a `shouldDisableTime` as well.
+- **An hour chosen first in an empty `PlTimePicker` is on the hour.** It took the minutes and the seconds of the moment the picker was mounted.
+- **Now follows the steps in `PlTimePicker` and `PlDateTimePicker`.** At 09:44 with a `minuteStep` of 15 it gives 09:30, where it gave a time no row stands for. It cannot be pressed when `shouldDisableTime` blocks its hour or its minute.
+- **A step of `0` on a clock is read as `1`.** It could not be laid out.
 
 ## 1.10.1 (2026-11-26)
 

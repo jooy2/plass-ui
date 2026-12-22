@@ -28,6 +28,8 @@
 /// caller has to be able to build.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import 'package:plass_ui/src/types.dart';
@@ -1371,6 +1373,40 @@ DateTime withTime(DateTime date, {int? hours, int? minutes, int? seconds}) {
     hours ?? date.hour,
     minutes ?? date.minute,
     seconds ?? date.second,
+  );
+}
+
+/// The columns a clock shows, each held by the one before it.
+List<PlassTimeUnit> clockUnits({required bool showSeconds}) => <PlassTimeUnit>[
+  PlassTimeUnit.hour,
+  PlassTimeUnit.minute,
+  if (showSeconds) PlassTimeUnit.second,
+];
+
+/// How far apart a column's rows are: at least one. A step of `0` would ask for
+/// a column with no end.
+int clockStep(int step) => math.max(1, step);
+
+/// [moment] with every column on its row, or on the row before it where the
+/// steps have none: "now" on a clock of quarter hours is the quarter that has
+/// begun, and never a time still to come.
+DateTime floorToSteps(
+  DateTime moment, {
+  required int hourStep,
+  required int minuteStep,
+  required int secondStep,
+  required bool hour12,
+  required bool showSeconds,
+}) {
+  int down(int value, int step) => value - value % clockStep(step);
+  // The hours of a 12-hour dial are counted from noon as well as from midnight.
+  final half = hour12 && moment.hour >= 12 ? 12 : 0;
+
+  return withTime(
+    moment,
+    hours: half + down(moment.hour - half, hourStep),
+    minutes: down(moment.minute, minuteStep),
+    seconds: showSeconds ? down(moment.second, secondStep) : 0,
   );
 }
 

@@ -322,12 +322,22 @@ class _PlDateTimePickerState extends State<PlDateTimePicker> {
   @override
   Widget build(BuildContext context) {
     final value = widget.value;
-    final now = DateTime.now();
-    final nowValue = withTime(now, seconds: widget.showSeconds ? now.second : 0);
+    final nowValue = floorToSteps(
+      DateTime.now(),
+      hourStep: widget.hourStep,
+      minuteStep: widget.minuteStep,
+      secondStep: widget.secondStep,
+      hour12: widget.hour12,
+      showSeconds: widget.showSeconds,
+    );
     final nowBlocked =
         isDayOutside(nowValue, widget.minDate, widget.maxDate) ||
         (widget.shouldDisableDate?.call(nowValue) ?? false) ||
-        _isTimeBlocked(nowValue, PlassTimeUnit.second);
+        _isTimeBlocked(nowValue, PlassTimeUnit.second) ||
+        // A row of any column can be blocked, and "now" stands on one of each.
+        clockUnits(
+          showSeconds: widget.showSeconds,
+        ).any((PlassTimeUnit unit) => _isTimeBlocked(nowValue, unit));
 
     return PlassPickerShell(
       variant: widget.variant,
@@ -397,7 +407,11 @@ class _PlDateTimePickerState extends State<PlDateTimePicker> {
                   // With no day chosen yet the clock writes onto today, and
                   // picking a day afterwards keeps whatever time was set.
                   referenceDate: value ?? todayDate(),
-                  onChanged: (DateTime next) => widget.onChanged?.call(next),
+                  // The columns move each other inside the bounds as far as their
+                  // rows reach, and a bound can fall between two of them.
+                  onChanged: (DateTime next) => widget.onChanged?.call(
+                    clampMoment(next, widget.minDate, widget.maxDate, seconds: widget.showSeconds),
+                  ),
                   names: _names,
                   labels: _labels,
                   hour12: widget.hour12,

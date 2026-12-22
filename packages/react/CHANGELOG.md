@@ -48,6 +48,11 @@
 - **A `PlGallery` tile with an empty `alt` is named by its place alone.** Its name started with a dash.
 - **A step through the viewer of a `PlGallery` no longer renders every tile behind it.**
 - **The header box of a `PlDataTable` counts only the rows it can tick.** With a ticked row held by `isRowSelectable`, it could show every row as ticked while one stood empty, or never show it at all.
+- **`hour12` decides how `PlTimePicker` and `PlDateTimePicker` write the time.** The columns followed it, while the trigger and the sentence a screen reader is told stayed on the dial of the locale. A `format` still says exactly how the trigger writes it.
+- **`PlTimePicker` and `PlDateTimePicker` never hand back a time outside the bounds.** With a minimum of 09:30, choosing the 9 gave 09:00. The minutes move to the nearest row that can be chosen, and so does every column under the one that was pressed, for a `shouldDisableTime` as well.
+- **An hour chosen first in an empty `PlTimePicker` is on the hour.** It took the minutes and the seconds of the moment the picker was mounted.
+- **Now follows the steps in `PlTimePicker` and `PlDateTimePicker`.** At 09:44 with a `minuteStep` of 15 it gives 09:30, where it gave a time no row stands for. It cannot be pressed when `shouldDisableTime` blocks its hour or its minute.
+- **A step of `0` on a clock is read as `1`.** It threw.
 
 ## 1.10.0 (2026-11-26)
 

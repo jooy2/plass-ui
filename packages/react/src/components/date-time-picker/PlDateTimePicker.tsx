@@ -18,7 +18,10 @@ import {
 } from '../../internal/picker.js';
 import {
   clampMoment,
+  clockUnits,
+  dialOptions,
   displaySamples,
+  floorToSteps,
   formatDate,
   isDayOutside,
   isHour12,
@@ -32,7 +35,6 @@ import {
   toISODateTime,
   today,
   withPlaceholder,
-  withTime,
   type TimeUnit
 } from '../../internal/date.js';
 import { cx, gapClasses } from '../../internal/styles.js';
@@ -125,7 +127,7 @@ export const PlDateTimePicker = /* @__PURE__ */ React.forwardRef<
     shouldDisableTime,
     locale: localeProp,
     weekStartsOn: weekStartsOnProp,
-    format = { dateStyle: 'medium', timeStyle: 'short' },
+    format: formatProp,
     hour12: hour12Prop,
     showSeconds = false,
     hourStep = 1,
@@ -156,6 +158,17 @@ export const PlDateTimePicker = /* @__PURE__ */ React.forwardRef<
   const labels = usePickerLabels(labelOverrides);
   const firstDay = weekStartsOnProp ?? defaults.weekStartsOn ?? localeWeekStart(locale);
   const hour12 = hour12Prop ?? isHour12(locale);
+
+  // Memoised because `samples` below is keyed on it.
+  const format = React.useMemo<Intl.DateTimeFormatOptions>(
+    () =>
+      formatProp ?? {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        ...(hour12Prop === undefined ? {} : dialOptions(locale, hour12Prop))
+      },
+    [formatProp, hour12Prop, locale]
+  );
 
   const [uncontrolledValue, setUncontrolledValue] = React.useState<Date | null>(
     defaultValue ?? null
@@ -248,12 +261,17 @@ export const PlDateTimePicker = /* @__PURE__ */ React.forwardRef<
     }
   };
 
-  const nowMoment = new Date();
-  const nowValue = withTime(nowMoment, { seconds: showSeconds ? nowMoment.getSeconds() : 0 });
+  const nowValue = floorToSteps(
+    new Date(),
+    { hour: hourStep, minute: minuteStep, second: secondStep },
+    { hour12, showSeconds }
+  );
   const nowBlocked =
     isDayOutside(nowValue, minDate, maxDate) ||
     (shouldDisableDate?.(nowValue) ?? false) ||
-    isTimeBlocked(nowValue, 'second');
+    isTimeBlocked(nowValue, 'second') ||
+    // A row of any column can be blocked, and `now` stands on one of each.
+    clockUnits(showSeconds).some((unit) => isTimeBlocked(nowValue, unit));
 
   // Holds the trigger open at the width of the longest moment it could show, so
   // choosing an earlier one does not shrink the field.
@@ -313,7 +331,9 @@ export const PlDateTimePicker = /* @__PURE__ */ React.forwardRef<
             // With no day chosen yet the clock writes onto today, and picking a
             // day afterwards keeps whatever time was set.
             referenceDate={isValidDate(value) ? value : today()}
-            onChange={commit}
+            // The columns move each other inside the bounds as far as their rows
+            // reach, and a bound can fall between two of them.
+            onChange={(next) => commit(clampMoment(next, minDate, maxDate, showSeconds))}
             hour12={hour12}
             showSeconds={showSeconds}
             hourStep={hourStep}

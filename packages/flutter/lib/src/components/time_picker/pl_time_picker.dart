@@ -242,7 +242,9 @@ class _PlTimePickerState extends State<PlTimePicker> {
 
   bool get _open => widget.open ?? _ownOpen;
 
-  DateTime get _reference => widget.referenceDate ?? _fallbackDay;
+  /// The day and none of its clock. An hour chosen first took the minutes and
+  /// the seconds the picker was mounted at with it.
+  DateTime get _reference => startOfDay(widget.referenceDate ?? _fallbackDay);
 
   void _setOpen(bool next) {
     if (next && (widget.readOnly || widget.disabled || widget.onChanged == null)) {
@@ -293,13 +295,20 @@ class _PlTimePickerState extends State<PlTimePicker> {
   @override
   Widget build(BuildContext context) {
     final value = widget.value;
-    final now = DateTime.now();
-    final nowValue = withTime(
-      _reference,
-      hours: now.hour,
-      minutes: now.minute,
-      seconds: widget.showSeconds ? now.second : 0,
+    final nowValue = floorToSteps(
+      mergeDateAndTime(_reference, DateTime.now()),
+      hourStep: widget.hourStep,
+      minuteStep: widget.minuteStep,
+      secondStep: widget.secondStep,
+      hour12: widget.hour12,
+      showSeconds: widget.showSeconds,
     );
+    // A row of any column can be blocked, and "now" stands on one of each.
+    final bool nowBlocked =
+        _isBlocked(nowValue, PlassTimeUnit.second) ||
+        clockUnits(
+          showSeconds: widget.showSeconds,
+        ).any((PlassTimeUnit unit) => _isBlocked(nowValue, unit));
     final hasFooter = widget.showNowButton || widget.clearable || !widget.closeOnSelect;
 
     return PlassPickerShell(
@@ -385,7 +394,7 @@ class _PlTimePickerState extends State<PlTimePicker> {
                     size: _size,
                     color: _color,
                     density: PlassDensity.compact,
-                    disabled: _isBlocked(nowValue, PlassTimeUnit.second),
+                    disabled: nowBlocked,
                     onPressed: () {
                       widget.onChanged?.call(nowValue);
                       _setOpen(false);

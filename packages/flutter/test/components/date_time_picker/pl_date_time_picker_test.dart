@@ -318,5 +318,44 @@ void main() {
         expect(find.byType(PlassCalendarCell), findsNothing);
       });
     });
+
+    testWidgets('never commits an hour outside the bound that falls in it', (
+      WidgetTester tester,
+    ) async {
+      DateTime? chosen;
+
+      await _pump(
+        tester,
+        PlDateTimePicker(
+          value: DateTime(2026, 7, 27, 11),
+          minDate: DateTime(2026, 7, 27, 9, 30, 15),
+          onChanged: (DateTime? next) => chosen = next,
+        ),
+      );
+      await _open(tester);
+      await _tap(tester, '09 Hour');
+
+      // The 30 is a row, and 09:30:00 is before the bound.
+      expect(chosen, DateTime(2026, 7, 27, 9, 31));
+    });
+
+    testWidgets('takes now down to the rows the steps have', (WidgetTester tester) async {
+      DateTime? chosen;
+
+      await _pump(
+        tester,
+        PlDateTimePicker(
+          value: null,
+          hourStep: 24,
+          minuteStep: 60,
+          onChanged: (DateTime? next) => chosen = next,
+        ),
+      );
+      await _open(tester);
+      await tester.tap(find.text('Now'));
+      await tester.pumpAndSettle();
+
+      expect(<int>[chosen!.hour, chosen!.minute, chosen!.second], <int>[0, 0, 0]);
+    });
   });
 }

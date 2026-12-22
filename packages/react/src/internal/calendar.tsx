@@ -10,7 +10,10 @@ import {
   addMonths,
   addYears,
   calendarWeeks,
+  clockStep,
+  clockUnits,
   compareDay,
+  dialOptions,
   isDayOutside,
   isMonthBeforeYear,
   isMonthOutside,
@@ -1233,6 +1236,13 @@ function revealInColumn(row: HTMLElement) {
   }
 }
 
+/** The rows of a clock column that runs to `count`, `step` apart. */
+function clockRows(count: number, step: number): number[] {
+  const each = clockStep(step);
+
+  return Array.from({ length: Math.ceil(count / each) }, (_, index) => index * each);
+}
+
 /**
  * Hours, minutes and — when asked for — seconds, as columns you scroll rather
  * than as a dial you drag.
@@ -1285,41 +1295,63 @@ export function TimeGrid({
   }, [autoFocus]);
 
   const hours = React.useMemo(() => {
-    const count = Math.ceil((hour12 ? 12 : 24) / hourStep);
-    const raw = Array.from({ length: count }, (_, index) => index * hourStep);
+    const raw = clockRows(hour12 ? 12 : 24, hourStep);
 
     // 12, 1, 2 … 11 — the order a 12-hour dial is read in, not 0…11.
     return hour12 ? raw.map((hour) => (hour === 0 ? 12 : hour)) : raw;
   }, [hour12, hourStep]);
 
-  const minutes = React.useMemo(
-    () => Array.from({ length: Math.ceil(60 / minuteStep) }, (_, index) => index * minuteStep),
-    [minuteStep]
-  );
+  const minutes = React.useMemo(() => clockRows(60, minuteStep), [minuteStep]);
+  const seconds = React.useMemo(() => clockRows(60, secondStep), [secondStep]);
 
-  const seconds = React.useMemo(
-    () => Array.from({ length: Math.ceil(60 / secondStep) }, (_, index) => index * secondStep),
-    [secondStep]
-  );
-
-  /** The instant choosing this row would produce. */
-  const candidate = (unit: TimeUnit, raw: number): Date => {
+  /** The instant a row stands for, with the other columns where they are. */
+  const candidate = (unit: TimeUnit, raw: number, from = base): Date => {
     if (unit === 'hour') {
-      return withTime(base, {
-        hours: hour12 ? (raw % 12) + (base.getHours() >= 12 ? 12 : 0) : raw
+      return withTime(from, {
+        hours: hour12 ? (raw % 12) + (from.getHours() >= 12 ? 12 : 0) : raw
       });
     }
 
     if (unit === 'minute') {
-      return withTime(base, { minutes: raw });
+      return withTime(from, { minutes: raw });
     }
 
     if (unit === 'second') {
-      return withTime(base, { seconds: raw });
+      return withTime(from, { seconds: raw });
     }
 
     // `raw` is 0 for the first half of the day and 1 for the second.
-    return withTime(base, { hours: (base.getHours() % 12) + raw * 12 });
+    return withTime(from, { hours: (from.getHours() % 12) + raw * 12 });
+  };
+
+  const isBlocked = (at: Date, unit: TimeUnit) => shouldDisableTime?.(at, unit) ?? false;
+
+  /**
+   * The instant choosing a row produces.
+   *
+   * A row can be chosen when any of what it covers can be, so with a minimum of
+   * 09:30 the 9 can, and 09:00 cannot. Each column under the one that was
+   * pressed moves to its nearest row that can be chosen, if it is not on one.
+   */
+  const choose = (unit: TimeUnit, raw: number): Date => {
+    const under = clockUnits(showSeconds);
+    let next = candidate(unit, raw);
+
+    for (const one of under.slice(under.indexOf(unit) + 1)) {
+      if (!isBlocked(next, one)) {
+        continue;
+      }
+
+      const from = next;
+      const away = (at: Date) => Math.abs(at.getTime() - from.getTime());
+
+      next = { hour: hours, minute: minutes, second: seconds, meridiem: [] }[one]
+        .map((row) => candidate(one, row, from))
+        .filter((at) => !isBlocked(at, one))
+        .reduce<Date>((best, at) => (best === from || away(at) < away(best) ? at : best), from);
+    }
+
+    return next;
   };
 
   const pad = (raw: number) => String(raw).padStart(2, '0');
@@ -1332,7 +1364,7 @@ export function TimeGrid({
     isChosen: (raw: number) => boolean,
     render: (raw: number) => string
   ) => {
-    const blocked = rows.map((raw) => shouldDisableTime?.(candidate(unit, raw), unit) ?? false);
+    const blocked = rows.map((raw) => isBlocked(candidate(unit, raw), unit));
     const chosenAt = value === null ? -1 : rows.findIndex(isChosen);
     // One tab stop per column: the chosen row, or the first that can be chosen.
     // Every other row is reached with the arrow keys, so Tab crosses the clock
@@ -1382,7 +1414,7 @@ export function TimeGrid({
 
       // Choosing follows the focus, as a set of radio buttons does: the column
       // holds one value, and a reader arrowing down it is choosing.
-      onChange(candidate(unit, rows[target]));
+      onChange(choose(unit, rows[target]));
       options[target].focus({ preventScroll: true });
       revealInColumn(options[target]);
     };
@@ -1403,7 +1435,6 @@ export function TimeGrid({
         )}
       >
         {rows.map((raw, index) => {
-          const at = candidate(unit, raw);
           const chosen = value !== null && isChosen(raw);
           const disabled = blocked[index];
 
@@ -1430,7 +1461,7 @@ export function TimeGrid({
               )}
               onClick={() => {
                 if (!disabled) {
-                  onChange(at);
+                  onChange(choose(unit, raw));
                 }
               }}
             >
@@ -1477,7 +1508,8 @@ export function TimeGrid({
           : dateFormatter(locale, {
               hour: 'numeric',
               minute: '2-digit',
-              ...(showSeconds ? { second: '2-digit' as const } : {})
+              ...(showSeconds ? { second: '2-digit' as const } : {}),
+              ...dialOptions(locale, hour12)
             }).format(value)}
       </span>
     </div>

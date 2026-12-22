@@ -78,9 +78,11 @@ This is the detail that separates a working time picker from a frustrating one. 
 
 With a `minTime` of 09:30, the hour `9` covers 09:00:00–09:59:59, which overlaps what is allowed, so it stays available, and the minute column is where `00` through `25` grey out. Comparing the whole candidate instead hides the 9 and makes half past nine unreachable.
 
+Choosing that `9` with the minutes at `00` gives 09:30. Every column under the one that was pressed moves to its nearest row that can be chosen, when the row it is on cannot be, so what the picker hands back is always inside the bounds and never a time `shouldDisableTime` blocks.
+
 ## The value
 
-Not a string and not a number of minutes. Everything else in this library that carries a moment is a `Date`, and a bare time has nowhere to record that it crossed a daylight-saving boundary. `referenceDate` is the day a bare time is written onto, and it is held still for as long as the picker is mounted. A popup left open across midnight must not quietly move the value onto a new day.
+Not a string and not a number of minutes. Everything else in this library that carries a moment is a `Date`, and a bare time has nowhere to record that it crossed a daylight-saving boundary. `referenceDate` is the day a bare time is written onto, its own clock is not read, and it is held still for as long as the picker is mounted. A popup left open across midnight must not quietly move the value onto a new day.
 
 ## Examples
 
@@ -98,7 +100,7 @@ Taken from the `locale` unless you say otherwise.
 
 :::
 
-A 12-hour dial reads `12, 1, 2 … 11` rather than `0, 1, 2`, and gains an AM/PM column; a 24-hour one runs `00` to `23` and has none.
+A 12-hour dial reads `12, 1, 2 … 11` rather than `0, 1, 2`, and gains an AM/PM column; a 24-hour one runs `00` to `23` and has none. The trigger writes the time on the same dial, and so does the sentence a screen reader is told<Fw react=", unless a `format` says how the trigger writes it" flutter=", unless a `formatValue` says how the trigger writes it" />.
 
 <Demo src="time-picker/dials" :min-height="160">
 
@@ -118,7 +120,7 @@ A 12-hour dial reads `12, 1, 2 … 11` rather than `0, 1, 2`, and gains an AM/PM
 
 ### The step intervals
 
-`hourStep`, `minuteStep` and `secondStep` decide how far apart the rows are. A booking that only takes quarter hours should say so with `minuteStep={15}` rather than by rejecting 09:07 after the fact.
+`hourStep`, `minuteStep` and `secondStep` decide how far apart the rows are. A booking that only takes quarter hours should say so with `minuteStep={15}` rather than by rejecting 09:07 after the fact. **Now** takes the row that has already begun in each column, so at 09:44 on a clock of quarter hours it gives 09:30, and never a time still to come.
 
 <Demo src="time-picker/steps" :min-height="160">
 

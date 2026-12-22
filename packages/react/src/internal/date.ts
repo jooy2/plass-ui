@@ -282,6 +282,40 @@ export function timeUnitSpan(unit: TimeUnit, at: Date): [number, number] {
   return [start, start + 12 * 3600 - 1];
 }
 
+/** The columns a clock shows, each held by the one before it. */
+export function clockUnits(showSeconds: boolean): TimeUnit[] {
+  return showSeconds ? ['hour', 'minute', 'second'] : ['hour', 'minute'];
+}
+
+/**
+ * How far apart a column's rows are: a whole number of at least one. A step of
+ * `0` would ask for a column with no end.
+ */
+export function clockStep(step: number): number {
+  return Math.max(1, Math.floor(step) || 1);
+}
+
+/**
+ * `moment` with every column on its row, or on the row before it where the
+ * steps have none: "now" on a clock of quarter hours is the quarter that has
+ * begun, and never a time still to come.
+ */
+export function floorToSteps(
+  moment: Date,
+  steps: { hour: number; minute: number; second: number },
+  { hour12, showSeconds }: { hour12: boolean; showSeconds: boolean }
+): Date {
+  const down = (value: number, step: number) => value - (value % clockStep(step));
+  // The hours of a 12-hour dial are counted from noon as well as from midnight.
+  const half = hour12 && moment.getHours() >= 12 ? 12 : 0;
+
+  return withTime(moment, {
+    hours: half + down(moment.getHours() - half, steps.hour),
+    minutes: down(moment.getMinutes(), steps.minute),
+    seconds: showSeconds ? down(moment.getSeconds(), steps.second) : 0
+  });
+}
+
 /** The same instant with one or more clock fields replaced. */
 export function withTime(
   date: Date,
@@ -556,6 +590,20 @@ export function isHour12(locale: string | undefined): boolean {
   }
 
   return resolved.hour12 === true;
+}
+
+/**
+ * What `Intl` is told so a time is written on the dial it is chosen on.
+ *
+ * Nothing when the locale's own dial is that one, so its text stays exactly
+ * what it was. `hourCycle` rather than `hour12`, which leaves it to the locale
+ * whether noon is 12 or 0.
+ */
+export function dialOptions(
+  locale: string | undefined,
+  hour12: boolean
+): Intl.DateTimeFormatOptions {
+  return hour12 === isHour12(locale) ? {} : { hourCycle: hour12 ? 'h12' : 'h23' };
 }
 
 /** What this locale calls AM and PM. */
