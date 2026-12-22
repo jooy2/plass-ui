@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import {
   PlButton,
@@ -7,6 +8,10 @@ import {
   PlDateRangePicker,
   PlFilePicker,
   PlForm,
+  PlRating,
+  PlSegment,
+  PlSegmentedButton,
+  PlSlider,
   PlTextField,
   PlTreeSelect
 } from 'plass-ui';
@@ -266,6 +271,65 @@ describe('PlForm', () => {
       expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('departure');
     });
 
+    it('reports a score, a segment and a slider, as they stand when it is submitted', async () => {
+      const onSubmit = vi.fn();
+
+      const screen = await render(
+        <PlForm onSubmit={onSubmit}>
+          <PlRating name="score" defaultValue={2} />
+          <PlSegmentedButton name="period" defaultValue="week">
+            <PlSegment value="week">Week</PlSegment>
+            <PlSegment value="month">Month</PlSegment>
+          </PlSegmentedButton>
+          <PlSlider name="volume" label="Volume" defaultValue={40} />
+          <PlSlider name="price" label="Price" value={[10, 80]} />
+          <PlSlider name="muted" label="Muted" defaultValue={5} disabled />
+          <PlButton type="submit">Send</PlButton>
+        </PlForm>
+      );
+
+      await screen.getByRole('radio', { name: '4 out of 5' }).click({ force: true });
+      await screen.getByRole('radio', { name: 'Month' }).click();
+      (screen.getByRole('slider', { name: 'Volume' }).element() as HTMLElement).focus();
+      await userEvent.keyboard('{ArrowRight}');
+      await screen.getByRole('button', { name: 'Send' }).click();
+
+      await expect.poll(() => onSubmit.mock.calls.length).toBe(1);
+      expect(onSubmit.mock.calls[0][0]).toEqual({
+        score: 4,
+        period: 'month',
+        volume: 41,
+        price: [10, 80]
+      });
+    });
+
+    it('does not submit while a required rating has no score, and focuses its stars', async () => {
+      const onSubmit = vi.fn();
+
+      const screen = await render(
+        <PlForm onSubmit={onSubmit}>
+          <PlRating name="score" label="Score" required />
+          <PlButton type="submit">Send</PlButton>
+        </PlForm>
+      );
+
+      const stars = screen.getByRole('radiogroup', { name: 'Score' });
+
+      expect(stars.element()).not.toHaveAttribute('aria-invalid');
+      await screen.getByRole('button', { name: 'Send' }).click();
+
+      await expect.element(stars).toHaveAttribute('aria-invalid', 'true');
+      await expect.element(screen.getByRole('radio', { name: '1 out of 5' })).toHaveFocus();
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      await screen.getByRole('radio', { name: '4 out of 5' }).click({ force: true });
+      await expect.element(stars).not.toHaveAttribute('aria-invalid');
+
+      await screen.getByRole('button', { name: 'Send' }).click();
+      await expect.poll(() => onSubmit.mock.calls.length).toBe(1);
+      expect(onSubmit.mock.calls[0][0]).toEqual({ score: 4 });
+    });
+
     it('does not submit while a required picker is empty, and focuses its trigger', async () => {
       const onSubmit = vi.fn();
 
@@ -354,6 +418,18 @@ describe('a picker in a plain form', () => {
     expect(document.querySelector<HTMLFormElement>('.form-under-test')!.checkValidity()).toBe(
       false
     );
+  });
+
+  it('submits a rating once, under its own name', async () => {
+    await render(
+      <form className="form-under-test">
+        <PlRating name="score" defaultValue={3} />
+      </form>
+    );
+
+    const data = new FormData(document.querySelector<HTMLFormElement>('.form-under-test')!);
+
+    expect([...data.entries()]).toEqual([['score', '3']]);
   });
 
   it('submits nothing while it is disabled', async () => {

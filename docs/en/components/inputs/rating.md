@@ -195,7 +195,7 @@ Choosing the score that is already chosen clears it back to `0`, which is the on
 
 ::: fw react
 
-- The inputs are real `<input type="radio">`s in a visually hidden box, one under each fraction of a star. `name` submits with the form; `required` blocks the submit until a star is chosen.
+- The inputs are real `<input type="radio">`s in a visually hidden box, one under each fraction of a star. `name` submits with the form; `required` blocks the submit until a star is chosen, in a [`PlForm`](./form) as in a plain form.
 - Clearing rides on `click` rather than on `change`: clicking a radio that is already checked fires a click and no change at all, and that click is exactly the gesture being listened for.
 
 :::

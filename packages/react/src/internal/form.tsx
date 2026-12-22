@@ -237,6 +237,12 @@ export interface FormControlProps {
   value: string | readonly string[];
   required: boolean;
   disabled: boolean;
+  /**
+   * The control has inputs of its own that submit its value, so this one only
+   * answers for whether there is one.
+   * @default false
+   */
+  silent?: boolean;
   /** The element a reader uses, which takes the focus a form moves here. */
   standIn: () => HTMLElement | null | undefined;
 }
@@ -246,7 +252,7 @@ export interface FormControlProps {
  * `Field.Root`.
  */
 export const FormControl = /* @__PURE__ */ React.forwardRef<HTMLInputElement, FormControlProps>(
-  function FormControl({ name, value, required, disabled, standIn }, ref) {
+  function FormControl({ name, value, required, disabled, silent = false, standIn }, ref) {
     const list = Array.isArray(value);
     const filled = list ? value.length > 0 && value.every((entry) => entry !== '') : value !== '';
 
@@ -267,7 +273,7 @@ export const FormControl = /* @__PURE__ */ React.forwardRef<HTMLInputElement, Fo
           onFocus={() => standIn()?.focus()}
           // A list submits one row per entry below, so the input that decides
           // its validity must not submit a row of its own.
-          render={list ? (props) => <input {...props} name={undefined} /> : undefined}
+          render={list || silent ? (props) => <input {...props} name={undefined} /> : undefined}
         />
 
         {list && name

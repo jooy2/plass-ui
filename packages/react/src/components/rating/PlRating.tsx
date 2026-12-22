@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useDisabled } from '../../internal/form.js';
+import { Field } from '@base-ui/react/field';
+import { FormControl, leaveFormControl, useDisabled, useFormReport } from '../../internal/form.js';
 import { wholeCount } from '../../internal/count.js';
 import { useDefaults } from '../../internal/defaults.js';
 import { useLabels } from '../../internal/labels.js';
@@ -138,6 +139,7 @@ export const PlRating = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlRatin
       className,
       style,
       onPointerLeave,
+      onBlur,
       ...props
     },
     ref
@@ -165,6 +167,13 @@ export const PlRating = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlRatin
     // An average over no reviews is `0 / 0`, and a score that is not a number is
     // no score. Left as it was, it filled every star.
     const value = Number.isNaN(held) ? 0 : held;
+
+    const rowRef = React.useRef<HTMLDivElement | null>(null);
+    const controlRef = React.useRef<HTMLInputElement>(null);
+
+    // The stars are native radios and submit themselves in a plain form. Base
+    // UI's `Form` collects only what is registered with a `Field`.
+    useFormReport(nameProp, () => value, !disabled && !readOnly);
 
     // What the pointer is currently promising, which is not the value until it is
     // clicked. `null` is "the pointer is not on the row", not "zero stars".
@@ -319,19 +328,64 @@ export const PlRating = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlRatin
     }
 
     return (
-      <div
-        ref={ref}
-        role="radiogroup"
-        aria-label={label}
-        aria-disabled={disabled || undefined}
-        aria-required={required || undefined}
-        className={classNames}
-        style={styles}
+      <Field.Root
+        ref={(node: HTMLDivElement | null) => {
+          rowRef.current = node;
+
+          if (typeof ref === 'function') {
+            ref(node);
+          } else if (ref) {
+            ref.current = node;
+          }
+        }}
+        disabled={disabled}
+        // `relative` for the hidden input, which is placed out of the flow.
+        className={cx('relative', classNames)}
+        // The row has no line under it for a message, so a score a form is
+        // still waiting for is said by the empty stars.
+        style={(state) => ({
+          ...styles,
+          ...(state.valid === false ? { '--p-empty': 'var(--plass-danger-accent)' } : null)
+        })}
+        render={(rootProps, state) => (
+          <div
+            {...rootProps}
+            role="radiogroup"
+            aria-label={label}
+            aria-disabled={disabled || undefined}
+            aria-required={required || undefined}
+            aria-invalid={state.valid === false || undefined}
+            {...props}
+          />
+        )}
         onPointerLeave={handlePointerLeave}
-        {...props}
+        onBlur={(event) => {
+          // What `leaveFormControl` sends to the hidden input bubbles back up to
+          // here, and answering that one would send another without end.
+          if (event.target === controlRef.current) {
+            return;
+          }
+
+          onBlur?.(event);
+
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            leaveFormControl(controlRef.current);
+          }
+        }}
       >
         {marks}
-      </div>
+        {required || nameProp !== undefined ? (
+          <FormControl
+            ref={controlRef}
+            name={nameProp}
+            value={value > 0 ? String(value) : ''}
+            required={required}
+            disabled={disabled}
+            silent
+            standIn={() => rowRef.current?.querySelector<HTMLInputElement>('input[type="radio"]')}
+          />
+        ) : null}
+      </Field.Root>
     );
   }
 );

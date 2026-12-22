@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useDisabled, useLabelReference } from '../../internal/form.js';
+import { useDisabled, useFormReport, useLabelReference } from '../../internal/form.js';
 import { useDefaults, useLocale } from '../../internal/defaults.js';
 import { Slider as BaseUISlider } from '@base-ui/react/slider';
 import {
@@ -227,6 +227,7 @@ export const PlSlider = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlSlide
       locale: localeProp,
       className,
       style,
+      onValueChange,
       'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledBy,
       ...props
@@ -247,6 +248,13 @@ export const PlSlider = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlSlide
     // an uncontrolled range slider works without being told it is one.
     const values = props.value ?? props.defaultValue;
     const thumbCount = Array.isArray(values) ? values.length : 1;
+
+    // The slider has no `Field` for Base UI's `Form` to collect it from, and
+    // Base UI holds the value of an uncontrolled one, so the last it handed out
+    // is kept here for the `PlForm` around it to read.
+    const held = React.useRef<number | readonly number[]>(props.defaultValue ?? props.min ?? 0);
+
+    useFormReport(props.name, () => props.value ?? held.current, !disabled);
 
     return (
       <BaseUISlider.Root
@@ -271,6 +279,13 @@ export const PlSlider = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlSlide
         // a hidden copy of its words.
         aria-label={ariaLabel}
         aria-labelledby={reference.labelledBy}
+        onValueChange={(next, details) => {
+          onValueChange?.(next, details);
+
+          if (!details.isCanceled) {
+            held.current = next;
+          }
+        }}
         {...props}
       >
         {label || showValue ? (

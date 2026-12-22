@@ -128,7 +128,9 @@ The values come from the fields' `name`s, which is the same contract a native fo
 
 ::: fw react
 
-The pickers, `PlCalendar` and `PlFilePicker` take part like any other field: a `required` one blocks the submit while it is empty, and an `errors` entry is shown on it. A value that is not one string arrives in the shape the component holds it. A `PlDateRangePicker` reports its two ends and a `multiple` `PlTreeSelect` its choices as arrays of strings, and a `PlFilePicker` reports an array of its `File` objects.
+The pickers and `PlFilePicker` take part like any other field: a `required` one blocks the submit while it is empty, and an `errors` entry is shown on it. A value that is not one string arrives in the shape the component holds it. A `PlDateRangePicker` reports its two ends and a `multiple` `PlTreeSelect` its choices as arrays of strings, and a `PlFilePicker` reports an array of its `File` objects.
+
+Four controls with no message line of their own report their value under their `name` as well. `PlCalendar` reports a string, `PlRating` and `PlSlider` a number, a slider with several thumbs an array of them, and `PlSegmentedButton` the chosen `value`. A `required` `PlRating` with no score blocks the submit too: the focus goes to its stars, and they turn the danger colour.
 
 :::
 

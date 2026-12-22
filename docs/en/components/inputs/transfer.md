@@ -145,7 +145,7 @@ Neither panel is dyed. What they hold is somebody's data, and the family reaches
 
 ### Controlled
 
-Pass `value` with `onValueChange`. The value is the list of `value`s on the trailing side, in `items` order, not the objects: a transfer is a form control, and what it holds is what the form submits. Keep the identifiers here and look the objects up on the other side.
+Pass `value` with `onValueChange`. The value is the list of `value`s on the trailing side, in `items` order, not the objects. A transfer has no `name` and a form does not collect it, so send this list yourself. Keep the identifiers here and look the objects up on the other side.
 
 ::: fw flutter
 

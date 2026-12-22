@@ -128,7 +128,9 @@ PlForm(
 
 ::: fw react
 
-피커와 `PlCalendar`, `PlFilePicker`도 다른 필드처럼 참여합니다. `required`인데 비어 있으면 제출이 막히고, `errors` 항목도 그 컴포넌트에 표시됩니다. 문자열 하나가 아닌 값은 컴포넌트가 가진 모양 그대로 옵니다. `PlDateRangePicker`는 두 끝을, `multiple` `PlTreeSelect`는 고른 항목을 문자열 배열로 보고하고, `PlFilePicker`는 `File` 객체의 배열을 보고합니다.
+피커와 `PlFilePicker`도 다른 필드처럼 참여합니다. `required`인데 비어 있으면 제출이 막히고, `errors` 항목도 그 컴포넌트에 표시됩니다. 문자열 하나가 아닌 값은 컴포넌트가 가진 모양 그대로 옵니다. `PlDateRangePicker`는 두 끝을, `multiple` `PlTreeSelect`는 고른 항목을 문자열 배열로 보고하고, `PlFilePicker`는 `File` 객체의 배열을 보고합니다.
+
+메시지 줄이 없는 네 컨트롤도 `name`으로 값을 보고합니다. `PlCalendar`는 문자열을, `PlRating`과 `PlSlider`는 숫자를, thumb이 여럿인 slider는 숫자 배열을, `PlSegmentedButton`은 고른 `value`를 보고합니다. `required`인 `PlRating`에 점수가 없으면 이것도 제출을 막습니다. 포커스가 별로 가고 별이 danger 색으로 바뀝니다.
 
 :::
 

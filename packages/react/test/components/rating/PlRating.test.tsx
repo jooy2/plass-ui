@@ -256,6 +256,27 @@ describe('PlRating', () => {
 
       expect(screen.getByRole('radiogroup').element()).toHaveAttribute('aria-required', 'true');
     });
+
+    it('is left once when the focus goes out of the row, and not when it moves in it', async () => {
+      const onBlur = vi.fn();
+      const screen = await render(
+        <>
+          <PlRating name="score" required onBlur={onBlur} />
+          <button type="button">After</button>
+        </>
+      );
+      const star = (score: number) =>
+        screen.getByRole('radio', { name: `${score} out of 5` }).element() as HTMLElement;
+
+      star(2).focus();
+      star(3).focus();
+      onBlur.mockClear();
+      (screen.getByRole('button', { name: 'After' }).element() as HTMLElement).focus();
+
+      // The hidden input that answers for the row is told of it by an event of
+      // its own, which bubbles through the row and must not be told again.
+      expect(onBlur).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('colour', () => {

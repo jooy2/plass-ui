@@ -145,7 +145,7 @@ PlTransfer(
 
 ### Controlled
 
-`value`를 `onValueChange`와 함께 넘기세요. 값은 뒤쪽에 있는 `value`들의 목록이고 `items` 순서입니다. 객체가 아닙니다. transfer는 폼 컨트롤이고, 담는 것은 폼이 제출하는 것입니다. 식별자는 여기 두고 객체는 반대편에서 찾으세요.
+`value`를 `onValueChange`와 함께 넘기세요. 값은 뒤쪽에 있는 `value`들의 목록이고 `items` 순서입니다. 객체가 아닙니다. transfer에는 `name`이 없고 폼이 값을 모으지 않으므로, 이 목록은 직접 보내야 합니다. 식별자는 여기 두고 객체는 반대편에서 찾으세요.
 
 ::: fw flutter
 

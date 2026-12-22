@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useCommitChange } from '../../internal/commit-change.js';
-import { controlNaming, useDisabled } from '../../internal/form.js';
+import { controlNaming, useDisabled, useFormReport } from '../../internal/form.js';
 import { glowPointerMove } from '../../internal/glow.js';
 import { useDefaults } from '../../internal/defaults.js';
 import { layoutBox } from '../../internal/layout-box.js';
@@ -354,6 +354,9 @@ export const PlSegmentedButton = /* @__PURE__ */ React.forwardRef<
   const [uncontrolled, setUncontrolled] = React.useState<PlSegmentValue | null>(defaultValue);
   const controlled = valueProp !== undefined;
   const value = controlled ? valueProp : uncontrolled;
+
+  // It has no `Field` of its own for Base UI's `Form` to collect it from.
+  useFormReport(name, () => value, !disabled);
 
   const rootRef = React.useRef<HTMLDivElement>(null);
   const tileRef = React.useRef<HTMLSpanElement>(null);
