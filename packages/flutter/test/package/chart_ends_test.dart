@@ -213,6 +213,32 @@ void main() {
     expect(_said(tester), 'New: Q1 30. Lost: Q1 -20');
   });
 
+  testWidgets('says what the numbers are in', (WidgetTester tester) async {
+    await _pump(
+      tester,
+      const PlAreaChart(
+        categories: _months,
+        series: _web,
+        yAxis: PlChartAxis(label: 'USD'),
+      ),
+    );
+
+    expect(_said(tester), 'Web (USD): Jan 10; Feb 20; Mar 30');
+
+    await _pump(
+      tester,
+      const PlLineChart(
+        categories: _months,
+        series: <PlassChartSeries>[
+          PlassChartSeries(data: <PlassChartDatum>[PlassChartDatum(10)]),
+        ],
+        yAxis: PlChartAxis(label: 'USD'),
+      ),
+    );
+
+    expect(_said(tester), 'USD: Jan 10');
+  });
+
   testWidgets('draws a pie of one slice as a whole circle', (WidgetTester tester) async {
     await _pump(
       tester,

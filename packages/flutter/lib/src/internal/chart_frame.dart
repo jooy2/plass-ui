@@ -58,7 +58,9 @@ class PlChartAxis {
   /// than a different widget.
   final bool hidden;
 
-  /// A name for the axis, written along it.
+  /// A name for the axis, written along it. On the value axis it is also read
+  /// after each series' name in the chart's text, 'Revenue (USD)', so it is the
+  /// place for the unit.
   final String? label;
 
   /// Pins the bottom of a value axis. Naming it turns off the include-zero rule.
@@ -646,6 +648,7 @@ class PlassCartesianChart extends StatefulWidget {
     this.markName,
     this.markColor,
     this.semanticValue,
+    this.axisNamesValues = true,
     this.scale,
     super.key,
   });
@@ -785,6 +788,11 @@ class PlassCartesianChart extends StatefulWidget {
   /// Handed which series are on: the ones that did not start `hidden`, less
   /// whatever the reader has switched off in the legend since.
   final String Function(List<bool> visible)? semanticValue;
+
+  /// Whether the value axis' name says what the numbers in the summary are. Off
+  /// for a chart stacked to full, whose axis measures shares while the summary
+  /// keeps the values the caller passed.
+  final bool axisNamesValues;
 
   @override
   State<PlassCartesianChart> createState() => _PlassCartesianChartState();
@@ -1782,7 +1790,7 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
       }
 
       final List<ChartValue> one = values[i];
-      final String name = widget.series[i].name ?? '${i + 1}';
+      final String name = _heading(i);
       final points = <String>[];
 
       for (int at = 0; at < one.length && at < categories.length; at += 1) {
@@ -1806,6 +1814,27 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
     }
 
     return parts.join('. ');
+  }
+
+  /// What the series at [index] is called where its numbers are read.
+  ///
+  /// The value axis' own name goes into it, because that is usually the unit
+  /// and a list of numbers with no unit is half a fact: 'Revenue (USD)'. Left
+  /// out where it would only say the name again, and standing alone for a chart
+  /// of one series that has none.
+  String _heading(int index) {
+    final String? name = widget.series[index].name;
+    final String? unit = widget.axisNamesValues ? widget.yAxis.label : null;
+
+    if (unit == null || unit.isEmpty || unit == name) {
+      return name ?? '${index + 1}';
+    }
+
+    if (name == null && widget.series.length == 1) {
+      return unit;
+    }
+
+    return '${name ?? index + 1} ($unit)';
   }
 
   /// Each reference line as the summary says it, after the chart's own words

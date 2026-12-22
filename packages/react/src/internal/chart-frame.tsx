@@ -935,9 +935,42 @@ function chartTableName({
   return ariaLabelledBy ? { labelledBy: ariaLabelledBy } : { caption: ariaLabel ?? label };
 }
 
+/**
+ * What a series is called where its numbers are read rather than drawn.
+ *
+ * The value axis' own name goes into it, because that is usually the unit and
+ * a column of numbers with no unit is half a fact: "Revenue (USD)". Left out
+ * where it would only say the name again, and standing alone for a chart of
+ * one series that has none.
+ */
+function seriesHeading(
+  one: PlassChartSeries,
+  index: number,
+  count: number,
+  unit: React.ReactNode
+): React.ReactNode {
+  if (!hasContent(unit)) {
+    return one.name ?? index + 1;
+  }
+
+  if (one.name === undefined && count === 1) {
+    return unit;
+  }
+
+  return one.name === unit ? (
+    one.name
+  ) : (
+    <>
+      {one.name ?? index + 1} ({unit})
+    </>
+  );
+}
+
 interface DataTableProps extends ChartTableName {
   id: string;
   corner?: React.ReactNode;
+  /** What the numbers are in: the value axis' name, for the column headings. */
+  unit?: React.ReactNode;
   categories: readonly PlassChartCategory[];
   series: readonly PlassChartSeries[];
   values: readonly ChartValue[][];
@@ -967,6 +1000,7 @@ const ChartDataTable = /* @__PURE__ */ React.memo(function ChartDataTable({
   caption,
   labelledBy,
   corner,
+  unit,
   categories,
   series,
   values,
@@ -983,7 +1017,7 @@ const ChartDataTable = /* @__PURE__ */ React.memo(function ChartDataTable({
           <th scope="col">{corner ?? ''}</th>
           {series.map((one, index) => (
             <th key={keys[index]} scope="col">
-              {one.name ?? index + 1}
+              {seriesHeading(one, index, series.length, unit)}
             </th>
           ))}
         </tr>
@@ -1212,7 +1246,7 @@ export interface CartesianContext extends CartesianLayout {
  * a timeline's row and the stretch of time it covers.
  */
 interface ChartSummaryEntry {
-  name: string;
+  name: React.ReactNode;
   /** What the series ended on, or `null` for a series that is all gaps. */
   said: React.ReactNode | null;
 }
@@ -1249,6 +1283,13 @@ interface CartesianProps extends CartesianChartProps {
    * series out as a number nobody wrote. The reference lines still follow it.
    */
   summary?: readonly ChartSummaryEntry[];
+  /**
+   * Whether the value axis' name says what the numbers in the table are. Off
+   * for a chart stacked to `full`, whose axis measures shares while the table
+   * keeps the values the caller passed.
+   * @default true
+   */
+  axisNamesValues?: boolean;
   /**
    * How a value on the value axis is written wherever the frame writes one
    * itself, in place of `format`: a reference line in the description, for
@@ -1359,6 +1400,7 @@ export function CartesianChart({
   markRadius = 24,
   table,
   summary: givenSummary,
+  axisNamesValues = true,
   writeValue,
   swatch,
   stroked = false,
@@ -1453,6 +1495,7 @@ export function CartesianChart({
      might have wanted — and the same table is a sibling in the reading order,
      so they heard it twice. The table stays exactly where it was; what changes
      is that it is no longer also the description. */
+  const unit = axisNamesValues ? yAxis?.label : undefined;
   const summary = React.useMemo<readonly ChartSummaryEntry[]>(
     () =>
       givenSummary ??
@@ -1463,7 +1506,7 @@ export function CartesianChart({
 
         const row = values[index] ?? [];
         const last = [...row].reverse().find((entry) => entry.value !== null);
-        const name = one.name ?? `${index + 1}`;
+        const name = seriesHeading(one, index, series.length, unit);
 
         if (last === undefined) {
           return [{ name, said: null }];
@@ -1471,7 +1514,7 @@ export function CartesianChart({
 
         return [{ name, said: last.label ?? formatValue(last.value as number) }];
       }),
-    [givenSummary, series, values, visibility.visible, formatValue]
+    [givenSummary, series, values, visibility.visible, formatValue, unit]
   );
 
   const plotHeight = givenHeight(height, plotHeights[size]);
@@ -2146,6 +2189,7 @@ export function CartesianChart({
                 id={tableId}
                 {...tableName}
                 corner={categoryAxis?.label}
+                unit={unit}
                 categories={labels}
                 series={series}
                 values={values}

@@ -209,6 +209,7 @@ export function PlBarChart({
       density={density}
       horizontal={horizontal}
       stacked={stacked !== false}
+      axisNamesValues={!full}
       yAxis={full ? { min: 0, max: 100, tickFormat: (value) => `${value}%`, ...yAxis } : yAxis}
       // A bar's length is its value, so zero is not optional.
       includeZero

@@ -980,7 +980,11 @@ export interface PlassChartTooltip {
 export interface PlassChartAxis {
   /** Leaves the axis undrawn — its rule, its ticks and its labels. */
   hidden?: boolean;
-  /** A name for what the axis measures, set beside it. */
+  /**
+   * A name for what the axis measures, set beside it. On the value axis it is
+   * also written after each series' name where the numbers are read rather than
+   * drawn, "Revenue (USD)", so it is the place for the unit.
+   */
   label?: React.ReactNode;
   /**
    * The gridlines this axis casts across the plot. On by default for the value

@@ -14614,8 +14614,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'label',
       type: 'ReactNode',
       description: {
-        ko: '축이 무엇을 재는지, 축 옆에 쓰는 이름',
-        en: 'A name for what the axis measures, set beside it'
+        ko: '축이 무엇을 재는지, 축 옆에 쓰는 이름. 값 축의 이름은 화면 낭독기가 읽는 자리에서 각 series의 이름 뒤에도 "Revenue (USD)"처럼 붙으므로, 단위를 쓸 자리입니다',
+        en: 'A name for what the axis measures, set beside it. On the value axis it is also written after the name of each series where a screen reader reads the numbers, as "Revenue (USD)", so it is the place for the unit'
       }
     },
     {

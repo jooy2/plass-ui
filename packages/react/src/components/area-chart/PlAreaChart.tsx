@@ -135,6 +135,7 @@ export function PlAreaChart({
       format={format}
       locale={locale}
       yAxis={full ? { min: 0, max: 100, tickFormat: (value) => `${value}%`, ...yAxis } : yAxis}
+      axisNamesValues={!full}
       stacked={stacked !== false}
       // A band that is not stacked has a line along its top, and that line is
       // what `dashed` cuts. A stacked band's fill is its mark, with no line.

@@ -8,7 +8,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { PlBarChart, PlLineChart, PlPieChart, PlScatterChart, PlTimelineChart } from 'plass-ui';
+import {
+  PlAreaChart,
+  PlBarChart,
+  PlLineChart,
+  PlPieChart,
+  PlScatterChart,
+  PlTimelineChart
+} from 'plass-ui';
 
 const MONTHS = ['Jan', 'Feb', 'Mar'];
 
@@ -212,6 +219,51 @@ describe('a chart stacked to full', () => {
     expect(table.textContent).toContain('-20');
     // The axis measures shares there and the table does not.
     expect(table.textContent).not.toContain('Share');
+  });
+});
+
+describe('the name of the value axis', () => {
+  it('is written into the headings of the value columns and into the summary', async () => {
+    const screen = await render(
+      <PlAreaChart
+        categories={MONTHS}
+        series={[
+          { name: 'Revenue', data: [10, 20, 30] },
+          { name: 'Cost', data: [5, 6, 7] }
+        ]}
+        yAxis={{ label: 'USD' }}
+      />
+    );
+
+    await picture(screen.container);
+
+    const headings = [...screen.container.querySelectorAll('thead th')].map((th) => th.textContent);
+
+    expect(headings).toEqual(['', 'Revenue (USD)', 'Cost (USD)']);
+    expect(description(screen.container)).toBe('Revenue (USD) 30, Cost (USD) 7');
+  });
+
+  it('stands alone for one series with no name, and is not said twice', async () => {
+    const screen = await render(
+      <>
+        <PlLineChart
+          categories={MONTHS}
+          series={[{ data: [10, 20, 30] }]}
+          yAxis={{ label: 'USD' }}
+        />
+        <PlLineChart
+          categories={MONTHS}
+          series={[{ name: 'USD', data: [10, 20, 30] }]}
+          yAxis={{ label: 'USD' }}
+        />
+      </>
+    );
+
+    await picture(screen.container);
+
+    const headings = [...screen.container.querySelectorAll('thead th')].map((th) => th.textContent);
+
+    expect(headings).toEqual(['', 'USD', '', 'USD']);
   });
 });
 

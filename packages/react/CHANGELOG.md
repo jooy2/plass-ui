@@ -7,6 +7,7 @@
 ### Breaking changes
 
 - **A chart stacked to `full` counts a negative value as no share.** It was drawn below the axis, over the category names, and its size was counted in the total, so the other shares came out too small. The tooltip and the table keep its number. Use `stacked` without `'full'` where the negative side has to be seen.
+- **The `label` of a chart's value axis is written into the headings of its table and into its description.** It is usually the unit, and a screen reader was given the numbers without it. A column headed "Revenue" is now "Revenue (USD)", so a test that finds it by its name has to be updated. A chart stacked to `full` leaves it out, because its axis measures shares and its table does not.
 
 ### Added
 

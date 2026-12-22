@@ -202,6 +202,7 @@ class PlAreaChart extends StatelessWidget {
       categories: categories,
       xAxis: xAxis,
       reference: reference,
+      axisNamesValues: !full,
       yAxis: full
           ? PlChartAxis(
               hidden: yAxis.hidden,

@@ -219,6 +219,7 @@ class PlBarChart extends StatelessWidget {
       categories: ranked.categories,
       xAxis: xAxis,
       reference: reference,
+      axisNamesValues: !full,
       yAxis: full
           ? PlChartAxis(
               hidden: yAxis.hidden,
