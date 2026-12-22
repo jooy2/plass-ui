@@ -9620,8 +9620,8 @@ export const propTables: Record<string, PropRow[]> = {
       name: 'readOnly',
       type: 'boolean',
       description: {
-        ko: '그룹의 readOnly를 이 옵션에서만 덮어씁니다',
-        en: "Overrides the group's readOnly for this option alone"
+        ko: '이 옵션만 바꿀 수 없습니다. 그룹이 readOnly면 false를 줘도 잠긴 채입니다',
+        en: 'This option alone cannot be changed. In a read-only group it stays locked, `false` included'
       }
     }
   ],

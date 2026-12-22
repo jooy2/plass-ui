@@ -223,6 +223,21 @@ describe('PlRadioGroup', () => {
     });
   });
 
+  describe('an option that opts out of `readOnly`', () => {
+    it('is locked with the rest of a read-only group, and looks it', async () => {
+      const screen = await render(
+        <PlRadioGroup label="Plan" readOnly>
+          <PlRadio value="starter" label="Starter" />
+          <PlRadio value="team" label="Team" readOnly={false} />
+        </PlRadioGroup>
+      );
+      const [starter, team] = screen.getByRole('radio').elements();
+
+      expect(team).toHaveAttribute('data-readonly');
+      expect(team.className).toBe(starter.className);
+    });
+  });
+
   describe('the set decides the look', () => {
     it('gives every dot the size the group was given', async () => {
       const screen = await render(<Plans size="xl" />);

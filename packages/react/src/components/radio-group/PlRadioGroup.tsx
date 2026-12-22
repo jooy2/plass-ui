@@ -185,7 +185,10 @@ export const PlRadio = /* @__PURE__ */ React.forwardRef<HTMLElement, PlRadioProp
   ref
 ) {
   const group = React.useContext(RadioGroupContext);
-  const readOnly = props.readOnly ?? group.readOnly;
+  // Either one locks the option, which is how Base UI reads the pair. An option
+  // that says `readOnly={false}` in a read-only group still does not answer, so
+  // it has to look that way too.
+  const readOnly = props.readOnly || group.readOnly;
   // Base UI already stops a disabled group's options answering. This is the
   // look, which the option draws from its own flag and has to take from the
   // group's as well.
