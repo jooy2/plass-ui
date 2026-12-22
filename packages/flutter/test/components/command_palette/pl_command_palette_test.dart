@@ -30,6 +30,7 @@ class _Host extends StatefulWidget {
     this.shortcut,
     this.items = commands,
     this.placeholder,
+    super.key,
   });
 
   final bool open;
@@ -665,6 +666,38 @@ void main() {
 
         handle.dispose();
       });
+    });
+
+    testWidgets('stands above a soft keyboard, and scrolls in what is left', (
+      WidgetTester tester,
+    ) async {
+      final List<PlCommandItem> many = <PlCommandItem>[
+        for (int index = 0; index < 40; index += 1)
+          PlCommandItem(value: '$index', label: 'Command $index'),
+      ];
+
+      for (final List<PlCommandItem> items in <List<PlCommandItem>>[many, many.sublist(0, 6)]) {
+        await tester.pumpWidget(
+          host(
+            MediaQuery(
+              data: const MediaQueryData(viewInsets: EdgeInsets.only(bottom: 350)),
+              child: _Host(key: ValueKey<int>(items.length), items: items),
+            ),
+            overlay: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final double screen = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+        final Rect sheet = tester.getRect(
+          find
+              .ancestor(of: find.byType(EditableText), matching: find.byType(PlassSurfaceBox))
+              .first,
+        );
+
+        expect(sheet.bottom, lessThanOrEqualTo(screen - 350));
+        expect(tester.takeException(), isNull);
+      }
     });
   });
 }

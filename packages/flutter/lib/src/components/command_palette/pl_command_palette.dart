@@ -401,13 +401,19 @@ class _PlCommandPaletteState extends State<PlCommandPalette> with PlassEditorHan
       barrierColor: tokens.scrim,
       onDismiss: () => widget.onOpenChanged?.call(false),
       label: widget.label ?? PlassTheme.labelsOf(context).commandPalette,
-      child: Align(
-        alignment: const Alignment(0, -0.6),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: widget.width ?? _sheetWidth[_size]!),
-            child: _sheet(tokens, rows, highlighted),
+      // The field takes the focus as the palette opens, so on a phone the soft
+      // keyboard comes up with it. The sheet stands in what the keyboard leaves,
+      // and its list gives way where that is short.
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: Align(
+          alignment: const Alignment(0, -0.6),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: widget.width ?? _sheetWidth[_size]!),
+              child: _sheet(tokens, rows, highlighted),
+            ),
           ),
         ),
       ),
@@ -528,7 +534,7 @@ class _PlCommandPaletteState extends State<PlCommandPalette> with PlassEditorHan
               ),
             )
           else
-            _list(tokens, rows, highlighted),
+            Flexible(child: _list(tokens, rows, highlighted)),
         ],
       ),
     );
