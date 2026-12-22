@@ -2222,12 +2222,14 @@ const plainParts: Intl.NumberFormatOptions = { maximumFractionDigits: 2 };
  * How a category is written when nobody said.
  *
  * A `Date` gets the reader's own short form, because the alternative is an ISO
- * string across the bottom of every time series. Everything else is `String`,
- * which is what the caller wrote it as.
+ * string across the bottom of every time series. One that is no date at all is
+ * written as nothing, because `Intl` throws on it and one bad row would take
+ * the page down with the chart. Everything else is `String`, which is what the
+ * caller wrote it as.
  */
 export function formatCategory(value: PlassChartCategory, locale?: string): string {
   if (value instanceof Date) {
-    return dateFormatter(locale, shortDayParts).format(value);
+    return Number.isNaN(value.getTime()) ? '' : dateFormatter(locale, shortDayParts).format(value);
   }
 
   return String(value);

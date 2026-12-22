@@ -24,6 +24,7 @@ import {
   dimmedByHover,
   extentOf,
   fitCategoryLabels,
+  formatCategory,
   formatTimeTicks,
   formatTimeValue,
   labelledPoints,
@@ -711,6 +712,12 @@ describe('rampStep', () => {
     // A tie goes away from the neutral.
     expect(rampStep(2, -8, 8, 'diverging')).toBe(3);
     expect(rampStep(-2, -8, 8, 'diverging')).toBe(1);
+  });
+});
+
+describe('a category that is no date', () => {
+  it('writes a date that is no date as nothing', () => {
+    expect(formatCategory(new Date('soon'), 'en-US')).toBe('');
   });
 });
 
