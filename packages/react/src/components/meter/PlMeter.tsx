@@ -8,6 +8,7 @@ import {
   barThicknessClasses,
   fillClasses,
   fillTransitionClasses,
+  progressFraction,
   progressSlots,
   trackClasses
 } from '../../internal/progress.js';
@@ -125,10 +126,14 @@ export const PlMeter = /* @__PURE__ */ React.forwardRef<HTMLDivElement, PlMeterP
     const size = sizeProp ?? defaults.size ?? 'md';
     const color = colorProp ?? defaults.color ?? 'primary';
 
+    // A range with nothing in it leaves the bar at nothing. Handed the value,
+    // Base UI divides by that range and fills the bar.
+    const reading = progressFraction(value, min, max) === null ? min : value;
+
     return (
       <Meter.Root
         ref={ref}
-        value={value}
+        value={reading}
         min={min}
         max={max}
         format={format}

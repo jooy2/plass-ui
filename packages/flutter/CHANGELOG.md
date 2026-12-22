@@ -24,6 +24,7 @@
 - **`PlAnimateCounter` no longer throws for a `value` that is not a finite number.** It is written at once, with no count to it or from it.
 - **`PlGaugeChart` reads a `value` that is not a number as `null`.** It wrote "NaN" in the middle of the dial and in its name.
 - **`PlGaugeChart` says there is nothing to draw when `max` is below `min`.** It filled the arc by a share of a range that runs backwards. `PlMeter` leaves its bar at nothing there, and the two are meant to read the same.
+- **`PlMeter` hands `formatValue` the value it draws.** A value past the end of the range was drawn at the end and written as it came, so a full bar could read "140 of 100". `formatValue` now gets the value held inside the range, as on the progress indicators.
 
 ## 1.10.1 (2026-11-26)
 

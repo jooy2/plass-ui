@@ -234,5 +234,26 @@ void main() {
         handle.dispose();
       });
     });
+
+    testWidgets('hands formatValue the value it drew', (WidgetTester tester) async {
+      final List<double> handed = <double>[];
+      String write(double value) {
+        handed.add(value);
+
+        return '${value.round()} GB';
+      }
+
+      await _pump(tester, PlMeter(value: 140, showValue: true, formatValue: write));
+
+      expect(_fill(tester), 1);
+      expect(find.text('100 GB'), findsOneWidget);
+      expect(handed.toSet(), <double>{100});
+
+      // A range with nothing in it draws nothing, and says the bottom of it.
+      await _pump(tester, PlMeter(value: 3, max: 0, showValue: true, formatValue: write));
+
+      expect(_fill(tester), 0);
+      expect(find.text('0 GB'), findsOneWidget);
+    });
   });
 }

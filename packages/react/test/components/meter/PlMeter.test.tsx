@@ -61,6 +61,19 @@ describe('PlMeter', () => {
   });
 
   describe('the value it writes out', () => {
+    it.each([
+      [0, 0],
+      [100, 0]
+    ])('sits at nothing for a value above an empty range, %s to %s', async (min, max) => {
+      await render(
+        <PlMeter className="meter-under-test" value={min + 3} min={min} max={max} showValue />
+      );
+
+      expect(fill()).toBe('0%');
+      expect(meter()).toHaveAttribute('aria-valuetext', '0%');
+      expect(meter().textContent).toMatch(/^0%/);
+    });
+
     it('is a percentage of the range when nothing said otherwise', async () => {
       const screen = await render(
         <PlMeter className="meter-under-test" value={3} max={4} showValue />

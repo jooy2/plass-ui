@@ -90,7 +90,8 @@ class PlMeter extends StatelessWidget {
   /// [formatValue] says otherwise.
   final bool showValue;
 
-  /// How to write the value when it is shown, given the raw [value].
+  /// How to write the value when it is shown, given the [value] held inside
+  /// the range, which is what the bar draws.
   ///
   /// A callback rather than an options object, for [PlProgressLinear]'s reason:
   /// there is no `Intl.NumberFormat` in the framework, and a package that pulled
@@ -130,7 +131,9 @@ class PlMeter extends StatelessWidget {
     // `null` only when the range is empty, which is a caller's mistake rather
     // than a state: the bar sits at nothing and the value is still announced.
     final fraction = progressFraction(value, min, max) ?? 0;
-    final text = formatValue != null ? formatValue!(value) : progressText(fraction)!;
+    final text = formatValue != null
+        ? formatValue!(progressValue(value, min, max) ?? min)
+        : progressText(fraction)!;
 
     final thickness = barThickness[size]!;
     final radius = BorderRadius.circular(thickness);

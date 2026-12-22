@@ -30,6 +30,7 @@
 - **`PlAnimateCounter` no longer breaks the page for a `value` of `NaN`.** React stopped it with "Too many re-renders". A value that is not a finite number is now written at once, with no count to it or from it.
 - **`PlGaugeChart` reads a `value` that is not a number as `null`.** It wrote "NaN" in the middle of the dial and in its name.
 - **`PlGaugeChart` says there is nothing to draw when `max` is below `min`.** It filled the arc by a share of a range that runs backwards. `PlMeter` leaves its bar at nothing there, and the two are meant to read the same.
+- **`PlMeter` leaves its bar at nothing when `max` is at or below `min`.** That is what it is documented to do, and a value above the range filled the whole bar.
 
 ## 1.10.0 (2026-11-26)
 
