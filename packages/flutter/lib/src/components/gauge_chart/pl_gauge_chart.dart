@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import 'package:plass_ui/src/internal/chart.dart';
+import 'package:plass_ui/src/internal/progress.dart';
 import 'package:plass_ui/src/internal/scales.dart';
 import 'package:plass_ui/src/internal/threshold.dart';
 import 'package:plass_ui/src/theme/theme.dart';
@@ -131,14 +132,15 @@ class PlGaugeChart extends StatelessWidget {
     final double fontSize = chartFontSizes[step]!;
 
     final double span = math.max(1, math.min(360, sweep));
-    final double range = max - min;
-    final double? fraction = value == null || value!.isNaN || range == 0
-        ? null
-        : ((value! - min) / range).clamp(0.0, 1.0);
+    // A value that is not a number is a division over nothing, which is a dial
+    // that has not been told anything.
+    final double? value = this.value == null || this.value!.isNaN ? null : this.value;
+    final bool nothing = !(max > min);
+    final double? fraction = progressFraction(value, min, max);
 
-    final PlassColor band = value == null ? family : bandColor(value!, family, thresholds);
+    final PlassColor band = value == null ? family : bandColor(value, family, thresholds);
 
-    final Widget reading = center ?? Text(value == null ? '—' : _write(value!));
+    final Widget reading = center ?? Text(value == null ? '—' : _write(value));
 
     final Widget dial = SizedBox(
       height: plotHeight,
@@ -165,11 +167,11 @@ class PlGaugeChart extends StatelessWidget {
 
           // A dial too small to draw draws nothing, as the React gauge does. The
           // empty state's words are for a gauge with no range to read.
-          if (range != 0 && box.outer <= 0) {
+          if (!nothing && box.outer <= 0) {
             return const SizedBox.shrink();
           }
 
-          if (range == 0) {
+          if (nothing) {
             return Center(
               child:
                   empty ??
@@ -267,9 +269,9 @@ class PlGaugeChart extends StatelessWidget {
     return Semantics(
       container: true,
       image: true,
-      label: value == null || range == 0
+      label: value == null || nothing
           ? semanticLabel
-          : '$semanticLabel: ${_write(value!)} / ${_write(max)}',
+          : '$semanticLabel: ${_write(value)} / ${_write(max)}',
       child: dial,
     );
   }

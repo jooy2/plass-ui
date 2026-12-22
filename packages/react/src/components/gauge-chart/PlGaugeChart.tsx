@@ -19,6 +19,7 @@ import {
 import { useDefaults, useLocale } from '../../internal/defaults.js';
 import { numberFormatter } from '../../internal/format.js';
 import { useLabels } from '../../internal/labels.js';
+import { progressFraction } from '../../internal/progress.js';
 import { cx, hasContent, metaTextClasses } from '../../internal/styles.js';
 import { bandColor } from '../../internal/threshold.js';
 import type { PlassColor, PlassThreshold } from '../../types.js';
@@ -127,7 +128,7 @@ function pointAt(cx: number, cy: number, r: number, degrees: number): [number, n
  * the dial.
  */
 export function PlGaugeChart({
-  value,
+  value: valueProp,
   min = 0,
   max = 100,
   sweep = 180,
@@ -177,11 +178,10 @@ export function PlGaugeChart({
   const from = -half;
   const to = half;
 
-  const range = max - min;
-  const fraction =
-    value === null || Number.isNaN(value) || range === 0
-      ? null
-      : Math.min(1, Math.max(0, (value - min) / range));
+  // A value that is not a number is a division over nothing, which is a dial
+  // that has not been told anything.
+  const value = valueProp === null || Number.isNaN(valueProp) ? null : valueProp;
+  const fraction = progressFraction(value, min, max);
 
   const family = value === null ? color : bandColor(value, color, thresholds);
 
@@ -291,7 +291,7 @@ export function PlGaugeChart({
   // Decided by the scale alone. The box has no width on a server and before the
   // first measurement, and a gauge that said "nothing here" until then would
   // say it to a crawler and to every reader before hydration.
-  const nothing = range === 0;
+  const nothing = !(max > min);
 
   /*
    * The reading sits in the middle of the hole the arc leaves, which is not the

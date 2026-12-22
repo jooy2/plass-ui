@@ -71,6 +71,23 @@ describe('PlGaugeChart', () => {
       expect(drawn(plot.element())).toBeCloseTo(0.5, 3);
     });
 
+    it('reads a value that is not a number as one it has not been given', async () => {
+      const screen = await render(<PlGaugeChart label="Quota" value={0 / 0} />);
+
+      await expect.element(screen.getByText('—')).toBeInTheDocument();
+      await expect
+        .element(screen.getByRole('img', { name: 'Quota', exact: true }))
+        .toBeInTheDocument();
+      expect(drawn(screen.getByRole('img').element())).toBeNull();
+    });
+
+    it('says there is nothing to draw when the range runs backwards', async () => {
+      const screen = await render(<PlGaugeChart label="Quota" value={30} min={100} max={0} />);
+
+      await expect.element(screen.getByText('Nothing here')).toBeInTheDocument();
+      expect(drawn(screen.getByRole('img').element())).toBeNull();
+    });
+
     it('says there is nothing to draw when the range is empty', async () => {
       const screen = await render(<PlGaugeChart label="Quota" value={5} min={10} max={10} />);
 

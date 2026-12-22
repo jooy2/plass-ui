@@ -22,6 +22,8 @@
 - **`PlRating` reads a `value` that is not a number as no rating.** An average over no reviews is `0 / 0`, and it drew five full stars.
 - **`PlStat` reads a `change` that is not a finite number as no change.** Growth from a previous period of nothing is a division by zero, and it was written as "NaN%" or "+Infinity%" with an arrow. A `changeLabel` is still written, without one.
 - **`PlAnimateCounter` no longer throws for a `value` that is not a finite number.** It is written at once, with no count to it or from it.
+- **`PlGaugeChart` reads a `value` that is not a number as `null`.** It wrote "NaN" in the middle of the dial and in its name.
+- **`PlGaugeChart` says there is nothing to draw when `max` is below `min`.** It filled the arc by a share of a range that runs backwards. `PlMeter` leaves its bar at nothing there, and the two are meant to read the same.
 
 ## 1.10.1 (2026-11-26)
 

@@ -205,5 +205,20 @@ void main() {
 
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('reads a value that is not a number as one it has not been given', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, const PlGaugeChart(value: double.nan, semanticLabel: 'Quota'));
+
+      expect(find.text('—'), findsOneWidget);
+      expect(find.bySemanticsLabel('Quota'), findsOneWidget);
+    });
+
+    testWidgets('has nothing to draw when the range runs backwards', (WidgetTester tester) async {
+      await _pump(tester, const PlGaugeChart(value: 30, min: 100, max: 0, semanticLabel: 'Quota'));
+
+      expect(find.text('Nothing here'), findsOneWidget);
+    });
   });
 }

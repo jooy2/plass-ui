@@ -28,6 +28,8 @@
 - **`PlPagination` takes a `count` that is not a whole number.** `45 / 10` drew pages 3.5 and 4.5. What is left over is now a page of its own, and a count that is not a finite number draws nothing.
 - **`PlStat` reads a `change` that is not a finite number as no change.** Growth from a previous period of nothing is a division by zero, and it was written as "NaN%" or "+Infinity%" with an arrow. A `changeLabel` is still written, without one.
 - **`PlAnimateCounter` no longer breaks the page for a `value` of `NaN`.** React stopped it with "Too many re-renders". A value that is not a finite number is now written at once, with no count to it or from it.
+- **`PlGaugeChart` reads a `value` that is not a number as `null`.** It wrote "NaN" in the middle of the dial and in its name.
+- **`PlGaugeChart` says there is nothing to draw when `max` is below `min`.** It filled the arc by a share of a range that runs backwards. `PlMeter` leaves its bar at nothing there, and the two are meant to read the same.
 
 ## 1.10.0 (2026-11-26)
 
