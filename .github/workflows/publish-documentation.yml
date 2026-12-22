@@ -13,6 +13,13 @@ on:
   # trigger deployment manually
   workflow_dispatch:
 
+# One deploy at a time, in the order the pushes came. Two at once finish in
+# whichever order they like, and an older commit that finishes last puts the
+# older site back.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   publish-documentation:
     runs-on: ubuntu-latest
