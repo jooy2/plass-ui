@@ -158,16 +158,8 @@ const pickerWordProps: PropRow[] = [
   }
 ];
 
-/** What every Flutter widget takes and no DOM element needs. */
-const pickerHandleProps: PropRow[] = [
-  {
-    name: 'semanticLabel',
-    type: 'String?',
-    description: {
-      ko: '스크린 리더가 trigger를 부를 이름. 보이는 label의 자리를 대신하고, 보이는 label이 없는 trigger에서는 그 이름이 됩니다',
-      en: "The name a screen reader gives the trigger, in the visible label's place, or for a trigger with no visible label"
-    }
-  },
+/** The two a widget that takes the focus has, where React passes a `ref` and `autoFocus`. */
+const focusProps: PropRow[] = [
   {
     name: 'focusNode',
     type: 'FocusNode?',
@@ -182,6 +174,19 @@ const pickerHandleProps: PropRow[] = [
       en: 'Takes focus as it is inserted into the tree'
     }
   }
+];
+
+/** What every Flutter widget takes and no DOM element needs. */
+const pickerHandleProps: PropRow[] = [
+  {
+    name: 'semanticLabel',
+    type: 'String?',
+    description: {
+      ko: '스크린 리더가 trigger를 부를 이름. 보이는 label의 자리를 대신하고, 보이는 label이 없는 trigger에서는 그 이름이 됩니다',
+      en: "The name a screen reader gives the trigger, in the visible label's place, or for a trigger with no visible label"
+    }
+  },
+  ...focusProps
 ];
 
 /** The clock columns' parameters, shared by the two pickers that draw one. */
@@ -1161,7 +1166,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
         en: 'The name a screen reader gives a pressable card. Left out, the card is named by what is in it'
       }
     },
-    from('PlCard', 'children', { name: 'child', type: 'Widget?' })
+    from('PlCard', 'children', { name: 'child', type: 'Widget?' }),
+    ...focusProps
   ],
 
   PlChatBubble: [
@@ -1256,7 +1262,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
         ko: '스크린 리더가 부를 이름. 보이는 label의 자리를 대신하고, 보이는 label이 없는 checkbox에서는 그 이름이 됩니다',
         en: "The name a screen reader announces, in the visible label's place, or for a checkbox with no visible label"
       }
-    }
+    },
+    ...focusProps
   ],
 
   PlChip: [
@@ -1280,7 +1287,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
     }),
     from('PlChip', 'selected', { type: 'bool', default: 'false' }),
     from('PlChip', 'disabled', { type: 'bool', default: 'false' }),
-    from('PlChip', 'children', { name: 'child', type: 'Widget?' })
+    from('PlChip', 'children', { name: 'child', type: 'Widget?' }),
+    ...focusProps
   ],
 
   PlColorPicker: [
@@ -3791,7 +3799,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
     from('PlListItem', 'description', { type: 'Widget?' }),
     from('PlListItem', 'action', { type: 'Widget?' }),
     from('PlListItem', 'selected', { type: 'bool', default: 'false' }),
-    from('PlListItem', 'disabled', { type: 'bool', default: 'false' })
+    from('PlListItem', 'disabled', { type: 'bool', default: 'false' }),
+    ...focusProps
   ],
 
   PlMenu: [
@@ -3968,7 +3977,7 @@ export const flutterPropTables: Record<string, PropRow[]> = {
       }
     }),
     from('PlMockup', 'time', { type: 'String', default: "'9:41'" }),
-    from('PlMockup', 'width', { type: 'double?' }),
+    from('PlMockup', 'width', { type: 'double?', default: 'the width it is given' }),
     from('PlMockup', 'height', { type: 'double?' }),
     from('PlMockup', 'elevation', { type: 'int', default: '0' }),
     from('PlMockup', 'children', { name: 'child', type: 'Widget?' }),
@@ -3995,7 +4004,7 @@ export const flutterPropTables: Record<string, PropRow[]> = {
       }
     }),
     from('PlModal', 'children', { name: 'child', type: 'Widget?' }),
-    from('PlModal', 'dividers', { type: 'bool', default: 'true' }),
+    from('PlModal', 'dividers', { type: 'bool', default: 'false' }),
     from('PlModal', 'showClose', { type: 'bool', default: 'true' }),
     from('PlModal', 'closeLabel', { type: 'String?', default: "'Close'" }),
     {
@@ -4120,6 +4129,7 @@ export const flutterPropTables: Record<string, PropRow[]> = {
     from('PlNavigationMenuLink', 'href', {
       name: 'onPressed',
       type: 'VoidCallback?',
+      required: false,
       description: {
         ko: '어디로 가는지. 이 패키지에는 navigator가 없으므로 그것을 정하는 자리가 여기입니다',
         en: 'Where it goes. There is no navigator in this package, so this is where that is decided'
@@ -4666,7 +4676,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
         ko: '묶음을 스크린 리더가 부를 이름. 눈에 보이는 자기 라벨이 없습니다',
         en: 'The name a screen reader gives the set. It has no visible label of its own'
       }
-    }
+    },
+    ...focusProps
   ],
 
   PlScatterChart: [
@@ -5020,7 +5031,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
         ko: '스크린 리더가 부를 이름. 보이는 label의 자리를 대신하고, 보이는 label이 없는 슬라이더에서는 그 이름이 됩니다',
         en: "The name a screen reader announces, in the visible label's place, or for a slider with no visible label"
       }
-    }
+    },
+    ...focusProps
   ],
 
   PlSwitch: [
@@ -5064,7 +5076,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
         ko: '스크린 리더가 부를 이름. 보이는 label의 자리를 대신하고, 보이는 label이 없는 switch에서는 그 이름이 됩니다',
         en: "The name a screen reader announces, in the visible label's place, or for a switch with no visible label"
       }
-    }
+    },
+    ...focusProps
   ],
 
   PlBox: [
@@ -5339,6 +5352,7 @@ export const flutterPropTables: Record<string, PropRow[]> = {
     from('PlSparkline', 'curve', { type: 'PlChartCurve', default: 'PlChartCurve.linear' }),
     from('PlSparkline', 'color', {
       type: 'PlassColor?',
+      default: 'the first chart colour',
       description: {
         ko: 'mark의 색 계열. 계열이 아닌 정확한 색은 tint가 받습니다',
         en: "The mark's colour family. An exact colour goes to tint instead"
@@ -5356,7 +5370,7 @@ export const flutterPropTables: Record<string, PropRow[]> = {
     from('PlSparkline', 'baseline', { type: 'double?' }),
     from('PlSparkline', 'min', { type: 'double?' }),
     from('PlSparkline', 'max', { type: 'double?' }),
-    from('PlSparkline', 'width', { type: 'double?' }),
+    from('PlSparkline', 'width', { type: 'double?', default: 'the width it is given' }),
     from('PlSparkline', 'label', { name: 'semanticLabel', type: 'String?' }),
     from('PlSparkline', 'size', { type: `${SIZE}?`, default: 'PlassSize.md' })
   ],
@@ -5429,7 +5443,10 @@ export const flutterPropTables: Record<string, PropRow[]> = {
         en: 'What is being laid out. Every child is one item of the strip'
       }
     },
-    from('PlScrollZone', 'orientation', { type: 'PlassResponsive<PlassOrientation>' }),
+    from('PlScrollZone', 'orientation', {
+      type: 'PlassResponsive<PlassOrientation>',
+      default: 'PlassOrientation.horizontal'
+    }),
     from('PlScrollZone', 'lines', { type: 'int', default: '1' }),
     from('PlScrollZone', 'spacing', {
       type: 'double',
@@ -5717,7 +5734,11 @@ export const flutterPropTables: Record<string, PropRow[]> = {
       }
     },
     ...sharedProps('PlTextField').map((row) =>
-      row.name === 'elevation' ? { ...row, default: '0' } : row
+      row.name === 'elevation'
+        ? { ...row, default: '0' }
+        : row.name === 'variant'
+          ? { ...row, default: 'PlassVariant.glass' }
+          : row
     ),
     from('PlTextField', 'multiline', { type: 'bool', default: 'false' }),
     from('PlTextField', 'rows', { type: 'int', default: '3' }),
@@ -5728,7 +5749,7 @@ export const flutterPropTables: Record<string, PropRow[]> = {
     }),
     from('PlTextField', 'description', { type: 'Widget?' }),
     from('PlTextField', 'error', { type: 'Widget?' }),
-    from('PlTextField', 'invalid', { type: 'bool?' }),
+    from('PlTextField', 'invalid', { type: 'bool?', default: 'error != null' }),
     {
       name: 'placeholder',
       type: 'String?',
@@ -5761,6 +5782,22 @@ export const flutterPropTables: Record<string, PropRow[]> = {
       }
     },
     {
+      name: 'textInputAction',
+      type: 'TextInputAction?',
+      description: {
+        ko: '키보드의 액션 키가 하는 일',
+        en: "What the keyboard's action key does"
+      }
+    },
+    {
+      name: 'inputFormatters',
+      type: 'List<TextInputFormatter>?',
+      description: {
+        ko: '입력한 것이 값이 되기 전에 거치는 규칙',
+        en: 'Rules applied to what is typed, before it reaches the value'
+      }
+    },
+    {
       name: 'maxLength',
       type: 'int?',
       description: {
@@ -5785,6 +5822,7 @@ export const flutterPropTables: Record<string, PropRow[]> = {
         en: "The name a screen reader announces, in the visible label's place, or for a field with no visible label. A placeholder is not a name"
       }
     },
+    ...focusProps,
     hotKeysProp
   ],
 
@@ -5833,7 +5871,8 @@ export const flutterPropTables: Record<string, PropRow[]> = {
       name: 'externalLabel',
       type: 'String?',
       default: "'(opens elsewhere)'"
-    })
+    }),
+    ...focusProps
   ],
 
   PlTimePicker: [
@@ -6140,10 +6179,10 @@ export const flutterPropTables: Record<string, PropRow[]> = {
       type: 'PlassOrientation',
       default: 'PlassOrientation.horizontal'
     }),
-    from('PlToggleGroup', 'variant', { type: `${VARIANT}?` }),
-    from('PlToggleGroup', 'size', { type: `${SIZE}?` }),
-    from('PlToggleGroup', 'color', { type: `${COLOR}?` }),
-    from('PlToggleGroup', 'density', { type: `${DENSITY}?` }),
+    from('PlToggleGroup', 'variant', { type: `${VARIANT}?`, default: 'PlassVariant.glass' }),
+    from('PlToggleGroup', 'size', { type: `${SIZE}?`, default: 'PlassSize.md' }),
+    from('PlToggleGroup', 'color', { type: `${COLOR}?`, default: 'PlassColor.primary' }),
+    from('PlToggleGroup', 'density', { type: `${DENSITY}?`, default: 'PlassDensity.standard' }),
     from('PlToggleGroup', 'elevation', { type: 'int?' }),
     from('PlToggleGroup', 'disabled', { type: 'bool?' }),
     from('PlToggleGroup', 'fullWidth', { type: 'bool', default: 'false' })
