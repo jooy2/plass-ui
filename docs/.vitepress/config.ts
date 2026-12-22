@@ -326,10 +326,17 @@ function pageOf(filePath: string): string {
   return filePath.split('/').slice(1).join('/');
 }
 
-/** Inline Markdown and HTML dropped: a `<meta>` carries text and nothing else. */
+/**
+ * Inline Markdown and HTML dropped: a `<meta>` carries text and nothing else.
+ *
+ * A tag leaves nothing in its place. The ones a lede is written with are inline
+ * (`<code>`, `<em>`, `<strong>`), so the spaces that belong round them are
+ * already in the text, and one put in for the tag landed before the comma or
+ * the Korean particle that follows it.
+ */
 function plainText(source: string): string {
   return source
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<[^>]+>/g, '')
     .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)]\([^)]*\)/g, '$1')
     .replace(/[`*_]/g, '')
@@ -606,6 +613,11 @@ function transformHead({ pageData, siteData, title, description }: TransformCont
   const ogLocale = (of: string) => langTagOf(siteData, of).replace('-', '_');
 
   const head: HeadConfig[] = [
+    // VitePress writes this one itself, and puts the text in the attribute as it
+    // stands, so a description that quotes something ended at its first `"`. It
+    // leaves the tag out when the head already holds one, and a tag from here is
+    // escaped like the rest.
+    ['meta', { name: 'description', content: description }],
     ['link', { rel: 'canonical', href: url }],
     ['meta', { property: 'og:url', content: url }],
     ['meta', { property: 'og:title', content: title }],
