@@ -184,4 +184,13 @@ describe('PlProgressBox', () => {
       );
     });
   });
+
+  it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+    'draws one plate for a count of %s',
+    async (count) => {
+      const screen = await render(<PlProgressBox label="Working" count={count} />);
+
+      expect(fillsOf(screen.getByRole('progressbar').element())).toHaveLength(1);
+    }
+  );
 });

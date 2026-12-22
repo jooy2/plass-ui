@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { wholeCount } from '../../internal/count.js';
 import { useDefaults, useLocale } from '../../internal/defaults.js';
 import { controlNaming } from '../../internal/form.js';
 import { Progress } from '@base-ui/react/progress';
@@ -78,9 +79,7 @@ export const PlProgressBox = /* @__PURE__ */ React.forwardRef<HTMLDivElement, Pl
     const fraction = progressFraction(value, min, max);
     const indeterminate = fraction === null;
     const hasFormat = format !== undefined;
-    // A row of no plates is not a loading indicator, and a fractional count is a
-    // caller who divided something. Both land on one plate rather than on none.
-    const plates = Math.max(1, Math.floor(count));
+    const plates = wholeCount(count);
 
     return (
       <Progress.Root

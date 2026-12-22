@@ -24,6 +24,7 @@
 - **`PlRating` reads a `value` that is not a number as no rating.** An average over no reviews is `0 / 0`, and it drew five full stars named "NaN out of 5".
 - **`PlRating` drops its preview once it is made `readOnly` or `disabled`.** The score under the pointer went on showing in place of the one the rating holds.
 - **`PlSkeleton` takes a `lines` that is not a whole number.** `2.5` drew two full lines with no short one, and `Infinity` threw. A fraction is taken down to a whole number, and anything that is not finite draws one line.
+- **`PlProgressBox` draws one plate for a `count` that is not a finite number.** `NaN` drew none and `Infinity` threw.
 
 ## 1.10.0 (2026-11-26)
 
