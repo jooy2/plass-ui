@@ -223,6 +223,8 @@ A point with a gap either side of it is drawn as a dot rather than dropped: it i
 
 It sits on the **value** axis, so the same line runs across a vertical chart and down a horizontal one — turning a bar chart on its side does not move it. `color` takes it to a family where the line already means something on the page, `dashed: false` makes it solid, and each one is written into the description a screen reader is handed with the chart, because a target is a fact about the picture rather than decoration on it.
 
+The axis is stretched to hold the line, so a target the data has not reached yet is still on the plot. Where an end of the axis is pinned short of it, the line is left out, of the description as well.
+
 ### The value axis leaves zero out
 
 A line encodes a **position**, so cropping the scale moves every point by the same amount and the shape survives. A bar encodes a **length**, which stops meaning anything the moment it starts from 98, which is why a bar chart's axis includes zero and this one does not.

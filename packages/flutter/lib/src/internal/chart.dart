@@ -733,6 +733,38 @@ ChartExtent? extentOf(List<List<ChartValue>> values, {required bool stacked}) {
   return seen ? ChartExtent(min, max) : null;
 }
 
+/// The extent of the values, stretched to hold the lines drawn against them.
+///
+/// A target is most often the number the data has not reached yet, so an axis
+/// measured off the data alone ends below it and the line lands on whatever is
+/// above the plot. An axis with no data stays without an extent: a chart with
+/// nothing but a target on it is still an empty chart. [positive] leaves out
+/// what a log axis has no place for, and would otherwise lose its floor to.
+ChartExtent? extentWith(
+  ChartExtent? extent,
+  List<PlassChartReference> references, {
+  bool positive = false,
+}) {
+  if (extent == null) {
+    return null;
+  }
+
+  double min = extent.min;
+  double max = extent.max;
+
+  for (final PlassChartReference one in references) {
+    if (one.value.isFinite && (!positive || one.value > 0)) {
+      min = math.min(min, one.value);
+      max = math.max(max, one.value);
+    }
+  }
+
+  return ChartExtent(min, max);
+}
+
+/// Whether a fraction of an axis is on it, with room for the last bit of a sum.
+bool onAxis(double fraction) => fraction >= -1e-9 && fraction <= 1 + 1e-9;
+
 /* ---------------------------------------------------------------------------
  * Ticks
  * ------------------------------------------------------------------------- */

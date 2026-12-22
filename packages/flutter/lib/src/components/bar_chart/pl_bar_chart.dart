@@ -307,8 +307,10 @@ class PlBarChart extends StatelessWidget {
         final double base = _stacked
             ? (value >= 0 ? (positive[category] ?? 0) : (negative[category] ?? 0))
             : 0;
-        final double from = layout.valuePx(base);
-        final double to = layout.valuePx(base + value);
+        // Held to the axis, whose end the caller may have pinned short of the
+        // bar: past it the bar would run over the labels.
+        final double from = layout.valuePx(base.clamp(layout.scale.min, layout.scale.max));
+        final double to = layout.valuePx((base + value).clamp(layout.scale.min, layout.scale.max));
 
         if (_stacked) {
           if (value >= 0) {

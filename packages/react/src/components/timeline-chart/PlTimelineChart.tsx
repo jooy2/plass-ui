@@ -17,9 +17,11 @@ import {
   barBandRatio,
   barMaxThickness,
   barRadius,
+  extentWith,
   formatTimeTicks,
   formatTimeValue,
   markGap,
+  referencesOf,
   resolveColor,
   seriesColor,
   timeNeedsDate,
@@ -87,6 +89,7 @@ export function PlTimelineChart({
   density: densityProp,
   xAxis,
   yAxis,
+  reference,
   locale: localeProp,
   ...props
 }: PlTimelineChartProps) {
@@ -122,14 +125,17 @@ export function PlTimelineChart({
     return seen ? { min: low, max: high } : null;
   }, [spans]);
 
+  const reach = extentWith(extent, referencesOf(reference));
+  const first = reach?.min;
+  const last = reach?.max;
   const scale = React.useMemo(
     () =>
-      timeScale(extent, {
+      timeScale(first === undefined || last === undefined ? null : { min: first, max: last }, {
         min: toNumber(min) ?? undefined,
         max: toNumber(max) ?? undefined,
         tickCount: yAxis?.tickCount
       }),
-    [extent, min, max, yAxis?.tickCount]
+    [first, last, min, max, yAxis?.tickCount]
   );
 
   const tickTexts = React.useMemo(
@@ -305,6 +311,7 @@ export function PlTimelineChart({
       horizontal
       scale={scale}
       xAxis={xAxis}
+      reference={reference}
       yAxis={{ tickFormat: (_value, index) => tickTexts[index] ?? '', ...yAxis }}
       // A Gantt's rows are its axis; a legend would restate them one per line.
       legend={false}

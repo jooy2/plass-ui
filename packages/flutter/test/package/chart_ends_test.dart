@@ -25,6 +25,10 @@ RecordingCanvas _paint(WidgetTester tester, Finder chart) {
   return canvas;
 }
 
+/// Whether a rule is drawn in the colour these tests give a reference line, as
+/// the 32 bits a paint holds.
+bool _marked(Paint paint) => paint.color.toARGB32() == 0xFF123456;
+
 /// The y of every gridline, top one first.
 List<double> _grid(RecordingCanvas canvas) {
   return <double>[
@@ -70,6 +74,118 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(_grid(_paint(tester, find.byType(PlLineChart))).toSet().length, greaterThan(3));
+  });
+
+  testWidgets('stretches the axis until a reference line is on the plot', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      const PlLineChart(
+        categories: _months,
+        series: _web,
+        reference: <PlassChartReference>[
+          PlassChartReference(value: 90, label: 'Target', dashed: false, color: Color(0xFF123456)),
+        ],
+      ),
+    );
+
+    final RecordingCanvas canvas = _paint(tester, find.byType(PlLineChart));
+    final List<double> grid = <double>[
+      for (final (Offset from, Offset to, Paint paint) in canvas.lines)
+        if (from.dy == to.dy && !_marked(paint)) from.dy,
+    ]..sort();
+    final (Offset at, Offset _, Paint _) = canvas.lines.singleWhere(
+      ((Offset, Offset, Paint) line) => _marked(line.$3),
+    );
+
+    expect(at.dy, greaterThanOrEqualTo(grid.first));
+    expect(at.dy, lessThan(grid.last));
+    expect(_said(tester), contains('Target 90'));
+  });
+
+  testWidgets('leaves out a reference line the axis was pinned short of', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      const PlLineChart(
+        categories: _months,
+        series: _web,
+        yAxis: PlChartAxis(max: 40),
+        reference: <PlassChartReference>[
+          PlassChartReference(value: 90, label: 'Target', dashed: false, color: Color(0xFF123456)),
+          PlassChartReference(value: 25, label: 'Average'),
+        ],
+      ),
+    );
+
+    expect(
+      _paint(
+        tester,
+        find.byType(PlLineChart),
+      ).lines.where(((Offset, Offset, Paint) line) => _marked(line.$3)),
+      isEmpty,
+    );
+    expect(_said(tester), isNot(contains('Target')));
+    expect(_said(tester), contains('Average 25'));
+  });
+
+  testWidgets('ends a bar on the axis', (WidgetTester tester) async {
+    await _pump(
+      tester,
+      const PlBarChart(
+        categories: _months,
+        series: <PlassChartSeries>[
+          PlassChartSeries(
+            name: 'Web',
+            data: <PlassChartDatum>[PlassChartDatum(60), PlassChartDatum(500), PlassChartDatum(70)],
+          ),
+        ],
+        yAxis: PlChartAxis(min: 50, max: 100),
+      ),
+    );
+
+    final RecordingCanvas canvas = _paint(tester, find.byType(PlBarChart));
+    final List<double> grid = _grid(canvas);
+
+    expect(canvas.paths, isNotEmpty);
+
+    for (final Path path in canvas.paths) {
+      expect(path.getBounds().top, greaterThanOrEqualTo(grid.first - 0.5));
+      expect(path.getBounds().bottom, lessThanOrEqualTo(grid.last + 0.5));
+    }
+  });
+
+  testWidgets('has no mark for a scatter point off a pinned axis', (WidgetTester tester) async {
+    PlassChartDatum at(double x, double y) =>
+        PlassChartDatum.point(PlassChartPoint(x: PlassChartCategory.number(x), y: y));
+
+    Future<int> marks({
+      PlChartAxis x = const PlChartAxis(),
+      PlChartAxis y = const PlChartAxis(),
+    }) async {
+      await _pump(
+        tester,
+        PlScatterChart(
+          series: <PlassChartSeries>[
+            PlassChartSeries(name: 'Spend', data: <PlassChartDatum>[at(1, 5), at(2, 90), at(9, 6)]),
+          ],
+          xAxis: x,
+          yAxis: y,
+        ),
+      );
+
+      final RecordingCanvas canvas = _paint(tester, find.byType(PlScatterChart));
+
+      return canvas.fills.length + canvas.circles.length;
+    }
+
+    final int all = await marks();
+    final int some = await marks(x: const PlChartAxis(max: 4), y: const PlChartAxis(max: 10));
+
+    expect(all, greaterThan(0));
+    expect(some * 3, all);
   });
 
   testWidgets('stacks a negative value to full as no share and reads its number', (

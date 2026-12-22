@@ -67,6 +67,8 @@
 - **A `PlPieChart` of one slice is a whole circle.** The gap that parts two slices was cut into it, with nothing on the other side.
 - **A chart axis whose `min` is above its `max` is drawn the right way round.** It threw. An axis with one end pinned past all of the data opens from that end, where it threw as well, and an end that is not a number is ignored. The `min` and `max` of a `PlSparkline`, a `PlHeatmapChart` and a `PlTimelineChart` are read the same way.
 - **A log axis starts on the power of ten it should.** A lowest value of 1,000 started the axis at 100, and a highest one of 0.001 could end it a decade late.
+- **A chart's `reference` line is always on the plot.** A target above every value was drawn over whatever stood above the chart. The axis is stretched to hold it now, on a `PlTimelineChart` as well, and a line past an end you pinned is left out. Pin the `max` of `yAxis` to keep the axis where it was.
+- **A bar stops on an axis pinned short of it.** It ran on past the edge of the plot, by up to the radius of a marker. A `PlScatterChart` point off the plot is not a mark the pointer or the arrow keys can reach.
 
 ## 1.10.1 (2026-11-26)
 

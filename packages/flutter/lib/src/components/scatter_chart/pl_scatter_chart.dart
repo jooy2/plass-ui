@@ -266,6 +266,14 @@ class PlScatterChart extends StatelessWidget {
             continue;
           }
 
+          // Off the plot when an axis is pinned short of it, and then not a mark
+          // at all: drawn it would sit on the labels, and the pointer and the
+          // arrow keys would stop on it there. The summary still reads it.
+          if (!onAxis(layout.categoryScale?.fraction(x) ?? 0) ||
+              !onAxis(layout.scale.fraction(y))) {
+            continue;
+          }
+
           list.add(
             PlassChartMark(
               series: i,

@@ -902,7 +902,8 @@ class PlassChartReference {
   /// Creates a reference line.
   const PlassChartReference({required this.value, this.label, this.color, this.dashed = true});
 
-  /// Where it sits, read on the value axis.
+  /// Where it sits, read on the value axis, which is stretched to hold it. A
+  /// line past an end the caller pinned is left out.
   final double value;
 
   /// A short word set past the end of the line — 'Target', 'Last year'. Left out,

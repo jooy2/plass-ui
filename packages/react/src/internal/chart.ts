@@ -22,6 +22,7 @@ import type {
   PlassChartCategory,
   PlassChartDatum,
   PlassChartPoint,
+  PlassChartReference,
   PlassChartSeries,
   PlassChartSort,
   PlassChartValueLabels,
@@ -699,6 +700,49 @@ export function extentOf(
   }
 
   return seen ? { min, max } : null;
+}
+
+/**
+ * The extent of the values, stretched to hold the lines drawn against them.
+ *
+ * A target is most often the number the data has not reached yet, so an axis
+ * measured off the data alone ends below it and the line lands on whatever is
+ * above the plot. An axis with no data stays without an extent: a chart with
+ * nothing but a target on it is still an empty chart. `positive` leaves out
+ * what a log axis has no place for, and would otherwise lose its floor to.
+ */
+export function extentWith(
+  extent: { min: number; max: number } | null,
+  references: readonly PlassChartReference[],
+  positive = false
+): { min: number; max: number } | null {
+  if (extent === null) {
+    return null;
+  }
+
+  return references.reduce(
+    (reach, { value }) =>
+      Number.isFinite(value) && (!positive || value > 0)
+        ? { min: Math.min(reach.min, value), max: Math.max(reach.max, value) }
+        : reach,
+    extent
+  );
+}
+
+/** Whether a fraction of an axis is on it, with room for the last bit of a sum. */
+export function onAxis(fraction: number): boolean {
+  return fraction >= -1e-9 && fraction <= 1 + 1e-9;
+}
+
+/** One reference line or several, said the same way downstream. */
+export function referencesOf(
+  reference: PlassChartReference | readonly PlassChartReference[] | undefined
+): readonly PlassChartReference[] {
+  if (reference === undefined) {
+    return [];
+  }
+
+  return Array.isArray(reference) ? reference : [reference as PlassChartReference];
 }
 
 /* ---------------------------------------------------------------------------

@@ -437,6 +437,29 @@ void main() {
     });
   });
 
+  group('extentWith', () {
+    test('stretches the axis to a line outside the data', () {
+      final ChartExtent? extent = extentWith(const ChartExtent(10, 60), const <PlassChartReference>[
+        PlassChartReference(value: 100),
+        PlassChartReference(value: -5),
+      ]);
+
+      expect(extent!.min, -5);
+      expect(extent.max, 100);
+    });
+
+    test('leaves out a line that has no place on the axis', () {
+      final ChartExtent? extent = extentWith(const ChartExtent(10, 60), const <PlassChartReference>[
+        PlassChartReference(value: double.nan),
+        PlassChartReference(value: 0),
+      ], positive: true);
+
+      expect(extent!.min, 10);
+      expect(extent.max, 60);
+      expect(extentWith(null, const <PlassChartReference>[PlassChartReference(value: 1)]), isNull);
+    });
+  });
+
   group('stackToFull', () {
     test('counts a negative value as no share and keeps its number', () {
       final List<List<ChartValue>> shares = toValues(

@@ -14637,7 +14637,10 @@ export const propTables: Record<string, PropRow[]> = {
     {
       name: 'max',
       type: 'number',
-      description: { ko: '눈금이 끝나는 값', en: 'Where the scale ends' }
+      description: {
+        ko: '눈금이 끝나는 값. 고정한 끝을 넘는 것은 plot 가장자리에서 잘립니다',
+        en: 'Where the scale ends. What runs past an end given here is cut at the edge of the plot'
+      }
     },
     {
       name: 'tickCount',

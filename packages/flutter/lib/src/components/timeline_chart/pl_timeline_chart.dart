@@ -134,7 +134,7 @@ class PlTimelineChart extends StatelessWidget {
     }
 
     final TimeScale scale = timeScale(
-      seen ? ChartExtent(low, high) : null,
+      extentWith(seen ? ChartExtent(low, high) : null, reference),
       min: categoryNumber(min),
       max: categoryNumber(max),
       tickCount: yAxis.tickCount,

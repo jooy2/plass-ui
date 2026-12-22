@@ -20,6 +20,7 @@ import {
   markGap,
   markPath,
   markShapes,
+  onAxis,
   pointX,
   seriesColor,
   toValues,
@@ -210,7 +211,14 @@ export function PlScatterChart({
 
           const x = pointX(value, at, categories);
 
-          if (x === null) {
+          /* Off the plot when an axis is pinned short of it, and then not a
+             mark at all: drawn it would sit on the labels, and the pointer and
+             the arrow keys would stop on it there. The table still lists it. */
+          if (
+            x === null ||
+            !onAxis(layout.categoryScale?.fraction(x) ?? 0) ||
+            !onAxis(layout.scale.fraction(value.value))
+          ) {
             return;
           }
 

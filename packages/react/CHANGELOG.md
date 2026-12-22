@@ -72,6 +72,8 @@
 - **A category that is an invalid `Date` no longer throws.** One bad row took the page down with the chart. It is written as nothing.
 - **A `PlPieChart` of one slice is a whole circle.** The gap that parts two slices was cut into it, with nothing on the other side.
 - **A chart axis whose `min` is above its `max` is drawn the right way round.** It had no ticks and drew its marks upside down. An axis with one end pinned past all of the data opens from that end, where it ran backwards, and an end that is not a number is ignored. The `min` and `max` of a `PlSparkline`, a `PlHeatmapChart` and a `PlTimelineChart` are read the same way.
+- **A chart's `reference` line is always on the plot.** A target above every value was drawn over whatever stood above the chart. The axis is stretched to hold it now, on a `PlTimelineChart` as well, and a line past an end you pinned is left out. Pin `yAxis.max` to keep the axis where it was.
+- **Nothing of a chart is drawn past an end of its axis you pinned.** A line, an area and a bar ran on over the labels and out of the box. They are cut at the edge of the plot, a bar stops on the axis, and a `PlScatterChart` point off the plot is not a mark the pointer or the arrow keys can reach. The table still has every value.
 
 ## 1.10.0 (2026-11-26)
 

@@ -23,6 +23,7 @@ import {
   chartPalette,
   dimmedByHover,
   extentOf,
+  extentWith,
   fitCategoryLabels,
   formatCategory,
   formatTimeTicks,
@@ -762,6 +763,21 @@ describe('the ends a caller pins', () => {
       expect(scale.min / low).toBeCloseTo(1, 9);
       expect(scale.max / low).toBeCloseTo(10, 9);
     }
+  });
+});
+
+describe('extentWith', () => {
+  it('stretches the axis to a line outside the data', () => {
+    expect(extentWith({ min: 10, max: 60 }, [{ value: 100 }, { value: -5 }])).toEqual({
+      min: -5,
+      max: 100
+    });
+  });
+
+  it('leaves out a line that has no place on the axis', () => {
+    expect(extentWith({ min: 10, max: 60 }, [{ value: NaN }])).toEqual({ min: 10, max: 60 });
+    expect(extentWith({ min: 10, max: 60 }, [{ value: 0 }], true)).toEqual({ min: 10, max: 60 });
+    expect(extentWith(null, [{ value: 100 }])).toBeNull();
   });
 });
 

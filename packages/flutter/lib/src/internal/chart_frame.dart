@@ -978,25 +978,36 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
 
     final ChartExtent? extent = extentOf(shown, stacked: widget.stacked);
     final bool nothing = extent == null;
+    final bool logarithmic = widget.yAxis.scale == PlassChartScale.log;
+    final ChartExtent? reach = extentWith(extent, widget.reference, positive: logarithmic);
 
     final ValueScale scale =
         widget.scale ??
-        (widget.yAxis.scale == PlassChartScale.log
+        (logarithmic
             // `includeZero` is not passed on, and there is nothing to pass it
             // to: a log axis has no zero to keep in range.
             ? logScale(
-                extent,
+                reach,
                 min: widget.yAxis.min,
                 max: widget.yAxis.max,
                 tickCount: widget.yAxis.tickCount,
               )
             : valueScale(
-                extent,
+                reach,
                 min: widget.yAxis.min,
                 max: widget.yAxis.max,
                 tickCount: widget.yAxis.tickCount,
                 includeZero: widget.includeZero && widget.yAxis.min == null,
               ));
+
+    // The lines that are on the plot. The axis was stretched to hold them, so
+    // one is off it only where the caller pinned an end short of it, and it is
+    // then left out altogether, as a timeline leaves out a span outside its
+    // window: drawn past the edge it would cross whatever is there.
+    final references = <PlassChartReference>[
+      for (final PlassChartReference one in widget.reference)
+        if (one.value >= scale.min && one.value <= scale.max) one,
+    ];
 
     final Widget plot = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -1138,7 +1149,7 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
         // clipping the one label a reader looks for first — and a horizontal
         // chart needs none of it, because its category labels are in a column.
         final List<String> referenceLabels = <String>[
-          for (final PlassChartReference one in widget.reference)
+          for (final PlassChartReference one in references)
             if (one.label != null) one.label!,
         ];
         // A vertical chart's lines run off the end of the plot and a horizontal
@@ -1552,7 +1563,7 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
                       axisLabelBand: axisLabelBand,
                       tickAngle: tilted ? tickAngle : 0,
                       tickBand: tickBand,
-                      references: widget.reference,
+                      references: references,
                       referenceRoom: referenceRoom,
                       crosshair:
                           widget.tooltip.mode == PlassChartTooltipMode.column &&
@@ -1715,6 +1726,7 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
         visible,
         categories,
         names,
+        references,
         // A category is worth saying only when it says something. Given no
         // `categories` and no value scale, it is the position in the list,
         // which the order of the reading already carries — and "New, zero, four
@@ -1733,7 +1745,8 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
     List<List<ChartValue>> values,
     List<bool> visible,
     List<PlassChartCategory> categories,
-    PlDateNames names, {
+    PlDateNames names,
+    List<PlassChartReference> references, {
     required bool named,
   }) {
     if (_said == null ||
@@ -1744,7 +1757,7 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
           widget.semanticValue?.call(visible) ??
           _summary(values, visible, categories, names, named: named);
 
-      _said = <String>[if (own.isNotEmpty) own, ..._references()].join('. ');
+      _said = <String>[if (own.isNotEmpty) own, ..._references(references)].join('. ');
       _saidFor = widget;
       _saidVisible = visible;
       _saidNames = names;
@@ -1802,8 +1815,8 @@ class _PlassCartesianChartState extends State<PlassCartesianChart>
   /// reader given the reading instead of the drawing is given the lines too.
   /// An unlabelled one is read by its value, which is all a sighted reader gets
   /// from it either.
-  Iterable<String> _references() sync* {
-    for (final PlassChartReference one in widget.reference) {
+  Iterable<String> _references(List<PlassChartReference> references) sync* {
+    for (final PlassChartReference one in references) {
       final String said = _write(one.value);
 
       yield one.label == null ? said : '${one.label} $said';

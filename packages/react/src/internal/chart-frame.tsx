@@ -29,6 +29,7 @@ import {
   chartFontSizes,
   compactNumber,
   extentOf,
+  extentWith,
   fitCategoryLabels,
   fitsLast,
   formatCategory,
@@ -38,6 +39,7 @@ import {
   logScale,
   markerRadii,
   plotHeights,
+  referencesOf,
   resolveColor,
   seriesColor,
   autoTickAngle,
@@ -1398,6 +1400,7 @@ export function CartesianChart({
   const scaleRef = React.useRef({ key: '', across: 1, down: 1 });
   const words = useLabels();
   const tableId = React.useId();
+  const clipId = React.useId().replace(/:/g, '');
   const summaryId = React.useId();
   const emptyId = React.useId();
 
@@ -1492,35 +1495,45 @@ export function CartesianChart({
   /* One or several, said the same way downstream: a caller writing one line
      should not have to write it inside an array, and the painter should not
      have to know which of the two it was given. */
-  const references = React.useMemo<readonly PlassChartReference[]>(
-    () =>
-      reference === undefined
-        ? []
-        : Array.isArray(reference)
-          ? reference
-          : [reference as PlassChartReference],
-    [reference]
-  );
+  const lines = React.useMemo(() => referencesOf(reference), [reference]);
+  const logarithmic = valueAxis?.scale === 'log';
+  const reach = extentWith(extent, lines, logarithmic);
 
   /* The scales. The value axis is rounded to clean numbers before anything is
      measured, because how much room the axis needs depends on how wide its
      widest tick prints — which is not knowable until the ticks exist. */
   const scale =
     givenScale ??
-    (valueAxis?.scale === 'log'
+    (logarithmic
       ? // `includeZero` is not passed on, and there is nothing to pass it to: a
         // log axis has no zero to keep in range.
-        logScale(extent, {
+        logScale(reach, {
           min: valueAxis.min,
           max: valueAxis.max,
           tickCount: valueAxis.tickCount
         })
-      : valueScale(extent, {
+      : valueScale(reach, {
           min: valueAxis?.min,
           max: valueAxis?.max,
           tickCount: valueAxis?.tickCount,
           includeZero
         }));
+
+  /* The lines that are on the plot. The axis was stretched to hold them, so
+     one is off it only where the caller pinned an end short of it, and it is
+     then left out altogether, as a timeline leaves out a span outside its
+     window: drawn past the edge it would cross whatever is there. */
+  const { min: bottomEnd, max: topEnd } = scale;
+  const references = React.useMemo(
+    () => lines.filter((one) => one.value >= bottomEnd && one.value <= topEnd),
+    [lines, bottomEnd, topEnd]
+  );
+  /* Whether a mark runs past a pinned end and has to be cut at it. */
+  const cut =
+    givenScale === undefined &&
+    marks === undefined &&
+    extent !== null &&
+    (extent.min < scale.min || extent.max > scale.max);
 
   /* And a second one of the same kind when the categories are numbers rather
      than columns. Zero is deliberately not forced in: what a position along an
@@ -1717,6 +1730,8 @@ export function CartesianChart({
   // `markInset` is reserving on the other three sides.
   const topPad = markerRadii[size] + 4 + (horizontal ? referenceRoom : headroom) + markInset;
 
+  /** How far past a cut edge a mark may still reach: a dot's own radius. */
+  const markRoom = markerRadii[size] + 2;
   const plot: PlotBox = {
     left: left + markInset,
     top: topPad,
@@ -2273,7 +2288,34 @@ export function CartesianChart({
                 })()
               : null}
 
-            {children(context)}
+            {cut ? (
+              <>
+                {/* Cut where the caller pinned the axis, in the one direction
+                    the value runs in: a marker's radius past the edge, so a dot
+                    on the last value is whole, and the room kept for a value
+                    written after a mark. */}
+                <clipPath id={clipId}>
+                  {horizontal ? (
+                    <rect
+                      x={plot.left - markRoom}
+                      y={0}
+                      width={plot.width + markRoom * 2 + headroom}
+                      height={boxHeight}
+                    />
+                  ) : (
+                    <rect
+                      x={0}
+                      y={plot.top - markRoom - headroom}
+                      width={width}
+                      height={plot.height + markRoom * 2 + headroom}
+                    />
+                  )}
+                </clipPath>
+                <g clipPath={`url(#${clipId})`}>{children(context)}</g>
+              </>
+            ) : (
+              children(context)
+            )}
           </svg>
         ) : null}
 

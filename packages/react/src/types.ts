@@ -1090,7 +1090,10 @@ export interface PlassChartAxis {
  * decoration on it.
  */
 export interface PlassChartReference {
-  /** Where it sits, read on the value axis. */
+  /**
+   * Where it sits, read on the value axis, which is stretched to hold it. A
+   * line past an end the caller pinned is left out.
+   */
   value: number;
   /**
    * A short word set past the end of the line — "Target", "Last year". Left out,

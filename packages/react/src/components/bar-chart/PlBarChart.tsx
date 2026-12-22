@@ -280,6 +280,7 @@ function Bars({
     horizontal,
     valuePx,
     categoryPx,
+    scale,
     zeroPx,
     format
   } = context;
@@ -297,6 +298,8 @@ function Bars({
      series that dips takes a bite out of the one above it. */
   const positive: number[] = [];
   const negative: number[] = [];
+
+  const within = (value: number) => Math.min(scale.max, Math.max(scale.min, value));
 
   // The same type as an axis tick. A value written on a mark is the same kind
   // of thing as one written under it, and two sizes of number on one chart
@@ -328,8 +331,10 @@ function Bars({
                   : (negative[category] ?? 0)
                 : 0;
 
-              const from = valuePx(base);
-              const to = valuePx(base + value.value);
+              // Held to the axis, whose end the caller may have pinned short of
+              // the bar: past it the bar would run over the labels.
+              const from = valuePx(within(base));
+              const to = valuePx(within(base + value.value));
 
               if (stacked) {
                 if (value.value >= 0) {
