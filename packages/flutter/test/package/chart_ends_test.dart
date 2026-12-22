@@ -2,6 +2,7 @@
 //
 // A caller can pin either end of an axis, and a reference line can lie past the
 // data, so what is drawn and what the axis holds are two separate questions.
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plass_ui/plass_ui.dart';
@@ -24,6 +25,20 @@ RecordingCanvas _paint(WidgetTester tester, Finder chart) {
   return canvas;
 }
 
+/// The y of every gridline, top one first.
+List<double> _grid(RecordingCanvas canvas) {
+  return <double>[
+    for (final (Offset from, Offset to, Paint _) in canvas.lines)
+      if (from.dy == to.dy) from.dy,
+  ]..sort();
+}
+
+String _said(WidgetTester tester) {
+  final SemanticsNode node = tester.getSemantics(find.bySemanticsLabel('Chart'));
+
+  return node.value;
+}
+
 Future<void> _pump(WidgetTester tester, Widget chart) async {
   tester.view.physicalSize = const Size(600, 600);
   tester.view.devicePixelRatio = 1;
@@ -34,6 +49,31 @@ Future<void> _pump(WidgetTester tester, Widget chart) async {
 }
 
 void main() {
+  testWidgets('stacks a negative value to full as no share and reads its number', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      const PlBarChart(
+        stacking: PlBarStacking.full,
+        categories: <PlassChartCategory>[PlassChartCategory.text('Q1')],
+        series: <PlassChartSeries>[
+          PlassChartSeries(name: 'New', data: <PlassChartDatum>[PlassChartDatum(30)]),
+          PlassChartSeries(name: 'Lost', data: <PlassChartDatum>[PlassChartDatum(-20)]),
+        ],
+        yAxis: PlChartAxis(label: 'Share'),
+      ),
+    );
+
+    final RecordingCanvas canvas = _paint(tester, find.byType(PlBarChart));
+    final List<double> grid = _grid(canvas);
+
+    expect(canvas.paths, hasLength(1));
+    expect(canvas.paths.single.getBounds().height, closeTo(grid.last - grid.first, 0.5));
+    // The axis measures shares there and the reading does not.
+    expect(_said(tester), 'New: Q1 30. Lost: Q1 -20');
+  });
+
   testWidgets('draws a pie of one slice as a whole circle', (WidgetTester tester) async {
     await _pump(
       tester,

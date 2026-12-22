@@ -463,6 +463,10 @@ export function labelledPoints(
  * the chart writes every other value — a chart stacked to `full` that can only
  * tell a reader percentages has thrown away what it was given, and one that
  * writes a revenue as `4830` beside a `$` axis has thrown away how it was given.
+ *
+ * A negative value has no share: a hundred is a whole and nothing is less than
+ * none of it, so it is counted as nothing in the total and drawn as nothing,
+ * and its label is where the caller's number stays.
  */
 export function stackToFull(
   series: readonly PlassChartSeries[],
@@ -473,7 +477,7 @@ export function stackToFull(
 
   for (const one of values) {
     one.forEach((value, index) => {
-      totals[index] = (totals[index] ?? 0) + Math.abs(value.value ?? 0);
+      totals[index] = (totals[index] ?? 0) + Math.max(0, value.value ?? 0);
     });
   }
 
@@ -488,7 +492,7 @@ export function stackToFull(
 
       return {
         x: value.x,
-        y: total === 0 ? 0 : (value.value / total) * 100,
+        y: total === 0 ? 0 : (Math.max(0, value.value) / total) * 100,
         color: value.color,
         label: value.label ?? write(value.value)
       };

@@ -4,6 +4,10 @@
 
 ## vNext (2026--)
 
+### Breaking changes
+
+- **A chart stacked to `full` counts a negative value as no share.** It was drawn below the axis, over the category names, and its size was counted in the total, so the other shares came out too small. The tooltip and the table keep its number. Use `stacked` without `'full'` where the negative side has to be seen.
+
 ### Added
 
 - **`PlSelect` takes `multiple`, so one select can hold a set of values.** A set had to be built from a `PlCombobox` or a group of checkboxes. With `multiple`, `value`, `defaultValue` and `onValueChange` speak in an array that keeps the order the values were chosen in, and TypeScript refuses a single value there. A press on a row adds it or takes it off, Enter and Space do the same on the highlighted row, and the list stays open. The trigger writes the chosen labels joined by commas and cuts them with an ellipsis rather than growing wider. With `name`, a form gets one entry per value, and `required` asks for at least one.

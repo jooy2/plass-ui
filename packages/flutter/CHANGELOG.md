@@ -4,6 +4,10 @@
 
 ## vNext (2026--)
 
+### Breaking changes
+
+- **A chart stacked to full counts a negative value as no share.** It was drawn below the axis, over the category names, and its size was counted in the total, so the other shares came out too small. The readout and the chart's text keep its number. Use `PlBarStacking.stacked` or `PlAreaStacking.total` where the negative side has to be seen.
+
 ### Added
 
 - **`PlSelect.multiple` holds a set of values.** A set had to be built from a `PlCombobox` or a group of checkboxes. It takes `value` as a `List<T>` and calls `onChanged` with the whole new list, in the order the values were chosen. A press on a row adds it or takes it off, Enter and Space do the same on the highlighted row, and the list stays open. The trigger writes the chosen labels joined by commas and cuts them with an ellipsis rather than growing wider, and a screen reader hears them as its value.

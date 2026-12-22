@@ -34,6 +34,7 @@ import {
   rankCategories,
   ringPath,
   seriesColor,
+  stackToFull,
   tickAngleOf,
   tickStride,
   tiltedDepth,
@@ -697,6 +698,21 @@ describe('ringPath', () => {
   it('starts at twelve o\u2019clock, not at three', () => {
     // A zero-degree point sits directly above the centre.
     expect(ringPath(50, 50, 30, 0, 90).startsWith('M50 20')).toBe(true);
+  });
+});
+
+describe('stackToFull', () => {
+  it('counts a negative value as no share and keeps its number', () => {
+    const [up, down] = stackToFull([{ data: [30, 10] }, { data: [-20, 30] }], String);
+
+    expect(up.data).toMatchObject([
+      { y: 100, label: '30' },
+      { y: 25, label: '10' }
+    ]);
+    expect(down.data).toMatchObject([
+      { y: 0, label: '-20' },
+      { y: 75, label: '30' }
+    ]);
   });
 });
 

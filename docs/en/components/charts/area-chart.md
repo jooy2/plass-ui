@@ -79,6 +79,8 @@ Each band rides on the total of those below it, and the top edge is the sum, whi
 
 The normalising is a change to the **data**, not to the drawing, which is what lets the axis, the tooltip and the table all agree that the number is a share. The tooltip still carries the number you passed: a chart that can only tell you percentages has thrown the data away.
 
+A negative value has no share. It counts as nothing in the total and draws nothing, and its number stays in the tooltip and in <Fw react="the table" flutter="the text the chart hands over" />. Stack the values themselves where the negative side matters.
+
 ::: fw flutter
 
 `stacking` is one enum with three states rather than React's `boolean | 'full'`. Dart has no union type, and three named states read better than a boolean with an exception bolted onto it.

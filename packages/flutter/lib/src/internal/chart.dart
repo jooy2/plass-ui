@@ -484,6 +484,10 @@ bool Function(int) labelledPoints(List<ChartValue> one, PlassChartValueLabels wh
 /// caller passed survives as each point's label, written by [write] the way
 /// the chart writes every other value — a chart stacked to full that can only
 /// tell a reader percentages has thrown away what it was given.
+///
+/// A negative value has no share: a hundred is a whole and nothing is less than
+/// none of it, so it is counted as nothing in the total and drawn as nothing,
+/// and its label is where the caller's number stays.
 List<PlassChartSeries> stackToFull(
   List<PlassChartSeries> series,
   String Function(double value) write,
@@ -493,7 +497,7 @@ List<PlassChartSeries> stackToFull(
 
   for (final List<ChartValue> one in values) {
     for (int i = 0; i < one.length; i += 1) {
-      totals[i] = (totals[i] ?? 0) + (one[i].value ?? 0).abs();
+      totals[i] = (totals[i] ?? 0) + math.max(0, one[i].value ?? 0);
     }
   }
 
@@ -513,7 +517,9 @@ List<PlassChartSeries> stackToFull(
               PlassChartDatum.point(
                 PlassChartPoint(
                   x: values[s][i].x,
-                  y: (totals[i] ?? 0) == 0 ? 0 : values[s][i].value! / totals[i]! * 100,
+                  y: (totals[i] ?? 0) == 0
+                      ? 0
+                      : math.max(0, values[s][i].value!) / totals[i]! * 100,
                   color: values[s][i].color,
                   label: values[s][i].label ?? write(values[s][i].value!),
                 ),

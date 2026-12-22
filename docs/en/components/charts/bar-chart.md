@@ -111,7 +111,7 @@ Grouped bars answer "which series is bigger here". Stacked bars answer "what is 
 
 </Demo>
 
-`'full'` makes every bar the same length, so the chart is about **share** rather than size, exactly as it does on an [area chart](./area-chart), and for the same reason it renormalises the data rather than the drawing.
+`'full'` makes every bar the same length, so the chart is about **share** rather than size, exactly as it does on an [area chart](./area-chart), and for the same reason it renormalises the data rather than the drawing. A negative value counts as no share here too.
 
 The gap between two stacked segments is taken off the far end of each, so the stack still totals the right length and the seam is the **sheet showing through** rather than a line drawn on it. A border around a bar is ink that is not data.
 
