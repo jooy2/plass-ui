@@ -100,6 +100,13 @@ void main() {
       expect(const PlFile(name: 'a', size: 2_500_000_000).readableSize, '2.5 GB');
     });
 
+    test('steps up by the number it writes', () {
+      expect(const PlFile(name: 'a', size: 999_499).readableSize, '999 kB');
+      expect(const PlFile(name: 'a', size: 999_600).readableSize, '1.0 MB');
+      expect(const PlFile(name: 'a', size: 9_940_000).readableSize, '9.9 MB');
+      expect(const PlFile(name: 'a', size: 9_960_000).readableSize, '10 MB');
+    });
+
     test('matches all three forms of accept', () {
       expect(_photo.matches('image/*'), isTrue);
       expect(_photo.matches('image/png'), isTrue);

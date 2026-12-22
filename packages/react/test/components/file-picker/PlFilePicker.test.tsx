@@ -831,6 +831,13 @@ describe('PlFilePicker', () => {
     it('drops the decimal past ten of a unit', () => {
       expect(formatFileSize(12_000)).toBe('12 kB');
     });
+
+    it('steps up by the number it writes', () => {
+      expect(formatFileSize(999_499)).toBe('999 kB');
+      expect(formatFileSize(999_600)).toBe('1.0 MB');
+      expect(formatFileSize(9_940_000)).toBe('9.9 MB');
+      expect(formatFileSize(9_960_000)).toBe('10 MB');
+    });
   });
 
   describe('labelPlacement', () => {

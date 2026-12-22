@@ -57,6 +57,7 @@
 - **A step of `0` on a clock is read as `1`.** It could not be laid out.
 - **A preset of a `PlDateRangePicker` respects its bounds.** One that starts or ends outside `minDate` and `maxDate`, or on a day `shouldDisableDate` blocks, cannot be pressed. It used to be taken as it was.
 - **`PlCalendar` moves to the month of a value set from outside.** The value changed and the month on screen did not, so the chosen day was out of sight. A calendar whose `month` is controlled stays where it is told.
+- **`PlFile.readableSize` writes a size just under a unit in the next one.** 999,600 bytes were `1000 kB` and are `1.0 MB`, and 9,960,000 were `10.0 MB` and are `10 MB`.
 
 ## 1.10.1 (2026-11-26)
 

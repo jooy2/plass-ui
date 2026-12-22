@@ -147,12 +147,16 @@ class PlFile {
     var value = size / 1000;
     var unit = 0;
 
-    while (value >= 1000 && unit < units.length - 1) {
+    // Asked of the number that will be written: 999.6 kB is written as 1000,
+    // which is a megabyte.
+    while (value.round() >= 1000 && unit < units.length - 1) {
       value /= 1000;
       unit += 1;
     }
 
-    return '${value < 10 ? value.toStringAsFixed(1) : value.round()} ${units[unit]}';
+    final String short = value.toStringAsFixed(1);
+
+    return '${double.parse(short) < 10 ? short : value.round()} ${units[unit]}';
   }
 
   /// Whether this file matches an `accept` string.
